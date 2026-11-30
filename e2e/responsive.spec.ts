@@ -33,6 +33,22 @@ async function fits(page: Page) {
   expect(overflow.scroll).toBeLessThanOrEqual(overflow.width + 1);
 }
 
+for (const theme of ['light', 'dark']) test(`conversation property labels match their panel in ${theme}`, async ({ page }) => {
+  await page.addInitScript(theme => localStorage.setItem('helpdesk-theme', theme), theme);
+  await mocks(page);
+  await page.goto(`/admin/conversations/${conversation.id}`);
+  const panel = page.locator('.ticket-properties');
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 1000 });
+    if (width === 390) await page.getByRole('button', { name: 'Talep Bilgileri', exact: true }).click();
+    await expect(panel.locator('.styled-dropdown-label').first()).toBeVisible();
+    const surface = await panel.evaluate(el => getComputedStyle(el).backgroundColor);
+    for (const label of await panel.locator('.field-label:visible, .styled-dropdown-label:visible').all()) await expect(label).toHaveCSS('background-color', surface);
+    await fits(page);
+    await panel.screenshot({ path: `.local/conversation-property-labels-${theme}-${width}.png` });
+  }
+});
+
 test('mobile navigation, equal request fields and composer fit phones and tablets; desktop stays expanded', async ({ page }) => {
   await mocks(page);
   for (const width of [360, 390, 768]) {

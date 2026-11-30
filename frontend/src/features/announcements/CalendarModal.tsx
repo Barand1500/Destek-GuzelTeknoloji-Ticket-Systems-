@@ -101,24 +101,14 @@ export function CalendarPage() {
             if (!valid) return <div key={key} className="calendar-cell calendar-cell-empty" aria-hidden="true" />;
             const dailyEvents = events.get(key) ?? [];
             return (
-              <div
+              <CalendarCell
                 key={key}
-                aria-label={`${dateLabel(date)}${dailyEvents.length ? `, ${dailyEvents.length} duyuru` : ""}`}
-                role="button"
-                tabIndex={0}
-                onClick={() => setSelectedDay(date)}
-                onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelectedDay(date); } }}
-                className={`calendar-cell${date.toDateString() === today.toDateString() ? " today" : ""}`}
-              >
-                <span className="calendar-day-number">{date.getDate()}</span>
-                {dailyEvents.slice(0, 2).map(event => (
-                  <div className="calendar-event" title={event.title} key={event.id}>
-                    <Megaphone size={12} />
-                    <span className="calendar-event-title">{event.title}</span>
-                  </div>
-                ))}
-                {dailyEvents.length > 2 && <span className="calendar-event-more" data-count={`+${dailyEvents.length - 2}`}>+{dailyEvents.length - 2} duyuru daha</span>}
-              </div>
+                date={date}
+                label={dateLabel(date)}
+                dailyEvents={dailyEvents}
+                today={date.toDateString() === today.toDateString()}
+                onSelect={() => setSelectedDay(date)}
+              />
             );
           })}
         </div>
@@ -126,4 +116,22 @@ export function CalendarPage() {
       {selectedDay && <CalendarDayModal date={selectedDay} announcements={events.get(dayKey(selectedDay)) ?? []} onClose={() => setSelectedDay(null)} />}
     </main>
   );
+}
+
+function CalendarCell({ date, label, dailyEvents, today, onSelect }: {
+  date: Date; label: string; dailyEvents: CalendarAnnouncement[]; today: boolean; onSelect: () => void;
+}) {
+  const hidden = dailyEvents.slice(1);
+  const overflowLabel = `+${hidden.length} duyuru: ${hidden.map(event => event.title).join('; ')}`;
+  return <div className={`calendar-cell${today ? ' today' : ''}`} role="button" tabIndex={0}
+    aria-label={`${label}${dailyEvents.length ? `, ${dailyEvents.length} duyuru` : ''}`}
+    onClick={onSelect} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onSelect(); } }}>
+    <span className="calendar-day-number">{date.getDate()}</span>
+    <div className="calendar-cell-events">
+      {dailyEvents.slice(0, 1).map(event => <div className="calendar-event" title={event.title} key={event.id}>
+        <Megaphone size={12} /><span className="calendar-event-title">{event.title}</span>
+        {!!hidden.length && <span className="calendar-event-more" data-count={`+${hidden.length}`} title={overflowLabel} aria-label={overflowLabel}>+{hidden.length}</span>}
+      </div>)}
+    </div>
+  </div>;
 }

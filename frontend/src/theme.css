@@ -285,11 +285,12 @@ html[data-theme] .credit-sales-page .credit-fields > label > :is(input, textarea
 }
 :is(.management-panel, .integration-card, .credit-sales-card, .report-panel,
     .agreement-card, .credit-checkout, .confirm-modal, .modal,
+    .profile-info-card, .profile-security, .customer-new-ticket-form,
     .styled-dropdown-menu, .searchable-dropdown-menu) {
   --field-surface: var(--surface);
 }
 html[data-theme="dark"] :is(.management-panel, .integration-card, .report-panel,
-    .credit-sales-card, .credit-checkout, .confirm-modal) {
+    .credit-sales-card, .credit-checkout, .confirm-modal, .profile-info-card, .profile-security, .customer-new-ticket-form) {
   --field-surface: #1c262d;
 }
 /* Background is intentionally authoritative: legacy page styles must not
@@ -337,6 +338,7 @@ html[data-theme="dark"] :is(.management-panel, .integration-card, .report-panel,
 html[data-theme="dark"] :is(.reports-page, .currency-search-toolbar, .files-page) { --field-surface: #151c21; }
 .announcements-modal { --field-surface: var(--ann-surface); }
 .currency-modal { --field-surface: var(--surface); }
+.customer-management-content, .ticket-properties { --field-surface: var(--surface); }
 
 /* Toggle tracks keep their own state colors; their field wrapper is clear. */
 :root .app-shell .integration-toggle,
@@ -416,7 +418,19 @@ html[data-theme] .integration-toggle {
   .filters > .inbox-limit { margin-left: auto; }
 }
 .ticket-panel { --field-surface: #fff; }
-html[data-theme="dark"] .ticket-panel { --field-surface: #1c262d; }
+html[data-theme="dark"] :is(.ticket-panel, .ticket-properties) { --field-surface: #1c262d; }
+
+/* Keep the icon-only send action clear of the attachment control. */
+.app-shell .composer-send { font-size: 0 !important; line-height: 0; }
+@media (max-width: 720px) {
+  .app-shell .composer-send,
+  .app-shell .composer-attachment-trigger {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+  }
+  .customer-agreements-page input { font-size: 16px !important; }
+}
 :root[data-theme] .app-shell .filters .inbox-delete { background: transparent !important; border-color: var(--ui-border) !important; border-radius: var(--control-radius); }
 :root .app-shell .inbox-delete .notification-delete-trigger {
   background: transparent;

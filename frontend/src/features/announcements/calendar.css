@@ -252,6 +252,29 @@ html[data-theme="dark"] .calendar-page {
   font-weight: 600;
 }
 .app-shell .calendar-page .calendar-cell { padding: 8px; }
+.calendar-page .calendar-cell {
+  display: flex;
+  flex-direction: column;
+}
+.calendar-cell-events { display: flex; align-items: flex-start; gap: 4px; min-height: 0; min-width: 0; }
+.calendar-cell-events .calendar-event-title { flex: 1; }
+.calendar-page .calendar-cell > .calendar-day-number { flex-shrink: 0; }
+.app-shell .calendar-page .calendar-cell-events .calendar-event {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 2px 4px;
+  min-height: 20px;
+  box-sizing: border-box;
+  line-height: 16px;
+}
+.calendar-page .calendar-event-more {
+  flex: 0 0 auto;
+  margin: 0;
+  line-height: 16px;
+  white-space: nowrap;
+  cursor: help;
+}
 .app-shell .calendar-page .calendar-event {
   margin-top: 4px;
   padding: 4px 6px;
@@ -261,11 +284,14 @@ html[data-theme="dark"] .calendar-page {
 @media (max-width: 600px) {
   .page.calendar-page { padding: 18px 14px 24px; }
   .app-shell .calendar-page .calendar-cell { padding: 4px; }
+  .calendar-page .calendar-cell > .calendar-day-number { width: 24px; max-width: 100%; height: 24px; }
   .calendar-toolbar { gap: 8px; }
   .calendar-toolbar div { gap: 4px; }
   .calendar-toolbar > button { padding: 7px 9px; font-size: 12px; }
   .calendar-page .calendar-event-title { display: none; }
   .app-shell .calendar-page .calendar-event { min-height: 18px; padding: 2px; }
-  .calendar-page .calendar-event-more { font-size: 0; line-height: 12px; }
+  .calendar-page .calendar-cell-events { gap: 2px; }
+  .app-shell .calendar-page .calendar-cell-events .calendar-event { min-height: 18px; padding: 1px; }
+  .calendar-page .calendar-event-more { font-size: 0; line-height: 14px; }
   .calendar-page .calendar-event-more::after { content: attr(data-count); font-size: 9px; }
 }

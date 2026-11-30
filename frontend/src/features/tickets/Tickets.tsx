@@ -431,7 +431,7 @@ export function TicketList() {
                   <th>AÇILIŞ</th>
                   {sortHeader('responseTime', 'YANIT SÜRESİ')}
                   <th>SON GÜNCELLEME</th>
-                  <th>KULLANILAN KREDİ</th>
+                  <th className="inbox-credit-cell">KULLANILAN KREDİ</th>
                 </tr>
               </thead>
               <tbody>

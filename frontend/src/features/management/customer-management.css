@@ -95,11 +95,11 @@ html[data-theme="dark"] .management-toast::before { background: #5bc27f; }
 .customer-management-content .company-people-table :is(th, td):last-child { text-align: right; }
 .customer-management-content .company-people-table td:last-child .management-actions { justify-content: flex-end; }
 .phone-support-request-form .phone-request-person { grid-column: 1 / -1; }
-.customer-file-upload { background: var(--surface, #fff); }
+.customer-file-upload { --field-surface: var(--surface, #fff); background: var(--field-surface); }
 .customer-file-upload label { display: grid; gap: 8px; }
 .customer-file-upload > p { margin: 0 0 12px; overflow-wrap: anywhere; color: var(--ui-text-secondary); font-size: 13px; }
 .customer-file-open:hover { text-decoration: underline; }
-html[data-theme="dark"] .customer-file-upload { border-color: #46637a; background: #172734; }
+html[data-theme="dark"] .customer-file-upload { --field-surface: #172734; border-color: #46637a; background: var(--field-surface); }
 html[data-theme="dark"] .customer-management-file { border-color: #2e3e49; }
 html[data-theme="dark"] .customer-management-file-preview { border: 1px solid #415765; background: #101d28; }
 html[data-theme="dark"] .customer-files-workspace { border-color: #2e3e49; }

@@ -141,6 +141,21 @@
 .credit-help {
   font-size: 12px;
 }
+.credit-topup-total {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0 0 16px;
+}
+.credit-topup-total output {
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
 .credit-kicker {
   font-size: 11px;
   letter-spacing: 0.08em;

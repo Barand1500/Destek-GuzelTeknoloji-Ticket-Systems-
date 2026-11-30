@@ -1,6 +1,5 @@
 import { normalizeCreditEntry, formatCreditEntry } from "./number-format";
 import { Link, useNavigate } from "react-router-dom";
-import { MoneyInput } from "./MoneyInput";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Coins, CalendarDays, ArrowRight, Info } from "lucide-react";
@@ -16,7 +15,6 @@ import {
 import "./credit-store.css";
 
 type Selection =
-  | { amount: string }
   | { credits: number }
   | { planId: string };
 type Preview = Quote & { selection: Selection; requestKey: string };
@@ -31,9 +29,7 @@ export function CustomerCreditStore() {
       (await api.get("/my/credit-store")).data.data as SalesCatalog,
   });
   const [tab, setTab] = useState<"credits" | "plans">("credits");
-  const [amount, setAmount] = useState(""),
-    [credits, setCredits] = useState(""),
-    [source, setSource] = useState<"amount" | "credits">("credits");
+  const [credits, setCredits] = useState("");
   const [creditsFocused, setCreditsFocused] = useState(false);
   const [confirmPackageChange, setConfirmPackageChange] = useState(false);
   const [preview, setPreview] = useState<Preview | null>(null);
@@ -41,10 +37,7 @@ export function CustomerCreditStore() {
   const catalogVersion = JSON.stringify(catalog.data);
   const quote = useMutation({
     mutationFn: async (
-      input:
-        | { amount: string }
-        | { credits: number }
-        | { planId: string },
+      input: Selection,
     ) => (await api.post("/my/credit-store/quote", input)).data.data as Quote,
     onSuccess: (value, selection) => {
       create.reset();
@@ -77,12 +70,11 @@ export function CustomerCreditStore() {
     quote.reset();
   }, [catalogVersion]);
   useEffect(() => {
-    setAmount("");
     setCredits("");
     setPreview(null);
   }, [catalog.data?.settings.unitPrice, catalog.data?.settings.currency]);
   const data = catalog.data;
-  const priceMinor = Math.round(Number(data?.settings.unitPrice ?? 0) * 100);
+  const totalMinor = Number(credits) * Math.round(Number(data?.settings.unitPrice ?? 0) * 100);
   const reset = () => {
     setPreview(null);
     quote.reset();
@@ -90,36 +82,12 @@ export function CustomerCreditStore() {
   };
   const changeCredits = (value: string) => {
     reset();
-    setSource("credits");
     setCredits(value);
-    setAmount(
-      /^\d+$/.test(value)
-        ? ((Number(value) * priceMinor) / 100).toFixed(2)
-        : "",
-    );
-  };
-  const changeAmount = (value: string) => {
-    reset();
-    setSource("amount");
-    setAmount(value);
-    const normalized = value.replace(",", ".");
-    const minor = /^\d+(\.\d{0,2})?$/.test(normalized)
-      ? Math.round(Number(normalized) * 100)
-      : NaN;
-    setCredits(
-      priceMinor > 0 && Number.isSafeInteger(minor) && minor % priceMinor === 0
-        ? String(minor / priceMinor)
-        : "",
-    );
   };
   function submit(event: FormEvent) {
     event.preventDefault();
     setPreview(null);
-    quote.mutate(
-      source === "amount"
-        ? { amount: amount.replace(",", ".") }
-        : { credits: Number(credits) },
-    );
+    quote.mutate({ credits: Number(credits) });
   }
   return (
     <section className="credit-store" aria-label="Kredi ve abonelik satın alma">
@@ -168,7 +136,7 @@ export function CustomerCreditStore() {
                       disabled={quote.isPending || create.isPending}
                       className="credit-fields"
                     >
-                      <label>
+                      <label className="credit-wide">
                         <span>Kredi sayısı</span>
                         <input
                           inputMode="numeric"
@@ -187,33 +155,25 @@ export function CustomerCreditStore() {
                           aria-label="Satın alınacak kredi sayısı"
                         />
                       </label>
-                      <label>
-                        <span>
-                          Tutar (
-                          {data.settings.currency === "TRY"
-                            ? "TL"
-                            : data.settings.currency}
-                          )
-                        </span>
-                        <MoneyInput
-                          value={amount}
-                          onChange={changeAmount}
-                          placeholder="Örn. 500,00"
-                          ariaLabel="Kredi için ödenecek tutar"
-                        />
-                      </label>
                     </fieldset>
+                    <p className="credit-topup-total">
+                      <span>Toplam tutar</span>
+                      <output aria-label="Toplam tutar" aria-live="polite">
+                        {Number.isSafeInteger(totalMinor) && totalMinor >= 0
+                          ? money(totalMinor / 100, data.settings.currency)
+                          : "—"}
+                      </output>
+                    </p>
                     <p className="credit-help">
                       {count(data.settings.minCredits)}–
                       {count(data.settings.maxCredits)} tam kredi alınabilir.
-                      Tutar, birim fiyatın katı olmalıdır.
                     </p>
                     <button
                       className="button primary"
                       disabled={
                         quote.isPending ||
                         create.isPending ||
-                        (!credits && !amount)
+                        !credits
                       }
                     >
                       {quote.isPending ? "Hesaplanıyor…" : "Özeti Gör"}

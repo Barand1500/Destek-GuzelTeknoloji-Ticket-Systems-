@@ -62,7 +62,7 @@ test("calendar fills the viewport without scrolling and keeps its size across mo
   expect(initial.y + initial.height).toBeLessThanOrEqual(1000);
   expect(initial.y + initial.height).toBeGreaterThan(950);
   for (let index = 0; index < 12; index++) {
-    await page.getByRole("button", { name: "Sonraki ay", exact: true }).click();
+      await page.getByRole("button", { name: "Sonraki Ay", exact: true }).click();
     const box = (await page.locator(".calendar-modal").boundingBox())!;
     expect(Math.abs(box.height - initial.height)).toBeLessThan(1);
     expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight)).toBe(true);
@@ -71,9 +71,38 @@ test("calendar fills the viewport without scrolling and keeps its size across mo
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight)).toBe(true);
   const mobile = (await page.locator(".calendar-modal").boundingBox())!;
-  await page.getByRole("button", { name: "Sonraki ay", exact: true }).click();
+  await page.getByRole("button", { name: "Sonraki Ay", exact: true }).click();
   expect(Math.abs((await page.locator(".calendar-modal").boundingBox())!.height - mobile.height)).toBeLessThan(1);
   await page.screenshot({ path: ".local/calendar-mobile.png", fullPage: true });
+});
+
+for (const theme of ['light', 'dark']) test(`calendar shows the first announcement followed by an overflow count in ${theme}`, async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-11-30T12:00:00+03:00') });
+  await page.addInitScript(theme => localStorage.setItem('helpdesk-theme', theme), theme);
+  await workspace(page);
+  const items = Array.from({ length: 6 }, (_, index) => ({ id: String(index), title: index === 0 ? 'Toplantı hatırlatması' : `Ek duyuru ${index}`, body: 'Duyuru açıklaması', authorName: 'Yönetici', createdAt: '2026-11-04T12:00:00+03:00', eventAt: '2026-11-04T12:00:00+03:00', priority: 'NORMAL' }));
+  await page.route(/\/api\/v1\/announcements(?:\?|$)/, route => route.fulfill({ json: { success: true, data: items, pagination: { totalPages: 1 } } }));
+  await page.goto('/admin/calendar');
+  const cell = page.getByRole('button', { name: '4 Kasım 2026, 6 duyuru', exact: true });
+  for (const [width, height] of [[1440, 900], [1366, 768], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    const first = cell.locator('.calendar-event'), more = cell.locator('.calendar-event-more');
+    await expect(first).toHaveCount(1);
+    await expect(more).toHaveText('+5');
+    await expect(first).toHaveAttribute('title', items[0].title);
+    await expect(more).toHaveAttribute('title', '+5 duyuru: Ek duyuru 1; Ek duyuru 2; Ek duyuru 3; Ek duyuru 4; Ek duyuru 5');
+    const eventBox = (await first.boundingBox())!, countBox = (await more.boundingBox())!, cellBox = (await cell.boundingBox())!;
+    expect(eventBox.y + eventBox.height).toBeLessThanOrEqual(cellBox.y + cellBox.height - 2);
+    expect(countBox.x).toBeGreaterThan(eventBox.x);
+    expect(countBox.x + countBox.width).toBeLessThanOrEqual(eventBox.x + eventBox.width);
+    expect(Math.abs(countBox.y + countBox.height / 2 - eventBox.y - eventBox.height / 2)).toBeLessThanOrEqual(1);
+    if (width > 600) await expect(first.locator('.calendar-event-title')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && document.documentElement.scrollHeight <= innerHeight + 1)).toBe(true);
+    await page.screenshot({ path: `.local/calendar-overflow-${theme}-${width}.png` });
+    await more.click();
+    await expect(page.getByRole('dialog', { name: 'Günün Detayları' }).locator('.calendar-day-announcement')).toHaveCount(6);
+    await page.keyboard.press('Escape');
+  }
 });
 
 test("monthly calendar hides adjacent dates without changing grid size", async ({ page }) => {

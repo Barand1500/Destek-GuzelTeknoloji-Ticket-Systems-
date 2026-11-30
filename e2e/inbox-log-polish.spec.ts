@@ -33,6 +33,8 @@ for (const theme of ['light', 'dark']) {
     await page.getByRole('button', { name: 'Talepleri Sil', exact: true }).click();
     await expect(page.locator('.notification-count')).toHaveCSS('border-top-width', '0px');
     const credit = page.locator('.inbox-credit-cell .ticket-credit-pill');
+    await expect(page.locator('td.inbox-credit-cell')).toHaveCSS('text-align', 'right');
+    await expect(page.locator('th.inbox-credit-cell')).toHaveCSS('text-align', 'right');
     await expect(credit).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await expect(credit).toHaveCSS('border-top-width', '0px');
     await expect(credit.locator('strong')).toHaveCSS('color', theme === 'dark' ? 'rgb(251, 146, 60)' : 'rgb(180, 83, 9)');

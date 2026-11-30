@@ -18,4 +18,4 @@
 .ticket-credit-pill{display:inline-flex;align-items:center;gap:5px;max-width:100%;box-sizing:border-box;padding:0;border:0;background:transparent;color:var(--ui-text-secondary);font-size:11px;line-height:1.35}.ticket-credit-pill strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:var(--credit-color)}
 html[data-theme="dark"] .ticket-credit-pill{background:transparent;color:var(--ui-text-secondary)}
 
-.inbox-table-scroll .inbox-credit-cell{width:1%;white-space:nowrap}.inbox-credit-cell .ticket-credit-pill{text-decoration:none;white-space:nowrap}.inbox-credit-cell .ticket-credit-pill:hover{filter:brightness(1.1)}
+.inbox-table-scroll .inbox-credit-cell{width:1%;white-space:nowrap;text-align:right}.inbox-credit-cell .ticket-credit-pill{text-decoration:none;white-space:nowrap}.inbox-credit-cell .ticket-credit-pill:hover{filter:brightness(1.1)}

@@ -253,12 +253,16 @@ for (const theme of ['light', 'dark']) {
    const content = page.locator('.customer-management-content');
    await expect(content.locator('.field-label').first()).toBeVisible();
    const result = await content.evaluate(root => {
-    const surface = getComputedStyle(root).backgroundColor;
     const labels = [...root.querySelectorAll('.field-label, .styled-dropdown-label')];
     const fields = [...root.querySelectorAll('label:has(> .field-label), .styled-dropdown:has(> .styled-dropdown-label), label:has(> .field-label) > input, label:has(> .field-label) > textarea, .email-field > input')];
-    return { labelsMatch: labels.every(label => getComputedStyle(label).backgroundColor === surface), transparent: fields.every(field => getComputedStyle(field).backgroundColor === 'rgba(0, 0, 0, 0)') };
+    return { labelsMatch: labels.every(label => {
+     let panel = label.parentElement;
+     while (panel && getComputedStyle(panel).backgroundColor === 'rgba(0, 0, 0, 0)') panel = panel.parentElement;
+     return panel && getComputedStyle(label).backgroundColor === getComputedStyle(panel).backgroundColor;
+    }), transparent: fields.every(field => getComputedStyle(field).backgroundColor === 'rgba(0, 0, 0, 0)') };
    });
    expect(result).toEqual({ labelsMatch: true, transparent: true });
+   await page.screenshot({ path: `.local/customer-${section}-labels-${theme}.png`, fullPage: true });
   }
  });
 }
