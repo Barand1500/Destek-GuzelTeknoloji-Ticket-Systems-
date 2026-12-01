@@ -1,3 +1,4 @@
+import { ResponsiveTable } from "../../components/ResponsiveTable";
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ArrowUpRight, Building2, Check, ChevronRight, Copy, Headphones, Info, LockKeyhole, Pencil, Plus, RotateCcw, Save, Shield, ShieldCheck, Trash2, Users } from 'lucide-react';
@@ -84,7 +85,7 @@ export function RolesPage() {
     </section>
     <section className="roles-list" aria-label="Özel Roller">
       <div className="roles-list-heading"><div><h2>Özel Roller <span className="roles-count">{catalog.data?.data.length ?? 0}</span></h2><p>Oluşturduğunuz rolleri personellere atayabilirsiniz.</p></div><Shield size={20}/></div>
-      {!catalog.isPending && !catalog.data?.data.length ? <div className="roles-empty"><span className="roles-icon-tile"><Shield size={24}/></span><h3>Ekibinize Uygun İlk Rolü Oluşturun</h3><p>Bir şablondan başlayın veya izinleri kendiniz seçin.</p><button className="button secondary" disabled={!catalog.data} onClick={() => start()}><Plus size={15}/>Rol Oluştur</button></div> : <div className="roles-table-wrap"><table className="roles-table"><thead><tr><th>Rol</th><th>Talep Kapsamı</th><th>Erişim</th><th>Personel</th><th><span className="roles-sr-only">İşlemler</span></th></tr></thead><tbody>
+      {!catalog.isPending && !catalog.data?.data.length ? <div className="roles-empty"><span className="roles-icon-tile"><Shield size={24}/></span><h3>Ekibinize Uygun İlk Rolü Oluşturun</h3><p>Bir şablondan başlayın veya izinleri kendiniz seçin.</p><button className="button secondary" disabled={!catalog.data} onClick={() => start()}><Plus size={15}/>Rol Oluştur</button></div> : <div className="roles-table-wrap"><ResponsiveTable className="roles-table"><thead><tr><th>Rol</th><th>Talep Kapsamı</th><th>Erişim</th><th>Personel</th><th><span className="roles-sr-only">İşlemler</span></th></tr></thead><tbody>
       {catalog.data?.data.map(role => <tr key={role.id}>
         <td><div className="roles-name-cell"><span className="roles-row-icon"><Shield size={17}/></span><div><strong>{role.name}</strong><p>{role.description || 'Özel personel rolü'}</p></div></div></td>
         <td><span className="roles-badge">{scopeLabels[role.scope]}</span></td>
@@ -94,7 +95,7 @@ export function RolesPage() {
         <button className="icon-button" title="Rolü Kopyala" onClick={() => openEditor({ ...role, id: '', name: `${role.name} kopyası` })} aria-label={`${role.name} kopyala`}><Copy size={15}/></button>
         <button className="icon-button danger-icon" title="Rolü Sil" onClick={() => { remove.reset(); setDeleteTarget(role); }} aria-label={`${role.name} sil`}><Trash2 size={15}/></button></div></td>
       </tr>)}
-      </tbody></table></div>}
+      </tbody></ResponsiveTable></div>}
     </section></>}
     {draft && <form className="roles-editor" onSubmit={(event: FormEvent) => { event.preventDefault(); save.mutate(draft); }}>
       <fieldset className="roles-editor-fields" disabled={save.isPending}>

@@ -146,7 +146,17 @@
   align-items: baseline;
   flex-wrap: wrap;
   gap: 8px 16px;
-  margin: 0 0 16px;
+  margin: 0;
+}
+.credit-store .credit-fields.credit-topup-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+}
+@media (max-width: 480px) {
+  .credit-store .credit-fields.credit-topup-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
 }
 .credit-topup-total output {
   color: var(--text);

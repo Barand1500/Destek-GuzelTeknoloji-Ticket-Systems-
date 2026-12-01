@@ -182,6 +182,7 @@ function PhoneRequestFields({ departmentId, setDepartmentId, websiteId, setWebsi
 }
 
 export function UsersPage({ defaultRole }: { defaultRole?: Role }) {
+  const [expandedStaffRows, setExpandedStaffRows] = useState<Record<string, boolean>>({});
   const [createExpanded, setCreateExpanded] = useState(false);
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -374,6 +375,7 @@ export function UsersPage({ defaultRole }: { defaultRole?: Role }) {
             onLimitChange={list.setLimit}
           />
           <ErrorMessage error={changeStatus.error} />
+          <div className="staff-mobile-sort staff-sort-actions" aria-label="Personel sıralaması"><button type="button" onClick={() => list.toggleSort('name')}>Ad {list.sort?.sortBy === 'name' ? list.sort.sortDirection === 'asc' ? '↑' : '↓' : '↕'}</button><button type="button" onClick={() => list.toggleSort('roleDepartments')}>Rol {list.sort?.sortBy === 'roleDepartments' ? list.sort.sortDirection === 'asc' ? '↑' : '↓' : '↕'}</button></div>
           <ErrorMessage error={prepareDelete.error} />
           <ListState
             loading={list.isPending}
@@ -392,7 +394,7 @@ export function UsersPage({ defaultRole }: { defaultRole?: Role }) {
 <SortableTableHead sorting={list} columns={[{label:'Kullanıcı',field:'name'},{label:'Rol ve Departman',field:'roleDepartments'},...(canUpdateUsers?[{label:'Durum'}]:[]),...((canUpdateUsers||canDeleteUsers)?[{label:'İşlemler'}]:[])]} />
                 <tbody>
                   {list.data.data.map((person) => (
-                    <tr key={person.id} {...editableRowProps(() => { if (canUpdateUsers && hasPermission(user, 'users.update') && !(user?.accessRole && person.accessRoleId !== user.accessRole.id)) edit(person); })} className={!person.isActive ? "inactive-record management-editable-row" : "management-editable-row"}>
+                    <tr key={person.id} {...editableRowProps(() => { if (canUpdateUsers && hasPermission(user, 'users.update') && !(user?.accessRole && person.accessRoleId !== user.accessRole.id)) edit(person); })} className={`${!person.isActive ? 'inactive-record ' : ''}management-editable-row${expandedStaffRows[person.id] ? ' staff-row-expanded' : ''}`}>
                       <td data-label="Kullanıcı">
                         <strong className="users-cell-text" title={person.name}>{person.name}</strong>
                         <small className="users-cell-text" title={displayEmail(person.email) || undefined}>{displayEmail(person.email)}</small>
@@ -435,6 +437,7 @@ export function UsersPage({ defaultRole }: { defaultRole?: Role }) {
                           </button>}
                         </div>
                       </td>}
+                      <td className="staff-row-toggle-cell"><button type="button" className="staff-row-toggle" aria-label={`${person.name} personel detayları`} aria-expanded={Boolean(expandedStaffRows[person.id])} onKeyDown={event => event.stopPropagation()} onClick={() => setExpandedStaffRows(current => ({ ...current, [person.id]: !current[person.id] }))}>{expandedStaffRows[person.id] ? 'Gizle' : 'Detaylar'} <span aria-hidden="true">{expandedStaffRows[person.id] ? '−' : '+'}</span></button></td>
                     </tr>
                   ))}
                 </tbody>
@@ -563,6 +566,7 @@ export function UsersPage({ defaultRole }: { defaultRole?: Role }) {
 }
 
 export function CustomersPage() {
+  const [expandedStaffRows, setExpandedStaffRows] = useState<Record<string, boolean>>({});
   const navigate = useNavigate();
   const {user} = useAuth();
   const canCreateCustomers = hasPermission(user, 'customers.create');
@@ -618,6 +622,7 @@ export function CustomersPage() {
         />
         {!!list.data?.data.length && (
           <div className="management-table-wrap">
+            <div className="staff-mobile-sort staff-sort-actions"><button type="button" aria-label="Müşterileri Şirket Adına Göre Sırala" onClick={() => setCustomerSort(current => current === null ? 'asc' : current === 'asc' ? 'desc' : null)}>Şirket {customerSort === 'asc' ? '↑' : customerSort === 'desc' ? '↓' : '↕'}</button></div>
             <table className="management-table customer-list-table">
               <thead>
                 <tr>
@@ -643,7 +648,7 @@ export function CustomersPage() {
                     event.preventDefault();
                     if (bulkSelectionMode) { event.currentTarget.click(); return; }
                     navigate(customer.id);
-                  }} className={!customer.isActive ? "inactive-record management-editable-row" : "management-editable-row"}>
+                  }} className={`${!customer.isActive ? 'inactive-record ' : ''}management-editable-row${expandedStaffRows[customer.id] ? ' staff-row-expanded' : ''}`}>
                     <td data-label="Şirket" className={bulkSelectionMode ? "customer-select-cell" : undefined}>
                       {(bulkSelectionMode) && <input type="checkbox" disabled={bulkRemove.isPending} checked={selectedCustomerIds.includes(customer.id)} onChange={(event) => setSelectedCustomerIds((current) => event.target.checked ? [...current, customer.id] : current.filter((id) => id !== customer.id))} aria-label={`${customer.name} müşterisini seç`} />}
                       <strong>{customer.company || customer.name}</strong>
@@ -657,6 +662,7 @@ export function CustomersPage() {
                       {canDeleteCustomers && <button className="icon-button danger-icon" type="button" aria-label={`${customer.name} sil`} title="Sil" onClick={() => { remove.reset(); setDeleteTarget(customer); }}><Trash2 size={15} aria-hidden="true" /></button>}
                       </div>
                     </td>
+                    <td className="staff-row-toggle-cell"><button type="button" className="staff-row-toggle" aria-label={`${customer.name} müşteri detayları`} aria-expanded={Boolean(expandedStaffRows[customer.id])} onKeyDown={event => event.stopPropagation()} onClick={() => setExpandedStaffRows(current => ({ ...current, [customer.id]: !current[customer.id] }))}>{expandedStaffRows[customer.id] ? 'Gizle' : 'Detaylar'} <span aria-hidden="true">{expandedStaffRows[customer.id] ? '−' : '+'}</span></button></td>
                   </tr>
                 ))}
               </tbody>

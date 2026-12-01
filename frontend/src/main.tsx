@@ -57,6 +57,9 @@ import { CalendarPage } from "./features/announcements/CalendarModal";
 import "./readability.css";
 import "./responsive.css";
 import "./theme.css";
+import "./customer-mobile.css";
+import "./staff-mobile.css";
+import "./conversation-mobile.css";
 import "./pages/system-guide.css";
 import "./typography.css";
 const client = new QueryClient({

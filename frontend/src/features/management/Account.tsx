@@ -1,3 +1,4 @@
+import { ResponsiveTable } from "../../components/ResponsiveTable";
 import { responseColor } from '../../utils/semantic-colors';
 import {displayEmail} from '../../utils/email';
 import { TurnstileSettingsPanel } from './TurnstileSettingsPanel';
@@ -55,6 +56,7 @@ const notificationDeleteLabels = {
 /* notification grid */
 export function NotificationsPage() {
   const { user } = useAuth();
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [unread, setUnread] = useState(false);
   const [limit, setLimit] = useState(15);
   const [deletePeriod, setDeletePeriod] = useState<"day" | "week" | "month" | "all" | null>(null);
@@ -91,8 +93,9 @@ export function NotificationsPage() {
         </button>
       </Heading>
       <section className="management-panel">
-        <div className="notification-toolbar">
+        <div className={`notification-toolbar${filtersOpen ? ' management-filters-open' : ''}`}>
           <label className="notification-search"><span className="field-label">Ara</span><input aria-label="Bildirimlerde Ara" value={list.search} onChange={(e) => list.setSearch(e.target.value)} /></label>
+          <button type="button" className="management-filter-toggle" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(open => !open)}>Filtreler</button>
           <div className="notification-limit"><DropdownSelect label="Kayıt sayısı" value={String(limit)} onChange={(value) => { setLimit(Number(value)); list.setPage(1); }} ariaLabel="Kayıt Sayısı" options={[10, 15, 20, 50].map((value) => ({ value: String(value), label: String(value) }))} /></div>
           <label className="notification-toggle"><span>Yalnızca okunmamış</span><input type="checkbox" checked={unread} onChange={(e) => { setUnread(e.target.checked); list.setPage(1); }} /></label>
           <button className="button secondary" disabled={read.isPending || !list.data?.data.length} onClick={() => read.mutate(undefined)}>Tümünü Okundu Olarak İşaretle</button>
@@ -115,7 +118,7 @@ export function NotificationsPage() {
         </label>
         <ErrorMessage error={read.error} />
         {!!list.data?.data.length && <div className="management-table-wrap notification-table-wrap activity-log-scroll">
-          <table className="management-table notification-table" aria-label="Bildirimler">
+          <ResponsiveTable className="management-table notification-table" aria-label="Bildirimler">
             <SortableTableHead sorting={list} columns={[{label:'Bildirim',field:'title'},{label:'Mesaj',field:'message'},{label:'Tarih',field:'createdAt',date:true},{label:'Durum'},{label:'İşlem'}]} />
             <tbody>{list.data.data.map((notification) => <tr key={notification.id}>
               <td>{user?.role === "CUSTOMER" && notification.type?.startsWith("CREDIT_") ? <Link to={notification.type.startsWith("CREDIT_ORDER_") ? "/customer/agreements?view=orders" : "/customer/agreements"}><strong>{notification.title}</strong></Link> : <strong>{notification.title}</strong>}</td>
@@ -127,7 +130,7 @@ export function NotificationsPage() {
                 <Link className={`notification-conversation-link${notification.isRead ? " standalone" : ""}`} to={conversationPath(user!.role, notification.conversationId)} aria-label="Görüşmeye Git" title="Görüşmeye Git">{notification.isRead ? "Görüşmeye Git →" : "→"}</Link>
               </div> : !notification.isRead && <button type="button" className="button secondary notification-mark-read" disabled={read.isPending} onClick={() => read.mutate(notification.id)}>Okundu İşaretle</button>}</td>
             </tr>)}</tbody>
-          </table>
+          </ResponsiveTable>
         </div>}
         <ListState
           loading={list.isPending}
@@ -253,7 +256,7 @@ export function IntegrationsPage() {
   return <main className="page integrations-page"><Heading title="Entegrasyonlar" description="Müşteri mesajlarını e-posta, SMS ve WhatsApp üzerinden alın; yanıtları aynı kanaldan gönderin." />
     <ListState loading={settings.isPending || departments.isPending || notifications.isPending} error={settings.error ?? departments.error ?? notifications.error} empty={false} />
     {settings.data && notifications.data && <form className={`integration-shell${(tab === "form" || tab === "turnstile") ? " form-integration-active" : ""}`} onChange={() => { setResult(null); save.reset(); }} onSubmit={submit} autoComplete="off">
-      <div className="integration-tabs-row"><div className="integration-tabs" role="tablist">{integrationTabs.map(item => { const Icon = item.icon; return <button type="button" role="tab" aria-selected={tab === item.id} className={tab === item.id ? "active" : ""} key={item.id} onClick={() => setTab(item.id)}><Icon size={17} />{item.label}</button>; })}<button type="button" role="tab" aria-selected={tab === "form"} className={tab === "form" ? "active" : ""} onClick={() => setTab("form")}><MessageSquare size={17} />Form</button><button type="button" role="tab" aria-selected={tab === "turnstile"} className={tab === "turnstile" ? "active" : ""} onClick={() => setTab("turnstile")}><ShieldCheck size={17} />Cloudflare</button></div><button type="button" className="integration-info-button" aria-label="Gelen mesaj başlangıç ayarları" aria-haspopup="dialog" onClick={() => setShowIncomingInfo(true)}><Info size={20} /></button></div>
+      <div className="integration-tabs-row"><div className="integration-tabs" role="tablist">{integrationTabs.map(item => { const Icon = item.icon; return <button type="button" role="tab" aria-selected={tab === item.id} className={tab === item.id ? "active" : ""} key={item.id} onClick={() => setTab(item.id)}><Icon size={17} />{item.label}</button>; })}<button type="button" role="tab" aria-selected={tab === "form"} className={tab === "form" ? "active" : ""} onClick={() => setTab("form")}><MessageSquare size={17} />Form</button><button type="button" role="tab" aria-selected={tab === "turnstile"} className={tab === "turnstile" ? "active" : ""} onClick={() => setTab("turnstile")}><ShieldCheck size={17} />Cloudflare</button></div><button type="button" className="integration-info-button" aria-label="Gelen mesaj başlangıç ayarları" aria-haspopup="dialog" onClick={() => setShowIncomingInfo(true)}><Info size={20} /><span className="integration-info-mobile-label">Bilgi</span></button></div>
       {tab === "form" && <div className="form-settings-slot"><FormSettingsPanel /></div>}
       {tab === "turnstile" && <div className="form-settings-slot"><TurnstileSettingsPanel /></div>}
       <div className="integration-email-panel" hidden={tab !== "email"}><div className="integration-subtabs" role="tablist"><button type="button" role="tab" aria-selected={emailTab === "outgoing"} className={emailTab === "outgoing" ? "active" : ""} onClick={() => setEmailTab("outgoing")}>Giden E-Posta (SMTP)</button><button type="button" role="tab" aria-selected={emailTab === "incoming"} className={emailTab === "incoming" ? "active" : ""} onClick={() => setEmailTab("incoming")}>Gelen E-Posta (IMAP)</button></div>

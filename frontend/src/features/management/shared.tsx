@@ -14,6 +14,7 @@ export const formatDate = (value: string) =>
   new Date(value).toLocaleString("tr-TR");
 export function editableRowProps(onEdit: () => void) {
   const activate = (event: KeyboardEvent<HTMLTableRowElement>) => {
+    if (event.target !== event.currentTarget) return;
     if (event.key !== "Enter" && event.key !== " ") return;
     event.preventDefault();
     onEdit();
@@ -153,6 +154,7 @@ export function Search({
   onLimitChange?: (limit: number) => void;
   afterSearch?: ReactNode;
 }) {
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const field = (
     <label className="management-search">
       <span className="field-label">Ara</span>
@@ -164,8 +166,8 @@ export function Search({
       />
     </label>
   );
-  return onLimitChange ? <div className="management-list-toolbar">
-    {afterSearch ? <div className="management-search-tools">{field}{afterSearch}</div> : field}
+  return onLimitChange ? <div className={`management-list-toolbar${filtersOpen ? ' management-filters-open' : ''}`}>
+    <div className="management-search-tools">{field}<button type="button" className="management-filter-toggle" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(open => !open)}>Filtreler</button></div>{afterSearch}
     <div className="management-page-size">
       <DropdownSelect label="Kayıt sayısı" ariaLabel="Kayıt Sayısı" value={String(limit ?? 15)} onChange={value => onLimitChange(Number(value))} options={[10, 15, 20, 50].map(value => ({ value: String(value), label: String(value) }))} />
     </div>

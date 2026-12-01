@@ -1,0 +1,254 @@
+/* Staff-only phone layouts; desktop tables and permission-controlled actions stay shared. */
+.integration-info-mobile-label { display: none; }
+.staff-inbox-view-control, .staff-inbox-channel { display: none; }
+.staff-filter-search-row { display: contents; }
+.staff-filter-search-row > .management-search { margin-bottom: 0; flex: 1 1 240px; min-width: 180px; }
+.staff-filter-toggle, .staff-row-toggle-cell, .staff-mobile-sort, .staff-record-open { display: none; }
+
+@media (max-width: 640px) {
+  .staff-workspace .mobile-workspace-bar { min-height: 60px; padding: 8px 14px; }
+  .staff-workspace .topbar { min-height: 52px; padding: 6px 14px; gap: 8px; flex-wrap: wrap; }
+  .staff-workspace .workspace-mobile-search-toggle { display: grid; place-items: center; width: 40px; height: 40px; flex: 0 0 40px; padding: 0; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: var(--text); }
+  .staff-workspace .topbar > .global-search-wrap { display: none; }
+  .staff-workspace .topbar.customer-search-open > .global-search-wrap { display: flex; order: 3; flex: 1 1 100%; }
+  .staff-workspace .topbar > .topbar-actions { width: auto; flex: 1; flex-wrap: nowrap; gap: 6px; }
+  .staff-workspace .topbar-actions .topbar-icon-link { width: 36px; height: 40px; min-width: 36px; padding: 7px; }
+  .staff-workspace .page { padding: 20px 14px; }
+  .staff-workspace .page-heading { gap: 12px; margin-bottom: 20px; }
+  .staff-workspace .page-heading h1 { font-size: 24px; line-height: 1.25; }
+  .staff-workspace .page-heading p { font-size: 13px; line-height: 1.5; margin-top: 8px; }
+  .staff-workspace .management-panel { padding: 18px 14px; }
+  .staff-workspace .page-heading > .button { align-self: flex-start; min-height: 40px; padding: 10px 14px; }
+  .staff-workspace .ticket-panel > .tabs { display: none; }
+  .staff-workspace .staff-inbox-view-control { display: flex; align-items: center; gap: 10px; padding: 18px 14px 0; }
+  .staff-workspace .staff-inbox-view-control > .styled-dropdown { flex: 1; min-width: 0; width: auto; }
+  .staff-workspace .staff-inbox-view-control > .icon-button { display: grid; place-items: center; flex: 0 0 44px; height: 48px; padding: 0; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: var(--text); }
+  .staff-workspace .ticket-panel > .filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; padding: 18px 14px; }
+  .staff-workspace .staff-filter-search-row { display: flex; grid-column: 1 / -1; align-items: center; gap: 12px; min-width: 0; }
+  .staff-workspace .staff-filter-search-row > .management-search { flex: 1; min-width: 0; width: auto; max-width: none; }
+  .staff-workspace .staff-filter-toggle { display: block; flex: 0 0 auto; min-height: 48px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; color: var(--text); background: transparent; font-size: 12px; }
+  .staff-workspace .ticket-panel > .filters:not(.customer-filters-expanded) > :not(.staff-filter-search-row) { display: none; }
+  .staff-workspace .ticket-panel .filters .inbox-limit { margin: 0; min-width: 0; width: 100%; }
+  .staff-workspace .ticket-panel .filters .styled-dropdown { width: 100%; min-width: 0; }
+  .staff-workspace .ticket-panel .filters .inbox-limit > .styled-dropdown { width: 100%; min-width: 0; }
+  .staff-workspace .ticket-panel > .filters > .styled-dropdown:has(> [aria-label='Önceliğe Göre Filtrele']) { grid-column: 1 / -1; }
+  .staff-workspace .ticket-panel > .filters > .styled-dropdown:has(> [aria-label='Kaynak Siteye Göre Filtrele']) { grid-column: auto; }
+  .staff-workspace .ticket-panel .inbox-delete { grid-column: auto; justify-self: stretch; width: 100%; height: 48px; }
+  .staff-workspace .inbox-delete .notification-delete-trigger { width: 100%; height: 48px; justify-content: space-between; }
+  .staff-workspace .staff-mobile-sort { display: block; grid-column: 1 / -1; min-width: 0; }
+  .staff-workspace .staff-sort-actions { display: flex; gap: 8px; margin: 0 0 14px; }
+  .staff-workspace .staff-sort-actions button { padding: 8px 12px; min-height: 40px; border: 1px solid var(--border); border-radius: 8px; color: var(--text); background: transparent; }
+  .staff-workspace .ticket-panel > .empty { min-height: 0; padding: 36px 18px; gap: 12px; }
+  .staff-workspace .ticket-panel > .empty h2 { margin: 0; font-size: 18px; }
+  .staff-workspace .ticket-panel > .empty p { margin: 0; font-size: 13px; line-height: 1.5; }
+  .staff-workspace .table-footer { padding: 12px 14px; }
+  .staff-workspace .inbox-table-scroll { overflow: visible; }
+  .staff-workspace .inbox-table-scroll table { display: block; min-width: 0; width: 100%; }
+  .staff-workspace :is(.inbox-table-scroll, .customer-list-table, .users-table) thead { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+  .staff-workspace .inbox-table-scroll tbody { display: block; }
+  .staff-workspace .inbox-ticket-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; padding: 14px; border-bottom: 1px solid var(--border); }
+  .staff-workspace .inbox-table-scroll .inbox-ticket-row td { display: none; width: auto; min-width: 0; padding: 0; border: 0; white-space: normal; overflow-wrap: anywhere; background: transparent !important; }
+  .staff-workspace .inbox-table-scroll .inbox-ticket-row td[data-label='No'] { display: block; grid-column: 1; grid-row: 1; font-size: 11px; }
+  .staff-workspace .inbox-table-scroll .inbox-ticket-row td[data-label='Durum'] { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; max-width: min(58vw, 240px); grid-column: 2; grid-row: 1; justify-self: end; }
+  .staff-workspace .inbox-ticket-row .staff-inbox-channel { display: contents; }
+  .staff-workspace .inbox-ticket-row td[data-label='Durum'] :is(.management-pill, .badge) { margin: 0; padding: 4px 7px; font-size: 10px; line-height: 1.3; }
+  .staff-workspace .inbox-table-scroll .inbox-ticket-row td[data-label='Kanal'] { display: none !important; }
+  .staff-workspace .inbox-table-scroll .inbox-ticket-row td[data-label='Talep'] { display: block; grid-column: 1 / -1; grid-row: 2; }
+  .staff-workspace .inbox-ticket-row .ticket-title { display: block; width: 100%; max-width: none; font-size: 14px; }
+  .staff-workspace .inbox-ticket-row .inbox-subject-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; }
+  .staff-workspace .inbox-ticket-row .customer-name { max-width: 100%; font-size: 11px; }
+  .staff-workspace .inbox-table-scroll .inbox-ticket-row td[data-label='Atanan'] { display: block; grid-column: 1; grid-row: 3; font-size: 11px; }
+  .staff-workspace .inbox-ticket-row td[data-label='Atanan']::before { content: 'Atanan: '; color: var(--muted); }
+  .staff-workspace .inbox-table-scroll .inbox-ticket-row td[data-label='Kullanılan kredi'] { display: block; grid-column: 2; grid-row: 3; font-size: 11px; text-align: right; }
+  .staff-workspace .inbox-ticket-row .inbox-credit-cell::before { content: 'Kredi: '; color: var(--muted); }
+  .staff-workspace .inbox-table-scroll .inbox-ticket-row td[data-label='Öncelik'] { display: block; grid-column: 1; grid-row: 4; font-size: 11px; align-self: center; }
+  .staff-workspace .inbox-table-scroll .inbox-ticket-row .staff-row-toggle-cell { display: block; grid-column: 2; grid-row: 4; }
+  .staff-workspace .inbox-table-scroll .staff-row-expanded td:is([data-label='Kanal'], [data-label='Departman'], [data-label='Açılış'], [data-label='Yanıt süresi'], [data-label='Son güncelleme']) { display: block; grid-column: 1 / -1; font-size: 12px; }
+  .staff-workspace .staff-row-expanded td:is([data-label='Kanal'], [data-label='Departman'], [data-label='Açılış'], [data-label='Yanıt süresi'], [data-label='Son güncelleme'])::before { content: attr(data-label) ': '; color: var(--muted); }
+  .staff-workspace .inbox-elapsed-time { display: none; }
+  .staff-workspace .staff-row-toggle { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-height: 40px; padding: 6px 0; margin-left: auto; border: 0; background: transparent; color: var(--muted); font-size: 12px; }
+  .staff-workspace .staff-row-toggle span { font-size: 18px; }
+  .staff-workspace .staff-row-toggle:focus-visible { outline: 2px solid var(--brand-focus, #18a7df); outline-offset: 3px; }
+  .staff-workspace .management-table-wrap:has(> :is(.customer-list-table, .users-table)) { overflow: visible; border: 0; }
+  .staff-workspace :is(.customer-list-table, .users-table) { display: block; width: 100%; max-width: 100%; min-width: 0 !important; border-spacing: 0; box-sizing: border-box; }
+  .staff-workspace .users-table colgroup { display: none; }
+  .staff-workspace :is(.customer-list-table, .users-table) tbody { display: grid; gap: 12px; width: 100%; }
+  .staff-workspace :is(.customer-list-table, .users-table) tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; padding: 14px; border: 1px solid var(--border); border-radius: 10px; width: 100%; box-sizing: border-box; }
+  .app-shell.staff-workspace .management-panel .management-table-wrap :is(.customer-list-table, .users-table) tbody tr > td { width: auto; min-width: 0; padding: 0; border: 0; white-space: normal; overflow-wrap: anywhere; background: transparent !important; }
+  .staff-workspace :is(.customer-list-table, .users-table) tbody td { display: block; }
+  .staff-workspace :is(.customer-list-table, .users-table) tbody td::before { content: none; }
+  .staff-workspace .customer-list-table td[data-label='Şirket'] { grid-column: 1; grid-row: 1; font-size: 14px; }
+  .staff-workspace .customer-list-table td[data-label='Kredi'] { grid-column: 2; grid-row: 1; text-align: right; }
+  .staff-workspace .customer-list-table .customer-credit-cell::before { content: 'Kredi'; display: block; color: var(--muted); font-size: 11px; font-weight: 400; }
+  .staff-workspace .customer-list-table .customer-contact-cell { display: none; }
+  .staff-workspace .customer-list-table .staff-row-expanded .customer-contact-cell { display: block; grid-column: 1 / -1; min-width: 0; }
+  .staff-workspace .customer-list-table .customer-contact-cell :is(strong, small) { white-space: normal; overflow-wrap: anywhere; }
+  .staff-workspace .customer-list-table td[data-label='Durum'] { display: flex; align-items: center; gap: 8px; grid-column: 1; grid-row: 2; }
+  .staff-workspace .customer-list-table td[data-label='Durum'] small { margin: 0; }
+  .staff-workspace .customer-list-table td[data-label='İşlemler'] { grid-column: 1 / -1; grid-row: 3; }
+  .staff-workspace .customer-list-table .staff-row-toggle-cell { display: block; grid-column: 2; grid-row: 2; }
+  .staff-workspace .staff-record-open { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 12px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 8px; color: var(--text); text-decoration: none; font-size: 12px; }
+  .staff-workspace .customer-table-actions { justify-content: space-between; width: 100%; }
+  .staff-workspace .users-table td[data-label='Kullanıcı'] { grid-column: 1; grid-row: 1; }
+  .staff-workspace .users-table td[data-label='Rol ve Departman'] { grid-column: 2; grid-row: 1; text-align: right; max-width: 140px; }
+  .staff-workspace .users-table .users-cell-text { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+  .staff-workspace .users-table :is(td[data-label='Kullanıcı'] small, .users-department-text) { display: none; }
+  .staff-workspace .users-table .staff-row-expanded :is(td[data-label='Kullanıcı'] small, .users-department-text) { display: block; }
+  .staff-workspace .users-table td[data-label='Durum'] { grid-column: 1; grid-row: 2; align-self: center; }
+  .staff-workspace .users-table td[data-label='İşlemler'] { grid-column: 1; grid-row: 3; }
+  .staff-workspace .users-table .staff-row-toggle-cell { display: block; grid-column: 2; grid-row: 2; }
+  .staff-workspace :is(.customer-list-table, .users-table) .icon-button { min-width: 40px; min-height: 40px; }
+  .staff-workspace .files-toolbar { gap: 14px; }
+  .staff-workspace .files-breadcrumb { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+  .staff-workspace .files-tools { width: 100%; }
+  .staff-workspace .files-tools .files-search { flex: 1; min-width: 0; width: auto; max-width: none; }
+  .staff-workspace .files-tools > button { flex: 0 0 40px; min-width: 40px; min-height: 44px; }
+  .staff-workspace .stat-card { min-height: 108px; padding: 14px; box-sizing: border-box; }
+  .staff-workspace .stat-card > small { display: none; }
+  .staff-workspace .presence-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .staff-workspace .presence-summary > button { padding: 12px; min-height: 78px; }
+  .staff-workspace .presence-summary-people { display: none; }
+  .staff-workspace .presence-summary-main { display: grid; grid-template-columns: 10px auto; gap: 4px 6px; align-items: center; }
+  .staff-workspace .presence-summary-main > small { grid-column: 1 / -1; font-size: 10px; white-space: nowrap; }
+  .staff-workspace .files-grid { grid-template-columns: minmax(0, 1fr); }
+  .staff-workspace .files-grid .file-card { padding: 16px 14px 64px; }
+  .staff-workspace .file-card-actions { opacity: 1; top: auto; bottom: 10px; right: 10px; }
+  .staff-workspace .file-card-actions > button { width: 40px; height: 40px; border: 1px solid var(--border); border-radius: 8px; }
+}
+
+.management-filter-toggle, .responsive-sorting, .responsive-toggle-cell { display: none; }
+@media (max-width: 640px) {
+ .staff-workspace .management-list-toolbar { display: flex !important; flex-wrap: wrap; width: 100%; gap: 16px 12px; margin-bottom: 18px; }
+ .staff-workspace .management-list-toolbar > .management-search-tools { display: flex !important; flex-wrap: wrap; align-items: center; width: 100%; gap: 12px; }
+ .staff-workspace .management-search-tools > .management-search { flex: 1 1 0; min-width: 0; width: auto; max-width: none; margin: 0; }
+ .staff-workspace .management-filter-toggle { display: block; min-height: 48px; padding: 10px 12px; flex: 0 0 auto; border: 1px solid var(--border); border-radius: 8px; color: var(--text); background: transparent; font-size: 12px; }
+ .staff-workspace .management-list-toolbar:not(.management-filters-open) > .management-page-size { display: none; }
+ .staff-workspace .management-list-toolbar .management-page-size { width: 100%; margin: 0; }
+ .staff-workspace .management-page-size .styled-dropdown { width: 100%; min-width: 0; }
+ .staff-workspace .management-search-tools > .customer-merge-trigger { order: 3; }
+ .staff-workspace .customer-search-row { display: flex; flex-wrap: wrap; gap: 12px; }
+ .staff-workspace .customer-search-row > .management-list-toolbar { flex: 1 1 100%; margin-bottom: 0; }
+ .staff-workspace .customer-search-row > button { min-height: 44px; }
+ .staff-workspace .management-panel:not(:has(.management-filters-open)) .staff-sort-actions { display: none; }
+ .staff-workspace .management-panel:has(.management-filters-open) .responsive-sorting { display: block; margin: 0 0 16px; }
+ .staff-workspace .responsive-sorting summary { min-height: 40px; cursor: pointer; color: var(--muted); }
+ .staff-workspace .responsive-sorting > div { display: flex; flex-wrap: wrap; gap: 8px; }
+ .staff-workspace .responsive-sorting button { min-height: 40px; padding: 8px 12px; background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 8px; }
+ .staff-workspace .management-table-wrap:has(.staff-responsive-table), .staff-workspace :is(.credit-orders-table-wrap,.credit-log-table-wrap):has(.staff-responsive-table), .staff-workspace .roles-table-wrap { overflow: visible; border: 0; max-height: none; }
+ .app-shell.staff-workspace table.staff-responsive-table { display: block; width: 100%; min-width: 0 !important; max-width: 100%; table-layout: auto; }
+ .staff-workspace .staff-responsive-table > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+ .staff-workspace .staff-responsive-table > colgroup { display: none; }
+ .staff-workspace .staff-responsive-table > tbody { display: grid; gap: 12px; width: 100%; }
+ .app-shell.staff-workspace .staff-responsive-table > tbody > .responsive-record { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 14px; border: 1px solid var(--border); border-radius: 10px; min-width: 0; width: 100%; box-sizing: border-box; }
+ .app-shell.staff-workspace .staff-responsive-table > tbody > .responsive-record > td { display: block; padding: 0; border: 0; min-width: 0; width: auto; max-width: 100%; white-space: normal; overflow: visible; overflow-wrap: anywhere; background: transparent !important; font-size: 12px; }
+ .app-shell.staff-workspace .staff-responsive-table > tbody > .responsive-record > td::before { content: none; }
+ .app-shell.staff-workspace .staff-responsive-table > tbody > .responsive-record > .responsive-primary { grid-column: 1 / -1; font-size: 14px; font-weight: 600; }
+ .app-shell.staff-workspace .staff-responsive-table > tbody > .responsive-record > .responsive-summary { grid-column: 1 / -1; }
+ .app-shell.staff-workspace .staff-responsive-table > tbody > .responsive-record > .responsive-detail { display: none; grid-column: 1 / -1; }
+ .app-shell.staff-workspace .staff-responsive-table > tbody > .responsive-record-open > .responsive-detail { display: block; }
+ .app-shell.staff-workspace .staff-responsive-table > tbody > .responsive-record > :is(.responsive-detail,.responsive-summary)::before { content: attr(data-label); display: block; color: var(--muted); font-size: 11px; font-weight: 400; margin-bottom: 4px; }
+ .app-shell.staff-workspace .staff-responsive-table > tbody > .responsive-record > .responsive-toggle-cell { display: block; grid-column: 1 / -1; }
+ .staff-workspace .staff-responsive-table :is(a,code,p,strong,small,.saved-content-preview) { max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
+ .staff-workspace .staff-responsive-table .saved-content-preview { display: block; -webkit-line-clamp: unset; max-height: none; }
+ .staff-workspace .staff-responsive-table .management-actions { justify-content: flex-start !important; flex-wrap: wrap; }
+ .staff-workspace .staff-responsive-table :is(.icon-button,.management-actions > button,.management-actions > a) { min-width: 40px; min-height: 40px; }
+ .staff-workspace .activity-log-toolbar { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 16px 12px; }
+ .staff-workspace .activity-log-toolbar > .management-search { min-width: 0; width: auto; margin: 0; }
+ .staff-workspace .activity-log-toolbar > :not(.management-search,.management-filter-toggle) { grid-column: 1 / -1; min-width: 0; width: 100%; }
+ .staff-workspace .activity-log-toolbar:not(.management-filters-open) > :not(.management-search,.management-filter-toggle) { display: none; }
+ .staff-workspace .credit-orders-filters { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 16px 12px; }
+ .staff-workspace .credit-orders-search { grid-column: 1; min-width: 0; width: 100%; }
+ .staff-workspace .credit-orders-filters .customer-filter-toggle { display: block; min-height: 48px; padding: 10px 12px; background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 8px; }
+ .staff-workspace .credit-orders-filters:not(.customer-filters-expanded) > .styled-dropdown { display: none; }
+ .staff-workspace .credit-orders-filters.customer-filters-expanded { grid-template-columns: repeat(2,minmax(0,1fr)); }
+ .staff-workspace .credit-orders-filters .styled-dropdown { width: 100%; min-width: 0; }
+}
+
+.customer-workspace .responsive-toggle-cell { display: none !important; }
+@media(max-width:640px) {
+ .app-shell.staff-workspace .staff-responsive-table .responsive-record > .customer-row-title { grid-column:1; grid-row:1; }
+ .app-shell.staff-workspace .staff-responsive-table .responsive-record > .customer-row-amount { grid-column:2; grid-row:1; text-align:right; font-weight:700; }
+ .app-shell.staff-workspace .staff-responsive-table .responsive-record > .customer-row-status { grid-column:1; grid-row:2; }
+ .app-shell.staff-workspace .staff-responsive-table .responsive-record > .customer-row-actions { grid-column:1 / -1; }
+ .staff-workspace .credit-orders .responsive-toggle-cell .staff-row-toggle { min-height:40px; }
+}
+
+@media(max-width:640px) {
+ .app-shell.staff-workspace main .management-search-tools > .management-search { flex:1 1 0; width:auto; min-width:0; margin:0; }
+ .app-shell.staff-workspace main .management-list-toolbar > .management-search-tools { margin:0; flex:1 1 100%; }
+ .app-shell.staff-workspace main .management-page-size > .styled-dropdown { width:100%; min-width:0; }
+ .app-shell.staff-workspace main .customer-search-row { display:flex; flex-wrap:wrap; }
+ .app-shell.staff-workspace main .customer-search-row .management-list-toolbar > .management-search-tools { display:flex !important; }
+}
+
+@media(max-width:640px) {
+ .staff-workspace .credit-orders-filters.customer-filters-expanded { grid-template-columns:minmax(0,1fr) auto; }
+ .staff-workspace .credit-orders-filters > .styled-dropdown { grid-column:1 / -1; }
+ .staff-workspace .credit-orders-filters .customer-filter-toggle { width:auto; justify-self:end; }
+ .app-shell.staff-workspace .staff-responsive-table > tbody > .responsive-record > .responsive-summary:has(.management-actions) { grid-column:1; }
+ .app-shell.staff-workspace .staff-responsive-table > tbody > .responsive-record > .responsive-toggle-cell { grid-column:2; align-self:end; }
+ .app-shell.staff-workspace .staff-responsive-table .responsive-record > .customer-row-actions { grid-column:1; grid-row:3; }
+ .app-shell.staff-workspace .credit-orders .staff-responsive-table .responsive-record > .responsive-toggle-cell { grid-column:2; grid-row:3; }
+ .app-shell.staff-workspace .staff-responsive-table .responsive-record > :is(.customer-row-status,.customer-row-actions)::before { content:none; }
+ .staff-workspace .credit-orders .staff-responsive-table :is(.credit-order-actions,.subscription-actions) { flex-wrap:wrap; }
+ .staff-workspace .credit-orders .staff-responsive-table :is(.credit-order-actions,.subscription-actions) > .button { min-height:40px; padding:8px 12px; font-size:12px; }
+}
+
+@media(max-width:640px) {
+ .staff-workspace .notification-toolbar { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:16px 12px; }
+ .staff-workspace .notification-toolbar > .notification-search { width:auto; min-width:0; margin:0; }
+ .staff-workspace .notification-toolbar > :not(.notification-search,.management-filter-toggle) { grid-column:1 / -1; min-width:0; width:100%; }
+ .staff-workspace .notification-toolbar:not(.management-filters-open) > :not(.notification-search,.management-filter-toggle) { display:none; }
+ .staff-workspace .notifications-page .management-read-note { display:none; }
+}
+
+@media(max-width:640px) {
+ .app-shell.staff-workspace main .notification-toolbar { align-items:center; }
+ .app-shell.staff-workspace main .notification-toolbar > .notification-search { height:48px; min-height:48px; box-sizing:border-box; display:flex; align-items:center; padding:0 12px; }
+ .app-shell.staff-workspace main .notification-search input { height:46px; min-height:0; padding:0; }
+}
+
+@media(max-width:640px) {
+ .app-shell.staff-workspace main .customer-search-row > .management-list-toolbar { display:contents !important; }
+ .app-shell.staff-workspace main .customer-search-row .management-search-tools { order:0; }
+ .app-shell.staff-workspace main .customer-search-row .management-page-size { order:1; flex:1 1 100%; width:100%; }
+ .app-shell.staff-workspace main .customer-search-row :is(.customer-merge-trigger,.customer-bulk-delete-button,.customer-add-button) { order:2; width:44px; height:44px; min-height:44px; box-sizing:border-box; }
+}
+
+/* Compact management records keep editing controls inside their details. */
+@media (max-width:640px) {
+ .app-shell.staff-workspace main .customer-search-row:not(:has(.management-filters-open)) :is(.customer-merge-trigger,.customer-bulk-delete-button,.customer-add-button) { display:none; }
+ .app-shell.staff-workspace .management-panel .management-table-wrap :is(.customer-list-table,.users-table) tbody tr:not(.staff-row-expanded) > td[data-label='İşlemler'] { display:none; }
+ .app-shell.staff-workspace .management-panel .management-table-wrap :is(.customer-list-table,.users-table) tbody tr.staff-row-expanded > td[data-label='İşlemler'] { display:block; grid-column:1 / -1; grid-row:auto; }
+ .app-shell.staff-workspace :is(.customer-list-table,.users-table) td[data-label='İşlemler'] .management-actions { justify-content:flex-end; width:100%; }
+ .app-shell.staff-workspace .staff-responsive-table > tbody > .responsive-record-compact { display:flex; flex-wrap:wrap; align-items:center; gap:0 12px; }
+ .app-shell.staff-workspace .staff-responsive-table > tbody > .responsive-record-compact.responsive-record-open::after { content:''; flex:0 0 100%; height:0; order:2; }
+ .app-shell.staff-workspace .staff-responsive-table > tbody > .responsive-record-compact > :is(.responsive-summary,.responsive-detail) { margin-top:8px; }
+ .app-shell.staff-workspace .staff-responsive-table > tbody > .responsive-record-compact > .responsive-primary { flex:1 1 auto; order:0; width:max-content; max-width:100%; }
+ .app-shell.staff-workspace .staff-responsive-table > tbody > .responsive-record-compact > .responsive-toggle-cell { flex:0 0 auto; order:1; margin-left:auto; align-self:center; }
+ .app-shell.staff-workspace .staff-responsive-table > tbody > .responsive-record-compact > .responsive-summary { flex:1 1 100%; order:2; }
+ .app-shell.staff-workspace .staff-responsive-table > tbody > .responsive-record-compact > .responsive-detail { flex:1 1 auto; width:max-content; max-width:100%; order:3; }
+ .app-shell.staff-workspace .staff-responsive-table > tbody > .responsive-record-compact > .responsive-command { flex:0 0 auto; width:auto; margin-left:auto; align-self:flex-start; order:3; }
+ .app-shell.staff-workspace .staff-responsive-table > tbody > .responsive-record-compact > .responsive-command::before { content:none; }
+ .app-shell.staff-workspace .staff-responsive-table .responsive-record-compact .responsive-command :is(.management-actions,.roles-row-actions) { justify-content:flex-end !important; width:100%; flex-wrap:wrap; }
+ .app-shell.staff-workspace .staff-responsive-table .responsive-record-compact .responsive-summary[data-label='Durum'] { display:flex; align-items:center; gap:8px; }
+ .app-shell.staff-workspace .staff-responsive-table .responsive-record-compact .responsive-summary[data-label='Durum']::before { content:none; }
+ .staff-workspace .staff-responsive-table .responsive-summary[data-label='Durum'] small { margin:0; }
+ .app-shell.staff-workspace .integrations-page .integration-tabs-row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:stretch; gap:0; margin-bottom:14px; }
+ .app-shell.staff-workspace .integrations-page .integration-tabs-row > .integration-tabs { display:contents; }
+ .app-shell.staff-workspace .integrations-page .integration-tabs-row :is([role='tab'],.integration-info-button) { display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; min-width:0; height:auto; min-height:56px; margin:0; padding:8px 4px; gap:5px; box-sizing:border-box; font-size:11px; border:0; border-bottom:2px solid transparent; border-radius:0; background:transparent; color:var(--text); }
+ .app-shell.staff-workspace .integrations-page .integration-tabs-row [role='tab'][aria-selected='true'] { border-bottom-color:var(--brand-focus,#18a7df); color:var(--text); }
+ .staff-workspace .integration-info-mobile-label { display:inline; }
+ .app-shell.staff-workspace .integrations-page .integration-subtabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0; margin-bottom:14px; }
+ .app-shell.staff-workspace .integrations-page .integration-subtabs > button { min-width:0; min-height:44px; padding:8px 6px; font-size:11px; }
+ .app-shell.staff-workspace .category-hub .guide-hub-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0; overflow:visible; }
+ .app-shell.staff-workspace .category-hub .guide-hub-tabs a { min-width:0; white-space:normal; padding:10px 8px; font-size:11px; }
+ .app-shell.staff-workspace .customer-list-table tbody tr { display:flex; flex-wrap:wrap; align-items:center; }
+ .app-shell.staff-workspace .users-table tbody tr { grid-template-columns:minmax(0,3fr) minmax(0,2fr); }
+ .app-shell.staff-workspace .customer-list-table tbody tr > td[data-label='Şirket'] { flex:1 1 calc(100% - 70px); max-width:100%; order:0; }
+ .app-shell.staff-workspace .customer-list-table tbody tr > td[data-label='Kredi'] { flex:0 0 58px; order:1; }
+ .app-shell.staff-workspace .customer-list-table tbody tr > td[data-label='Durum'] { flex:1 1 calc(100% - 92px); order:2; }
+ .app-shell.staff-workspace .customer-list-table tbody tr > .staff-row-toggle-cell { flex:0 0 80px; order:3; }
+ .app-shell.staff-workspace .customer-list-table tbody tr > .customer-contact-cell { flex:1 1 auto; width:max-content; max-width:100%; order:4; }
+ .app-shell.staff-workspace .customer-list-table tbody tr > td[data-label='İşlemler'] { flex:0 0 auto; width:auto; margin-left:auto; align-self:flex-start; order:5; }
+}

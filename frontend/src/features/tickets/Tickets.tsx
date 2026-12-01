@@ -184,6 +184,8 @@ function MentionTextarea({ conversationId, value, onChange, selected, onSelected
   </div>;
 }
 export function TicketList() {
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [expandedStaffRows, setExpandedStaffRows] = useState<Record<string, boolean>>({});
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 30_000);
@@ -318,6 +320,15 @@ export function TicketList() {
       return p;
     });
   }
+  const inboxViews: [string, string][] = user?.role === 'CUSTOMER' ? [['all', 'Tüm talepler']] : tabOrder.filter(key => {
+    const custom = customTabs.find(tab => tab.id === key);
+    return Boolean(defaultTabLabels[key]) || (tabEnabled[key] !== false && Boolean(custom));
+  }).map(key => [key, defaultTabLabels[key] ? tabLabels[key] : customTabs.find(tab => tab.id === key)?.label ?? key]);
+  const isSelectedView = (value: string) => customTabs.some(tab => tab.id === value)
+    ? params.get('category') === tagsQuery.data?.data.find(tag => tag.id === customTabs.find(tab => tab.id === value)?.tagId)?.code
+    : ['mail', 'sms', 'whatsapp', 'ticket', 'form'].includes(value)
+      ? params.get('category') === ({ form: 'FORM', mail: 'EMAIL', sms: 'SMS', whatsapp: 'WHATSAPP', ticket: 'TICKET' } as Record<string, string>)[value]
+      : view === value && !params.get('tagId') && (value === 'all' ? !params.get('category') || params.get('category') === 'ALL' : params.get('category') === value.toUpperCase());
   return (
     <main className="page">
       <div className="page-heading">
@@ -341,17 +352,15 @@ export function TicketList() {
         )}
       </div>
       <section className="ticket-panel">
+        {user?.role !== 'CUSTOMER' && <div className="staff-inbox-view-control">
+          <DropdownSelect label="Görünüm" ariaLabel="Gelen Kutusu Görünümü" value={inboxViews.find(([value]) => isSelectedView(value))?.[0] ?? 'all'} onChange={selectView} options={inboxViews.map(([value, label]) => ({ value, label }))} />
+          <button type="button" className="icon-button" aria-label="Gelen Kutusu Görünümlerini Düzenle" onClick={() => setTabsModalOpen(true)}><Pencil size={15} /></button>
+        </div>}
         <div className="tabs">
-          {(user?.role === "CUSTOMER"
-            ? [["all", "Tüm talepler"]]
-            : tabOrder.filter((key) => {
-              const custom = customTabs.find((tab) => tab.id === key);
-              return Boolean(defaultTabLabels[key]) || (tabEnabled[key] !== false && Boolean(custom));
-            }).map((key) => defaultTabLabels[key] ? [key, tabLabels[key]] as [string, string] : [key, customTabs.find((tab) => tab.id === key)?.label ?? key] as [string, string])
-          ).map(([value, label]) => (
+          {inboxViews.map(([value, label]) => (
             <button
               key={value}
-              className={(customTabs.some((tab) => tab.id === value) ? params.get("category") === tagsQuery.data?.data.find((tag) => tag.id === customTabs.find((tab) => tab.id === value)?.tagId)?.code : ["mail", "sms", "whatsapp", "ticket", "form"].includes(value) ? params.get("category") === ({ form: "FORM", mail: "EMAIL", sms: "SMS", whatsapp: "WHATSAPP", ticket: "TICKET" } as Record<string, string>)[value] : view === value && !params.get("tagId") && (value === "all" ? !params.get("category") || params.get("category") === "ALL" : params.get("category") === value.toUpperCase())) ? "active" : ""}
+              className={isSelectedView(value) ? "active" : ""}
               onClick={() => selectView(value)}
             >
               {label}
@@ -363,8 +372,14 @@ export function TicketList() {
             </button>
           )}
         </div>
-        <div className="filters">
-          <SearchField label="Taleplerde Ara" value={search} onChange={value => { setSearch(value); filter("search", value); }} />
+        <div className={`filters${mobileFiltersOpen ? ' customer-filters-expanded' : ''}`}>
+          {user?.role === 'CUSTOMER' ? <div className="customer-filter-search-row">
+            <SearchField label="Taleplerde Ara" value={search} onChange={value => { setSearch(value); filter("search", value); }} />
+            <button type="button" className="customer-filter-toggle" aria-label="Talep Filtreleri" aria-expanded={mobileFiltersOpen} onClick={() => setMobileFiltersOpen(open => !open)}>Filtreler{status || params.get('priority') ? ` (${Number(Boolean(status)) + Number(Boolean(params.get('priority')))})` : ''}</button>
+          </div> : <div className="staff-filter-search-row">
+            <SearchField label="Taleplerde Ara" value={search} onChange={value => { setSearch(value); filter("search", value); }} />
+            <button type="button" className="staff-filter-toggle" aria-label="Gelen Kutusu Filtreleri" aria-expanded={mobileFiltersOpen} onClick={() => setMobileFiltersOpen(open => !open)}>Filtreler{status || params.get('priority') || params.get('formSourceId') ? ' •' : ''}</button>
+          </div>}
           <div className="notification-limit inbox-limit">
             <DropdownSelect
               label="Kayıt sayısı"
@@ -401,6 +416,7 @@ export function TicketList() {
           {user?.role !== 'CUSTOMER' && Boolean(formSources.data?.length) && <DropdownSelect label="Kaynak site" ariaLabel="Kaynak Siteye Göre Filtrele" value={params.get('formSourceId') ?? ''} onChange={value => filter('formSourceId', value)} options={[{ value: '', label: 'Tüm Kaynak Siteler' }, ...(formSources.data ?? []).map(source => ({ value: source.id, label: source.name + (source.enabled ? '' : ' (pasif)') }))]} />}
           <DropdownSelect label="Durum" ariaLabel="Duruma Göre Filtrele" value={status} onChange={(value) => filter("status", value)} options={[{ value: "", label: "Tüm Durumlar" }, ...Object.entries(statuses).map(([value, label]) => ({ value, label }))]} />
           <DropdownSelect label="Öncelik" ariaLabel="Önceliğe Göre Filtrele" value={params.get("priority") ?? ""} onChange={(value) => filter("priority", value)} options={[{ value: "", label: "Tüm Öncelikler" }, ...Object.entries(priorities).map(([value, label]) => ({ value, label }))]} />
+          {user?.role !== 'CUSTOMER' && <div className="staff-mobile-sort"><DropdownSelect label="Sıralama" ariaLabel="Gelen Kutusu Sıralaması" value={sortBy ? `${sortBy}:${sortDirection}` : ''} options={[{ value: '', label: 'Varsayılan' }, ...([['number', 'Numara'], ['subject', 'Konu'], ['department', 'Departman'], ['assignedAgent', 'Atanan'], ['responseTime', 'Yanıt süresi']] as const).flatMap(([field, label]) => [{ value: `${field}:asc`, label: `${label} ↑` }, { value: `${field}:desc`, label: `${label} ↓` }])]} onChange={value => setParams(current => { const next = new URLSearchParams(current); const [field, direction] = value.split(':'); if (field) { next.set('sortBy', field); next.set('sortDirection', direction); } else { next.delete('sortBy'); next.delete('sortDirection'); } next.delete('page'); return next; })} /></div>}
         </div>
         {query.isPending ? (
           <div className="empty">Talepler yükleniyor…</div>
@@ -436,7 +452,7 @@ export function TicketList() {
               </thead>
               <tbody>
                 {query.data.data.map((ticket) => (
-                  <tr key={ticket.id} className="inbox-ticket-row">
+                  <tr key={ticket.id} className={`inbox-ticket-row${expandedStaffRows[ticket.id] ? ' staff-row-expanded' : ''}`}>
                     <td data-label="No" className="inbox-number-cell"><Link to={conversationPath(user!.role, ticket.id)} aria-label={`${ticket.number} numaralı talebi aç`}>#TK-{String(ticket.number).padStart(5, '0')}</Link></td>
                     <td data-label="Talep" className="inbox-clickable-cell" role="link" tabIndex={0} aria-label={`#TK-${String(ticket.number).padStart(5, "0")} ${ticket.subject}`} onClick={() => navigate(conversationPath(user!.role, ticket.id))} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); navigate(conversationPath(user!.role, ticket.id)); } }}>
                       <Link
@@ -453,7 +469,7 @@ export function TicketList() {
                     <td data-label="Kanal" className="inbox-clickable-cell" role="link" tabIndex={0} aria-label={`Kanal: ${conversationChannels(ticket).map(channel => channels[channel]).join(', ')}`} onClick={() => navigate(conversationPath(user!.role, ticket.id))} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); navigate(conversationPath(user!.role, ticket.id)); } }}>
                       <div className="inbox-channel-list">{conversationChannels(ticket).map(channel => <span className="management-pill" key={channel}>{channels[channel]}</span>)}</div>
                     </td>
-                    <td data-label="Durum" className="inbox-clickable-cell" role="link" tabIndex={0} aria-label={`Durum: ${statuses[ticket.status]}`} onClick={() => navigate(conversationPath(user!.role, ticket.id))} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); navigate(conversationPath(user!.role, ticket.id)); } }}><Badge status={ticket.status} />
+                    <td data-label="Durum" className="inbox-clickable-cell" role="link" tabIndex={0} aria-label={`Durum: ${statuses[ticket.status]}`} onClick={() => navigate(conversationPath(user!.role, ticket.id))} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); navigate(conversationPath(user!.role, ticket.id)); } }}><span className="staff-inbox-channel">{conversationChannels(ticket).map(channel => <span className="management-pill" key={channel}>{channels[channel]}</span>)}</span><Badge status={ticket.status} />
                     </td>
                     <td data-label="Öncelik" className="inbox-clickable-cell" role="link" tabIndex={0} aria-label={`Öncelik: ${priorities[ticket.priority]}`} onClick={() => navigate(conversationPath(user!.role, ticket.id))} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); navigate(conversationPath(user!.role, ticket.id)); } }}>
                       <span className={`priority priority-${ticket.priority} inbox-priority-text`}>
@@ -469,6 +485,7 @@ export function TicketList() {
                     <td data-label="Yanıt süresi" className={`ticket-response response-${responseTime(ticket.responseTimeStartAt, ticket.responseTimeAt, query.data.responseTimeRules).state} inbox-response-cell inbox-clickable-cell`} role="link" tabIndex={0} aria-label={`Yanıt süresi: ${responseTime(ticket.responseTimeStartAt, ticket.responseTimeAt, query.data.responseTimeRules).label}`} style={{ color: responseTime(ticket.responseTimeStartAt, ticket.responseTimeAt, query.data.responseTimeRules).color }} onClick={() => navigate(conversationPath(user!.role, ticket.id))} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); navigate(conversationPath(user!.role, ticket.id)); } }}>{responseTime(ticket.responseTimeStartAt, ticket.responseTimeAt, query.data.responseTimeRules).label}</td>
                     <td data-label="Son güncelleme" className="muted inbox-time-cell inbox-clickable-cell" role="link" tabIndex={0} aria-label={`Son güncelleme: ${date(ticket.updatedAt)}`} onClick={() => navigate(conversationPath(user!.role, ticket.id))} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); navigate(conversationPath(user!.role, ticket.id)); } }}>{date(ticket.updatedAt)}{!["RESOLVED", "CLOSED"].includes(ticket.status) && <small className="inbox-elapsed-time">{elapsedDuration(ticket.updatedAt, now)}</small>}</td>
                     <td data-label="Kullanılan kredi" className="inbox-credit-cell">{ticket.creditCharge ? <Link className="ticket-credit-pill" to={conversationPath(user!.role, ticket.id)} title={`Bu destek için kullanılan kredi: ${ticket.creditCharge.credits}`}><strong>{new Intl.NumberFormat('tr-TR').format(ticket.creditCharge.credits)}</strong></Link> : <span className="muted">—</span>}</td>
+                    {user?.role !== 'CUSTOMER' && <td className="staff-row-toggle-cell"><button type="button" className="staff-row-toggle" aria-label={`${ticket.number} numaralı talebin detayları`} aria-expanded={Boolean(expandedStaffRows[ticket.id])} onClick={() => setExpandedStaffRows(current => ({ ...current, [ticket.id]: !current[ticket.id] }))}>{expandedStaffRows[ticket.id] ? 'Gizle' : 'Detaylar'} <span aria-hidden="true">{expandedStaffRows[ticket.id] ? '−' : '+'}</span></button></td>}
                   </tr>
                 ))}
               </tbody>
@@ -663,10 +680,12 @@ export function NewTicket() {
 export function TicketDetail() {
   const [resolutionStatus, setResolutionStatus] = useState<string | null>(null);
   const [mobilePropertiesOpen, setMobilePropertiesOpen] = useState(false);
+  const [mobileCustomerOpen, setMobileCustomerOpen] = useState(false);
   const { startNewRequest, forgetConversation } = useWorkSession();
   const navigate=useNavigate();
   const [files,setFiles]=useState<File[]>([]),[fileKey,setFileKey]=useState(0),[deleteConfirm,setDeleteConfirm]=useState(false);
   const { id } = useParams();
+  useEffect(() => setMobileCustomerOpen(false), [id]);
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [body, setBody] = useState("");
@@ -840,9 +859,17 @@ export function TicketDetail() {
           <Badge status={t.status} />
         </div>
       </div>
-      <section className="ticket-customer-summary">
+      <section className={`ticket-customer-summary${mobileCustomerOpen ? ' mobile-customer-open' : ''}`} aria-label="Müşteri Bilgileri">
+        <button type="button" className="mobile-customer-toggle" aria-expanded={mobileCustomerOpen} onClick={() => setMobileCustomerOpen(open => !open)}>
+          #TK-{String(t.number).padStart(5, "0")}<span aria-hidden="true">{mobileCustomerOpen ? '−' : '+'}</span>
+        </button>
         <span className="ticket-number">#TK-{String(t.number).padStart(5, "0")}</span>
         <EditableCustomerSummary key={t.customer.id} customer={t.customer} canEdit={hasPermission(user, "customers.update")} />
+        <div className="ticket-mobile-context">
+          <span>Oluşturan: {(t.createdBy ?? t.customer).name}</span>
+          <time dateTime={t.createdAt}>{fullDate(t.createdAt)}</time>
+          {t.creditCharge && <span>Kullanılan kredi: <strong>{new Intl.NumberFormat('tr-TR').format(t.creditCharge.credits)}</strong></span>}
+        </div>
       </section>
       <div className="detail-grid">
         <section className="conversation">
@@ -882,7 +909,7 @@ export function TicketDetail() {
                 <div className="message-content">
                   <header>
                     <span><strong>{message.author?.name ?? "Sistem"}</strong>{priorCustomerMessage && <small className="message-response-time">(Cevaplanma süresi: {durationBetween(priorCustomerMessage.createdAt, message.createdAt)})</small>}</span>
-                    <time title={fullDate(message.createdAt)}>{fullDate(message.createdAt)}</time>
+                    <time dateTime={message.createdAt} title={fullDate(message.createdAt)} aria-label={fullDate(message.createdAt)}><span className="message-time-full">{fullDate(message.createdAt)}</span><span className="message-time-mobile">{new Date(message.createdAt).toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' })}</span></time>
                   </header>
                   {message.type === "INTERNAL_NOTE" && (
                     <span className="note-label">

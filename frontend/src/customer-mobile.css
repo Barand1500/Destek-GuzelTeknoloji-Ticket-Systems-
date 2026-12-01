@@ -1,0 +1,178 @@
+/* Customer phone layouts share the existing data, controls and desktop tables. */
+.workspace-mobile-search-toggle,
+.customer-row-toggle-cell,
+.customer-tab-short,
+.customer-filter-toggle { display: none; }
+.customer-filter-search-row { display: contents; }
+.customer-filter-search-row > .management-search { margin-bottom: 0; }
+
+@media (max-width: 640px) {
+  .customer-workspace .mobile-workspace-bar { min-height: 60px; padding: 8px 14px; }
+  .customer-workspace .topbar { min-height: 52px; padding: 6px 14px; flex-wrap: wrap; gap: 8px; }
+  .customer-workspace .workspace-mobile-search-toggle {
+    display: grid; place-items: center; width: 40px; height: 40px; flex: 0 0 40px;
+    padding: 0; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: var(--text);
+  }
+  .customer-workspace .topbar > .global-search-wrap { display: none; }
+  .customer-workspace .topbar.customer-search-open > .global-search-wrap { display: flex; order: 3; flex: 1 1 100%; }
+  .customer-workspace .topbar > .topbar-actions { width: auto; flex: 1; flex-wrap: nowrap; }
+  .customer-workspace .page { padding: 20px 14px; }
+  .customer-workspace .page-heading { gap: 12px; margin-bottom: 20px; }
+  .customer-workspace .page-heading h1 { font-size: 24px; line-height: 1.25; }
+  .customer-workspace .page-heading p { font-size: 13px; line-height: 1.5; margin-top: 8px; }
+  .customer-workspace .page-heading > .button { align-self: flex-start; min-height: 40px; padding: 10px 14px; }
+  .customer-workspace .customer-agreements-heading { margin-bottom: 16px; gap: 10px; }
+  .customer-workspace .customer-agreements-heading h1 { font-size: 22px; }
+  .customer-workspace .customer-agreements-actions { width: 100%; margin: 0; }
+  .customer-workspace .agreement-header-credit { border: 0; padding: 0; margin: 0; gap: 8px; }
+  .customer-workspace .customer-agreements-page > .credit-workspace-tabs {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); gap: 0;
+    margin: 0 0 18px; padding: 0; overflow: visible;
+  }
+  .customer-workspace .customer-agreements-page > .credit-workspace-tabs > button {
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    gap: 6px; min-width: 0; min-height: 60px; padding: 8px 2px; text-align: center; font-size: 11px;
+  }
+  .customer-workspace .customer-tab-full { display: none; }
+  .customer-workspace .customer-tab-short { display: inline; }
+  .customer-workspace .integration-tabs-row { margin: 0; }
+  .customer-workspace .integration-subtabs { margin: 0 0 18px; }
+  .customer-workspace .integration-subtabs button { min-height: 44px; padding: 10px 12px; font-size: 13px; }
+  .customer-workspace .credit-store, .customer-workspace .credit-orders { margin-top: 0; }
+  .customer-workspace .credit-orders-filters {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 12px; margin: 20px 0;
+  }
+  .customer-workspace .credit-orders-search { grid-column: 1 / -1; }
+  .customer-workspace .credit-orders-filters .styled-dropdown { min-width: 0; width: 100%; }
+  .customer-workspace .credit-orders-table-wrap,
+  .customer-workspace .credit-orders .credit-log-table-wrap { overflow: visible; border: 0; border-radius: 0; }
+  .customer-workspace .credit-orders :is(.credit-orders-table, .credit-log-table) { display: block; width: 100%; min-width: 0; }
+  .customer-workspace :is(.credit-orders-table, .credit-subscriptions .credit-log-table, .inbox-table-scroll table) thead {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%);
+  }
+  .customer-workspace .credit-orders tbody { display: grid; gap: 12px; }
+  .customer-workspace .credit-orders tbody tr {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px;
+    padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+  }
+  .customer-workspace .credit-orders tbody td {
+    display: block; min-width: 0; width: auto; padding: 0; border: 0; white-space: normal; overflow-wrap: anywhere;
+  }
+  .customer-workspace .credit-orders .customer-row-title { grid-column: 1; grid-row: 1; font-weight: 600; }
+  .customer-workspace .credit-orders .customer-row-title small { font-weight: 400; font-size: 11px; }
+  .customer-workspace .credit-orders .customer-row-amount { grid-column: 2; grid-row: 1; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .customer-workspace .credit-orders .customer-row-amount small { display: none; }
+  .customer-workspace .credit-orders .customer-row-status { grid-column: 1; grid-row: 2; align-self: center; }
+  .customer-workspace .credit-order-status { font-size: 11px; padding: 4px 8px; }
+  .customer-workspace .credit-orders .customer-row-actions { grid-column: 1 / -1; grid-row: 3; }
+  .customer-workspace :is(.credit-order-actions, .subscription-actions) { gap: 8px; }
+  .customer-workspace :is(.credit-order-actions, .subscription-actions) > .button { min-height: 40px; padding: 9px 12px; font-size: 12px; }
+  .customer-workspace .credit-orders .customer-row-detail { display: none; }
+  .customer-workspace .credit-orders .customer-row-expanded .customer-row-detail { display: block; grid-column: 1 / -1; font-size: 12px; }
+  .customer-workspace .customer-row-detail::before { content: attr(data-label) ': '; color: var(--muted); }
+  .customer-workspace .credit-orders .customer-row-toggle-cell { display: block; grid-column: 2; grid-row: 2; align-self: center; }
+  .customer-workspace .customer-row-toggle {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; min-height: 40px;
+    padding: 8px 0 0; border: 0; border-top: 1px solid var(--border); background: transparent; color: var(--muted); text-align: left; font-size: 12px;
+  }
+  .customer-workspace .customer-row-toggle span { font-size: 18px; }
+  .customer-workspace .credit-orders .customer-row-toggle { justify-content: flex-end; border: 0; padding: 0; }
+  .customer-workspace .customer-row-toggle:focus-visible { outline: 2px solid var(--brand-focus, #18a7df); outline-offset: 3px; }
+  .customer-workspace .credit-purchase-grid { gap: 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface); }
+  .customer-workspace .credit-purchase-grid > .credit-sales-card { border: 0; border-radius: 0; padding: 16px; }
+  .customer-workspace .credit-purchase-grid > .credit-purchase-info { border-top: 1px solid var(--border); padding: 14px 16px; }
+  .customer-workspace .credit-purchase-info .credit-price { font-size: 24px; margin: 8px 0 12px; }
+  .customer-workspace .credit-purchase-info .credit-rule { padding-top: 12px; font-size: 12px; }
+  .customer-workspace .credit-purchase-info .credit-kicker { font-size: 10px; }
+  .customer-workspace .credit-topup-total { display: grid; gap: 2px; font-size: 12px; }
+  .customer-workspace .credit-topup-total output { font-size: 18px; }
+  .customer-workspace .credit-fields.credit-topup-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
+  .customer-workspace .agreement-card { margin-top: 10px; border-radius: 10px; }
+  .customer-workspace .agreement-card > summary { padding: 14px; gap: 8px; }
+  .customer-workspace .agreement-package-overview { gap: 6px; }
+  .customer-workspace .agreement-package-dates { font-size: 11px; }
+  .customer-workspace .agreement-package-credits { font-size: 12px; }
+  .customer-workspace .agreement-summary-actions { font-size: 11px; width: 100%; justify-content: space-between; }
+  .customer-workspace .ticket-panel > .tabs { display: none; }
+  .customer-workspace .ticket-panel > .filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; padding: 18px 14px; }
+  .customer-workspace .ticket-panel > .filters > .management-search { grid-column: 1 / -1; width: 100%; max-width: none; }
+  .customer-workspace .ticket-panel .filters :is(.styled-dropdown, .record-count-dropdown) { width: 100%; min-width: 0; }
+  .customer-workspace .ticket-panel .filters .per-page-control { margin: 0; width: 100%; }
+  .customer-workspace :is(.credit-orders-filters, .ticket-panel > .filters) { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .customer-workspace :is(.credit-orders-search, .ticket-panel > .filters > .management-search) { grid-column: 1; }
+  .customer-workspace .customer-filter-toggle {
+    display: block; min-height: 48px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+    color: var(--text); background: transparent; font-size: 12px;
+  }
+  .customer-workspace :is(.credit-orders-filters, .ticket-panel > .filters):not(.customer-filters-expanded) > :not(.credit-orders-search, .management-search, .customer-filter-toggle, .customer-filter-search-row) { display: none; }
+  .customer-workspace :is(.credit-orders-filters, .ticket-panel > .filters).customer-filters-expanded { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .customer-workspace .customer-filters-expanded .customer-filter-toggle { justify-self: end; }
+  .customer-workspace .ticket-panel > .filters > .customer-filter-search-row {
+    display: flex; align-items: center; gap: 12px; grid-column: 1 / -1; min-width: 0;
+  }
+  .customer-workspace .customer-filter-search-row > .management-search { flex: 1; width: auto; max-width: none; min-width: 0; }
+  .customer-workspace .customer-filter-search-row > .customer-filter-toggle { flex: 0 0 auto; }
+  .customer-workspace .ticket-panel .filters .inbox-limit { width: 100%; min-width: 0; margin: 0; }
+  .customer-workspace .ticket-panel .filters .inbox-limit > .styled-dropdown { width: 100%; min-width: 0; }
+  .customer-workspace .ticket-panel > .filters.customer-filters-expanded > .styled-dropdown:last-child { grid-column: 1 / -1; }
+  .customer-workspace .ticket-panel > .empty { min-height: 0; padding: 36px 18px; gap: 12px; }
+  .customer-workspace .ticket-panel > .empty h2 { margin: 0; font-size: 18px; }
+  .customer-workspace .ticket-panel > .empty p { margin: 0; font-size: 13px; line-height: 1.5; }
+  .customer-workspace .ticket-panel > .table-footer { padding: 12px 14px; }
+  .customer-workspace .inbox-table-scroll { overflow: visible; }
+  .customer-workspace .inbox-table-scroll table { display: block; width: 100%; min-width: 0; }
+  .customer-workspace .inbox-table-scroll tbody { display: block; }
+  .customer-workspace .inbox-table-scroll .inbox-ticket-row {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 14px; border-bottom: 1px solid var(--border);
+  }
+  .customer-workspace .inbox-table-scroll .inbox-ticket-row td {
+    display: none; width: auto; min-width: 0; padding: 0; border: 0; white-space: normal; overflow-wrap: anywhere; background: transparent !important;
+  }
+  .customer-workspace .inbox-table-scroll .inbox-ticket-row td[data-label='No'] { display: block; grid-column: 1; grid-row: 1; font-size: 11px; }
+  .customer-workspace .inbox-table-scroll .inbox-ticket-row td[data-label='Talep'] { display: block; grid-column: 1 / -1; grid-row: 2; }
+  .customer-workspace .inbox-table-scroll .inbox-ticket-row td[data-label='Durum'] { display: block; grid-column: 2; grid-row: 1; justify-self: end; }
+  .customer-workspace .inbox-table-scroll .inbox-ticket-row td[data-label='Öncelik'] { display: block; grid-column: 1; grid-row: 3; font-size: 11px; }
+  .customer-workspace .inbox-table-scroll .inbox-ticket-row td[data-label='Son güncelleme'] { display: block; grid-column: 2; grid-row: 3; font-size: 11px; text-align: right; }
+  .customer-workspace .inbox-ticket-row .ticket-title { display: block; width: 100%; font-size: 14px; white-space: normal; }
+  .customer-workspace .inbox-ticket-row .inbox-subject-text { display: block; white-space: normal; overflow-wrap: anywhere; }
+  .customer-workspace .inbox-ticket-row .customer-name { display: none; }
+  .customer-workspace .agreement-summary-actions::after { content: '+'; font-size: 18px; }
+  .customer-workspace .agreement-card[open] .agreement-summary-actions::after { content: '−'; }
+  .customer-workspace .credit-log--simple .credit-log-table { display: block; min-width: 0; width: 100%; }
+  .customer-workspace .credit-log--simple thead { display: none; }
+  .customer-workspace .credit-log--simple tbody { display: grid; gap: 10px; }
+  .customer-workspace .credit-log--simple tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 14px; border: 1px solid var(--border); border-radius: 10px; }
+  .customer-workspace .credit-log--simple td { display: block; width: auto; min-width: 0; border: 0; padding: 0; font-size: 12px; }
+  .customer-workspace .credit-log--simple td:nth-child(2) { display: none; }
+  .customer-workspace .credit-log--simple td:nth-child(3),
+  .customer-workspace .credit-log--simple td:nth-child(4) { grid-column: 1 / -1; }
+  .customer-workspace .credit-log--simple .credit-log-amount { grid-column: 2; grid-row: 1; }
+  .customer-workspace .credit-log--simple .credit-log-empty { grid-column: 1 / -1; padding: 14px 0; }
+  .customer-workspace .company-credit-history .credit-log-table { min-width: 0; width: 100%; table-layout: fixed; }
+  .customer-workspace .company-credit-history .credit-log-table th { width: auto; font-size: 11px; white-space: normal; padding: 10px 8px; }
+  .customer-workspace .company-credit-history .credit-log-table td { font-size: 12px; padding: 10px 8px; }
+  .customer-workspace .company-credit-history .credit-person-link { white-space: normal; overflow-wrap: anywhere; max-width: 100%; min-width: 0; }
+  .customer-workspace .company-credit-history table[aria-label='Kredi Hareketleri'] { display: block; }
+  .customer-workspace .company-credit-history table[aria-label='Kredi Hareketleri'] thead { display: none; }
+  .customer-workspace .company-credit-history table[aria-label='Kredi Hareketleri'] tbody { display: grid; gap: 10px; }
+  .customer-workspace .company-credit-history table[aria-label='Kredi Hareketleri'] tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 14px; border: 1px solid var(--border); border-radius: 10px; }
+  .customer-workspace .company-credit-history table[aria-label='Kredi Hareketleri'] td { display: block; width: auto; padding: 0; border: 0; min-width: 0; }
+  .customer-workspace .company-credit-history .customer-row-title { grid-column: 1; grid-row: 1; }
+  .customer-workspace .company-credit-history .credit-log-amount { grid-column: 2; grid-row: 1; }
+  .customer-workspace .company-credit-history .customer-row-toggle-cell { display: block; grid-column: 1 / -1; grid-row: 2; }
+  .customer-workspace .company-credit-history table[aria-label='Kredi Hareketleri'] .customer-row-detail { display: none; }
+  .customer-workspace .company-credit-history table[aria-label='Kredi Hareketleri'] .customer-row-expanded .customer-row-detail { display: block; grid-column: 1 / -1; }
+  .customer-workspace .company-credit-history .credit-log-empty { grid-column: 1 / -1; }
+  .customer-workspace .company-credit-filters { grid-template-columns: minmax(0, 1fr) auto; gap: 14px 10px; }
+  .customer-workspace .company-credit-overview { grid-column: 1; }
+  .customer-workspace .company-credit-filters > .customer-filter-toggle { grid-column: 2; grid-row: 1; }
+  .customer-workspace .company-credit-filters:not(.customer-filters-expanded) > :not(.company-credit-overview, .customer-filter-toggle, .company-credit-actions) { display: none; }
+  .customer-workspace .company-credit-filters > .company-credit-actions { grid-column: 1 / -1; }
+  .customer-workspace .company-credit-filters.customer-filters-expanded > :not(.company-credit-overview, .customer-filter-toggle) { grid-column: 1 / -1; }
+  .customer-workspace .credit-quote dl > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 12px; font-size: 13px; }
+  .customer-workspace .credit-quote dd { text-align: right; }
+}
+
+@media (max-width: 359px) {
+  .customer-workspace .credit-fields.credit-topup-fields { grid-template-columns: minmax(0, 1fr); }
+}

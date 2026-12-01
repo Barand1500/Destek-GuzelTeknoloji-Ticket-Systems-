@@ -1,3 +1,4 @@
+import { ResponsiveTable } from "../../components/ResponsiveTable";
 import { SortableTableHead, sortTableRows, useTableSort } from "../../components/TableSorting";
 import { useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -151,7 +152,7 @@ export function SkillsPage() {
           />
           {!!visible.length && (
             <div className="management-table-wrap">
-              <table className="management-table mobile-record-table">
+              <ResponsiveTable className="management-table mobile-record-table">
 <SortableTableHead sorting={sorting} columns={[{label:'Ad',field:'name'},{label:kind==='skill'?'Kategori':kind==='level'?'Sıra':'Yetenek Sayısı',field:'detail'},{label:'İşlemler'}]} />
                 <tbody>
                   {visible.map((item) => (
@@ -200,7 +201,7 @@ export function SkillsPage() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </ResponsiveTable>
             </div>
           )}
           {!catalog.isPending && !catalog.isError && <Pagination pagination={{ page, limit, total: sorted.length, totalPages }} onChange={setPage} alwaysVisible />}

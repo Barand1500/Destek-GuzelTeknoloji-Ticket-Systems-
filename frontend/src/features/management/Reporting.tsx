@@ -1,3 +1,4 @@
+import { ResponsiveTable } from "../../components/ResponsiveTable";
 import { displayEmail } from "../../utils/email";
 import { SortableTableHead } from "../../components/TableSorting";
 import { DateRangeField } from "../../components/DateRangeField";
@@ -23,6 +24,7 @@ export function ActivityLogsPage() {
   const client = useQueryClient();
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const list = useList<ActivityLog>("/activity-logs", {
     ...(from ? { from } : {}),
     ...(to ? { to } : {}),
@@ -38,7 +40,8 @@ export function ActivityLogsPage() {
         description="Sistemdeki değişiklikleri ve işlemi yapan kullanıcıları inceleyin."
       />
       <section className="management-panel">
-        <div className="activity-log-toolbar"><Search value={list.search} onChange={list.setSearch} label="İşlem Geçmişinde Ara" />
+        <div className={`activity-log-toolbar${filtersOpen ? ' management-filters-open' : ''}`}><Search value={list.search} onChange={list.setSearch} label="İşlem Geçmişinde Ara" />
+        <button type="button" className="management-filter-toggle" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(open => !open)}>Filtreler</button>
         <DateRangeField label="Tarih" from={from} to={to} onChange={(range) => { setFrom(range.from); setTo(range.to); list.setPage(1); }} />
         <div className={`notification-delete${deleteMenuOpen ? " open" : ""}`}>
           <span className="styled-dropdown-label">Sil</span>
@@ -53,7 +56,7 @@ export function ActivityLogsPage() {
         />
         {!!list.data?.data.length && (
           <div className="management-table-wrap activity-log-scroll">
-            <table className="management-table activity-history-table mobile-record-table">
+            <ResponsiveTable mobilePrimary={2} className="management-table activity-history-table mobile-record-table">
 <SortableTableHead sorting={list} columns={[{label:'Tarih',field:'createdAt',date:true},{label:'Kullanıcı',field:'user'},{label:'İşlem',field:'action'},{label:'Açıklama',field:'description'}]} />
               <tbody>
                 {list.data.data.map((log) => (
@@ -78,7 +81,7 @@ export function ActivityLogsPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </ResponsiveTable>
           </div>
         )}
         <Pagination

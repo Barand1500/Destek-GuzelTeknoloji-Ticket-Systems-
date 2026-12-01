@@ -134,9 +134,9 @@ export function CustomerCreditStore() {
                     </div>
                     <fieldset
                       disabled={quote.isPending || create.isPending}
-                      className="credit-fields"
+                      className="credit-fields credit-topup-fields"
                     >
-                      <label className="credit-wide">
+                      <label>
                         <span>Kredi sayısı</span>
                         <input
                           inputMode="numeric"
@@ -155,15 +155,15 @@ export function CustomerCreditStore() {
                           aria-label="Satın alınacak kredi sayısı"
                         />
                       </label>
+                      <p className="credit-topup-total">
+                        <span>Toplam tutar</span>
+                        <output aria-label="Toplam tutar" aria-live="polite">
+                          {Number.isSafeInteger(totalMinor) && totalMinor >= 0
+                            ? money(totalMinor / 100, data.settings.currency)
+                            : "—"}
+                        </output>
+                      </p>
                     </fieldset>
-                    <p className="credit-topup-total">
-                      <span>Toplam tutar</span>
-                      <output aria-label="Toplam tutar" aria-live="polite">
-                        {Number.isSafeInteger(totalMinor) && totalMinor >= 0
-                          ? money(totalMinor / 100, data.settings.currency)
-                          : "—"}
-                      </output>
-                    </p>
                     <p className="credit-help">
                       {count(data.settings.minCredits)}–
                       {count(data.settings.maxCredits)} tam kredi alınabilir.

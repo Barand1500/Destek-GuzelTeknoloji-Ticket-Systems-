@@ -1,3 +1,4 @@
+import { ResponsiveTable } from "../../components/ResponsiveTable";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -51,6 +52,8 @@ const statusClasses: Record<string, string> = {
   "İade edildi": "refunded", "Kısmi iade": "partial_refund", "İptal edildi": "cancelled",
 };
 export function CreditSubscriptions({ admin = false }: { admin?: boolean }) {
+  const [expandedSubscriptions, setExpandedSubscriptions] = useState<Record<string, boolean>>({});
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const base = admin
     ? "/credit-sales/subscriptions"
     : "/my/credit-store/subscriptions";
@@ -98,7 +101,7 @@ export function CreditSubscriptions({ admin = false }: { admin?: boolean }) {
       className="credit-orders credit-subscriptions"
       aria-label={admin ? "Abonelikler" : "Aboneliklerim"}
     >
-      <div className="credit-orders-filters">
+      <div className={`credit-orders-filters${mobileFiltersOpen ? ' customer-filters-expanded' : ''}`}>
         <label className="credit-orders-search">
           <span className="field-label">Ara</span>
           <input
@@ -108,13 +111,14 @@ export function CreditSubscriptions({ admin = false }: { admin?: boolean }) {
             onChange={(e) => setSearch(e.target.value)}
           />
         </label>
+        {<button type="button" className="customer-filter-toggle" aria-label="Abonelik Filtreleri" aria-expanded={mobileFiltersOpen} onClick={() => setMobileFiltersOpen(open => !open)}>Filtreler{status ? ' (1)' : ''}</button>}
         <DropdownSelect label="Durum" ariaLabel="Abonelik durum filtresi" value={status} onChange={value => { setStatus(value); setPage(1); }} options={[{ value: "", label: "Tüm durumlar" }, ...Object.keys(statusClasses).map(label => ({ value: statusClasses[label], label }))]} />
         <DropdownSelect label="Sayfa başına" ariaLabel="Abonelik sayfa başına kayıt sayısı" value={String(limit)} onChange={value => { setLimit(Number(value)); setPage(1); }} options={[10, 20, 50, 100].map(value => ({ value: String(value), label: String(value) }))} />
       </div>
       <ErrorMessage error={query.error} />
       {query.isPending && <p role="status">Abonelikler yükleniyor…</p>}
       <div className="credit-log-table-wrap">
-        <table className="credit-log-table" aria-label="Abonelik Listesi">
+        <ResponsiveTable mobilePrimary={admin ? 1 : 0} className="credit-log-table" aria-label="Abonelik Listesi">
           <thead>
             <tr>
               {admin && <th>Müşteri</th>}
@@ -124,27 +128,28 @@ export function CreditSubscriptions({ admin = false }: { admin?: boolean }) {
               <th>Durum</th>
               <th>Mevcut dönem bitişi</th>
               <th>İşlemler</th>
+              {!admin && <th className="customer-row-toggle-cell">Detaylar</th>}
             </tr>
           </thead>
           <tbody>
             {query.data?.data.map((row) => (
-              <tr key={row.id}>
+              <tr key={row.id} className={expandedSubscriptions[row.id] ? 'customer-row-expanded' : undefined}>
                 {admin && <td>{row.customer.company || row.customer.name}</td>}
-                <td>
+                <td className="customer-row-title">
                   {row.name}
                   <small>{periodLabel(row)}</small>
                 </td>
-                <td>{money(row.amount, row.currency)}</td>
-                <td>{count(row.credits)}</td>
-                <td>
+                <td className="customer-row-amount">{money(row.amount, row.currency)}</td>
+                <td data-label="Kredi" className="customer-row-detail">{count(row.credits)}</td>
+                <td className="customer-row-status">
                   <span
                     className={`credit-order-status credit-order-status-${statusClasses[packageStatus(row)] ?? "pending"}`}
                   >
                     {packageStatus(row)}
                   </span>
                 </td>
-                <td>{date(row.currentEndsOn)}</td>
-                <td>
+                <td data-label="Dönem bitişi" className="customer-row-detail">{date(row.currentEndsOn)}</td>
+                <td className="customer-row-actions">
                   <div className="subscription-actions">
                     <Link
                       className="button secondary"
@@ -154,15 +159,20 @@ export function CreditSubscriptions({ admin = false }: { admin?: boolean }) {
                     </Link>
                   </div>
                 </td>
+                {!admin && <td className="customer-row-toggle-cell">
+                  <button type="button" className="customer-row-toggle" aria-label={`${row.name} abonelik detayları`} aria-expanded={Boolean(expandedSubscriptions[row.id])} onClick={() => setExpandedSubscriptions(current => ({ ...current, [row.id]: !current[row.id] }))}>
+                    {expandedSubscriptions[row.id] ? 'Detayları Gizle' : 'Detaylar'} <span aria-hidden="true">{expandedSubscriptions[row.id] ? '−' : '+'}</span>
+                  </button>
+                </td>}
               </tr>
             ))}
             {!query.isPending && !query.isError && !query.data?.data.length && (
               <tr>
-                <td colSpan={admin ? 7 : 6}>Henüz abonelik bulunmuyor.</td>
+                <td colSpan={7}>Henüz abonelik bulunmuyor.</td>
               </tr>
             )}
           </tbody>
-        </table>
+        </ResponsiveTable>
       </div>
       {query.data && (
         <Pagination pagination={query.data.pagination} onChange={setPage} />

@@ -1,3 +1,4 @@
+import { ResponsiveTable } from "../../components/ResponsiveTable";
 import { SortableTableHead } from "../../components/TableSorting";
 import { useEffect, useState, type FormEvent } from "react";
 import { Pencil, Trash2 } from "lucide-react";
@@ -66,7 +67,7 @@ export function AnnouncementTemplates() {
             empty={!visible.length}
           />
           {!!visible.length && <div className="management-table-wrap saved-content-table-wrap">
-            <table className="management-table saved-content-table announcement-templates-table" aria-label="Hazır Şablonlar">
+            <ResponsiveTable className="management-table saved-content-table announcement-templates-table" aria-label="Hazır Şablonlar">
               <SortableTableHead sorting={list} columns={[{label:'Şablon Adı',field:'label'},{label:'Duyuru Başlığı',field:'title'},{label:'İçerik',field:'body'},{label:'İşlemler'}]} />
               <tbody>{visible.map((item) => <tr key={item.id} {...editableRowProps(() => { setEditing(item); setVersion((value) => value + 1); save.reset(); })}>
                 <td data-label="Şablon Adı"><strong>{item.label}</strong></td>
@@ -77,7 +78,7 @@ export function AnnouncementTemplates() {
                   <button type="button" className="button management-danger saved-reply-action saved-reply-action-delete" aria-label={`${item.label} şablonunu sil`} title="Sil" onClick={() => { remove.reset(); setDeleting(item); }}><Trash2 size={15} /></button>
                 </div></td>
               </tr>)}</tbody>
-            </table>
+            </ResponsiveTable>
           </div>}
           <Pagination pagination={list.data?.pagination} onChange={list.setPage} />
         </section>

@@ -1,3 +1,4 @@
+import { ResponsiveTable } from "../../components/ResponsiveTable";
 import { useEffect, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -194,7 +195,7 @@ export function CurrenciesPage() {
 
         {!query.isPending && (
           <div className="management-table-wrap">
-            <table className="management-table">
+            <ResponsiveTable className="management-table">
               <thead>
                 <tr>
                   <th>Adı</th>
@@ -281,7 +282,7 @@ export function CurrenciesPage() {
                   </tr>
                 )}
               </tbody>
-            </table>
+            </ResponsiveTable>
           </div>
         )}
       </section>

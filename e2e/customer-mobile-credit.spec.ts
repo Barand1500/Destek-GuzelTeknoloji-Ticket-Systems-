@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 
 const customer = { id: 'customer', role: 'CUSTOMER', name: 'Mobil Müşteri', email: 'customer@example.test', phone: '05301234567' };
 const department = { id: 'department', name: 'Genel Destek', isActive: true };
-const ticket = { id: 'ticket', number: 50, subject: 'Mobil ekranlarda destek talebi', channel: 'FORM', status: 'OPEN', priority: 'NORMAL', customer, customerId: customer.id, department, createdAt: '2026-11-25T10:00:00Z', tags: [] };
+const ticket = { id: 'ticket', number: 50, subject: 'Mobil ekranlarda destek talebi', channel: 'FORM', status: 'OPEN', priority: 'NORMAL', customer, customerId: customer.id, department, createdAt: '2026-11-25T10:00:00Z', updatedAt: '2026-11-25T10:00:00Z', tags: [] };
 const order = { id: 'order', number: 36, kind: 'TOP_UP', name: 'Ek kredi', credits: 14, total: '21000.00', currency: 'TRY', status: 'PENDING', createdAt: ticket.createdAt };
 
 async function mockPortal(page: Page) {
@@ -23,7 +23,8 @@ async function mockPortal(page: Page) {
     if (path === '/conversations') data = [ticket];
     if (path === '/conversations/ticket') data = ticket;
     if (path === '/conversations/ticket/messages') data = [{ id: 'message', type: 'CUSTOMER_MESSAGE', body: 'Mobil mesaj. ' + 'UzunMesaj'.repeat(25), author: customer, createdAt: ticket.createdAt, attachments: [] }];
-    if (path === '/customers/customer/agreements') data = { customer, parent: null, children: [], agreements: [], charges: [], availableCredits: 11 };
+    if (path === '/customers/customer/agreements') data = { customer, parent: null, children: [], agreements: [{ id: 'agreement', name: 'Aylık destek anlaşması', type: 'MONTHLY', startsOn: '2026-11-25', endsOn: '2026-12-24', credits: 100, usedCredits: 89, remainingCredits: 11, usable: true, state: 'ACTIVE', customer, customerId: customer.id, fee: '150000.00' }], charges: [], availableCredits: 11 };
+    if (path === '/customers/customer/agreements/credit-history') data = [{ id: 'charge', credits: 5, createdAt: ticket.createdAt, agreement: { name: 'Aylık destek anlaşması' }, conversation: { ...ticket, customer } }];
     if (path === '/my/credit-store') data = { settings, owner: customer, paymentAvailable: true, provider: 'akbank', plans: [{ id: 'plan', name: 'Destek paketi', description: 'Dönemlik destek kredisi', periodMonths: 1, credits: 100, price: '150000.00', currency: 'TRY', active: true }] };
     if (path === '/my/credit-store/quote') {
       const selection = route.request().postDataJSON();
@@ -34,7 +35,7 @@ async function mockPortal(page: Page) {
       if (route.request().method() === 'POST') {
         purchases.push(route.request().postDataJSON());
         data = order;
-      } else data = [order];
+      } else data = [order, { ...order, id: 'paid-order', number: 35, name: 'Ödenen destek paketi', status: 'PAID' }];
     }
     if (path === '/my/credit-store/subscriptions') data = [{ id: 'subscription', name: 'Destek paketi', amount: '150000.00', currency: 'TRY', credits: 100, periodMonths: 1, status: 'ACTIVE', autoRenew: false, currentEndsOn: '2026-12-25', customer }];
     if (path.endsWith('/checkout')) data = { ...order, provider: 'akbank', paymentAvailable: true, customer };
@@ -59,6 +60,14 @@ for (const theme of ['light', 'dark']) {
       const credits = page.getByRole('textbox', { name: 'Satın alınacak kredi sayısı', exact: true });
       await expect(credits).toBeVisible();
       await expect(page.getByLabel('Toplam tutar', { exact: true })).toContainText('0,00');
+      if (width === 1440) {
+        const input = (await credits.boundingBox())!;
+        const total = (await page.locator('.credit-topup-total').boundingBox())!;
+        const field = (await page.locator('.credit-topup-fields > label').boundingBox())!;
+        expect(total.width).toBeCloseTo(field.width, 0);
+        expect(total.x).toBeGreaterThan(input.x + input.width);
+        expect(Math.abs(total.y + total.height / 2 - input.y - input.height / 2)).toBeLessThan(4);
+      }
       await expect(page.getByRole('textbox', { name: 'Kredi için ödenecek tutar' })).toHaveCount(0);
       await credits.fill('14');
       await expect(page.getByLabel('Toplam tutar', { exact: true })).toContainText('21.000,00');
@@ -86,6 +95,46 @@ for (const theme of ['light', 'dark']) {
         await expect(page.locator('main h1')).toBeVisible();
         await expect(page.locator('.credit-workspace-tabs')).toBeVisible();
         await fits(page);
+        if (width <= 390) {
+          const tabs = await page.locator('.customer-agreements-page > .credit-workspace-tabs button').evaluateAll(items => items.map(item => item.getBoundingClientRect().y));
+          expect(new Set(tabs).size).toBe(1);
+          if (view === 'orders' || view === 'subscriptions') {
+            const row = page.locator('.credit-orders tbody tr').first();
+            await expect(row.locator('.customer-row-title')).toBeVisible();
+            await expect(row.locator('.customer-row-amount')).toBeVisible();
+            await expect(row.locator('.customer-row-status')).toBeVisible();
+            await expect(row.locator('.customer-row-detail').first()).toBeHidden();
+            expect((await row.boundingBox())!.height).toBeLessThan(200);
+            const toggle = row.getByRole('button', { name: /detayları/ });
+            await toggle.focus();
+            await page.keyboard.press('Space');
+            await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+            await expect(row.locator('.customer-row-detail').first()).toBeVisible();
+            await toggle.click();
+            const filter = page.getByRole('button', { name: view === 'orders' ? 'Sipariş Filtreleri' : 'Abonelik Filtreleri', exact: true });
+            await filter.click();
+            await expect(page.locator('.credit-orders-filters .styled-dropdown').first()).toBeVisible();
+            await filter.click();
+            const scroll = await page.locator('.credit-orders-table-wrap, .credit-orders .credit-log-table-wrap').first().evaluate(el => el.scrollWidth - el.clientWidth);
+            expect(scroll).toBeLessThanOrEqual(1);
+            if (view === 'orders') {
+              await expect(row.getByRole('link', { name: 'Ödemeye Geç', exact: true })).toBeVisible();
+              await row.getByRole('button', { name: 'Siparişi İptal Et', exact: true }).click();
+              const dialog = page.getByRole('dialog', { name: 'Siparişi İptal Et', exact: true });
+              await expect(dialog).toBeVisible();
+              expect((await dialog.boundingBox())!.width).toBeLessThan(width);
+              await dialog.getByRole('button', { name: 'Vazgeç', exact: true }).click();
+            }
+          }
+          if (!view) {
+            await page.locator('.agreement-card > summary').click();
+            await expect(page.locator('.agreement-card')).toHaveAttribute('open', '');
+          }
+          if (width === 390) await page.screenshot({ path: `.local/customer-mobile-${view || 'agreements'}-${theme}.png`, fullPage: true });
+        } else if (width === 1440 && view === 'orders') {
+          await expect(page.locator('.credit-orders-table thead')).toBeVisible();
+          await expect(page.locator('.customer-row-toggle').first()).toBeHidden();
+        }
       }
       await page.goto('/customer/agreements?view=store');
       await page.getByRole('button', { name: 'Abonelikler', exact: true }).click();
@@ -97,11 +146,25 @@ for (const theme of ['light', 'dark']) {
         await expect(page.locator('main')).toBeVisible();
         await fits(page);
         if (path === 'dashboard') {
+          await expect(page.getByRole('textbox', { name: 'Genel Arama', exact: true })).toBeHidden();
+          await page.getByRole('button', { name: 'Genel Aramayı Aç veya Kapat', exact: true }).click();
+          await expect(page.getByRole('textbox', { name: 'Genel Arama', exact: true })).toBeFocused();
+          await page.getByRole('button', { name: 'Genel Aramayı Aç veya Kapat', exact: true }).click();
           const menu = page.getByRole('button', { name: 'Çalışma Alanı Menüsünü Aç', exact: true });
           await menu.click();
           await expect(page.getByRole('dialog', { name: 'Çalışma Alanı', exact: true })).toBeVisible();
           await page.keyboard.press('Escape');
           await expect(menu).toBeFocused();
+        }
+        if (path === 'tickets') {
+          await expect(page.getByRole('searchbox', { name: 'Taleplerde Ara', exact: true })).toBeVisible();
+          await expect(page.getByRole('link', { name: '50 numaralı talebi aç', exact: true })).toBeVisible();
+          await expect(page.locator('.inbox-ticket-row td[data-label="Durum"]')).toBeVisible();
+          const filter = page.getByRole('button', { name: 'Talep Filtreleri', exact: true });
+          await filter.click();
+          await expect(page.getByRole('button', { name: 'Duruma Göre Filtrele', exact: true })).toBeVisible();
+          await filter.click();
+          expect(await page.locator('.inbox-table-scroll').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
         }
         if (path === 'tickets/new') {
           await expect(page.locator('input[name=subject]')).toBeVisible();
@@ -123,3 +186,81 @@ for (const theme of ['light', 'dark']) {
     expect(errors).toEqual([]);
   });
 }
+
+for (const theme of ['light', 'dark']) test(`expanded customer ticket filters align in ${theme}`, async ({ page }) => {
+  await page.addInitScript(theme => localStorage.setItem('helpdesk-theme', theme), theme);
+  await mockPortal(page);
+  for (const width of [320, 390, 500]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/customer/tickets');
+    const toggle = page.getByRole('button', { name: 'Talep Filtreleri', exact: true });
+    const search = page.getByRole('searchbox', { name: 'Taleplerde Ara', exact: true });
+    const before = (await search.boundingBox())!;
+    await toggle.click();
+    const after = (await search.boundingBox())!;
+    expect(after.width).toBeCloseTo(before.width, 0);
+    const toggleBox = (await toggle.boundingBox())!;
+    expect(after.y + after.height / 2).toBeCloseTo(toggleBox.y + toggleBox.height / 2, 0);
+    const count = (await page.getByRole('button', { name: 'Kayıt Sayısı', exact: true }).boundingBox())!;
+    const status = (await page.getByRole('button', { name: 'Duruma Göre Filtrele', exact: true }).boundingBox())!;
+    const priority = (await page.getByRole('button', { name: 'Önceliğe Göre Filtrele', exact: true }).boundingBox())!;
+    expect(count.width).toBeCloseTo(status.width, 0);
+    expect(count.y).toBeCloseTo(status.y, 0);
+    expect(count.height).toBeCloseTo(status.height, 0);
+    expect(priority.width).toBeCloseTo(status.x + status.width - count.x, 0);
+    await fits(page);
+    if (width === 390) await page.screenshot({ path: `.local/customer-expanded-filters-${theme}.png`, fullPage: true });
+    await toggle.click();
+    await expect(page.getByRole('button', { name: 'Duruma Göre Filtrele', exact: true })).toBeHidden();
+    await expect(search).toBeVisible();
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await expect(page.getByRole('searchbox', { name: 'Taleplerde Ara', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Duruma Göre Filtrele', exact: true })).toBeVisible();
+  await fits(page);
+});
+
+test('customer empty inbox stays compact and filters remain accessible', async ({ page }) => {
+  await mockPortal(page);
+  await page.route('**/api/v1/conversations?*', route => route.fulfill({ json: { success: true, data: [], pagination: { page: 1, limit: 15, total: 0, totalPages: 1 } } }));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/customer/tickets');
+  await expect(page.getByRole('heading', { name: 'Burada Henüz Talep Yok', exact: true })).toBeVisible();
+  await expect(page.getByRole('searchbox', { name: 'Taleplerde Ara', exact: true })).toBeVisible();
+  expect((await page.locator('.ticket-panel > .empty').boundingBox())!.height).toBeLessThan(230);
+  await page.getByRole('button', { name: 'Talep Filtreleri', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Önceliğe Göre Filtrele', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Talep Filtreleri', exact: true }).click();
+  await fits(page);
+  await page.screenshot({ path: '.local/customer-mobile-empty.png', fullPage: true });
+});
+
+test('company customer credit history shows compact movements and people on phones', async ({ page }) => {
+  await mockPortal(page);
+  await page.route('**/api/v1/customers/customer/agreements', route => route.fulfill({ json: { success: true, data: { customer, parent: null, children: [{ id: 'person', name: 'Şirket kullanıcısı' }], agreements: [], charges: [], availableCredits: 11 } } }));
+  await page.route('**/api/v1/customers/customer/agreements/credit-history?*', route => {
+    const people = new URL(route.request().url()).searchParams.get('view') === 'people';
+    return route.fulfill({ json: { success: true, data: people ? [{ id: 'person', name: 'Şirket kullanıcısı', ticketCount: 1, net: 5, spent: 5, returned: 0 }] : [{ id: 'movement', credits: 5, kind: 'USED', createdAt: ticket.createdAt, agreement: { name: 'Aylık destek' }, conversation: ticket }], summary: { net: 5, spent: 5, returned: 0, tickets: 1 }, people: [{ id: 'person', name: 'Şirket kullanıcısı' }], agreements: [], pagination: { page: 1, totalPages: 1, total: 1 } } });
+  });
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/customer/agreements?view=history');
+    const filter = page.getByRole('button', { name: 'Kredi Hareketi Filtreleri', exact: true });
+    await expect(page.getByRole('button', { name: 'Kredi kişisi', exact: true })).toBeHidden();
+    await filter.click();
+    await expect(page.getByRole('button', { name: 'Kredi kişisi', exact: true })).toBeVisible();
+    await filter.click();
+    const table = page.getByRole('table', { name: 'Kredi Hareketleri', exact: true });
+    await expect(table.getByRole('link', { name: '#TK-00050', exact: true })).toBeVisible();
+    await table.getByRole('button', { name: /kredi hareketi detayları/ }).click();
+    await expect(table.locator('.customer-row-detail').first()).toBeVisible();
+    await fits(page);
+    expect(await table.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    await page.getByRole('button', { name: 'Kişilere göre kullanım', exact: true }).click();
+    const people = page.getByRole('table', { name: 'Kişilere göre kredi kullanımı', exact: true });
+    await expect(people.getByRole('button', { name: 'Şirket kullanıcısı', exact: true })).toBeVisible();
+    expect(await people.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    await fits(page);
+    if (width === 390) await page.screenshot({ path: '.local/customer-mobile-company-history.png', fullPage: true });
+  }
+});

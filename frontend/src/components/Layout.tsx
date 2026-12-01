@@ -158,6 +158,8 @@ function WorkspaceLayout() {
     window.localStorage.getItem("helpdesk-theme") === "dark" ? "dark" : "light",
   );
   const [globalSearch, setGlobalSearch] = useState("");
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const globalSearchInput = useRef<HTMLInputElement>(null);
   const [quickSlots, setQuickSlots] = useState<
     Array<{ label: string; href: string; icon?: string } | null>
   >([null, null, null, null]);
@@ -345,7 +347,7 @@ function WorkspaceLayout() {
     ["websites.view", "tags.view", "reports.view", "integrations.view", "response.view", "guide.view", "surveys.view", "skills.view"].some(permission => hasPermission(user, permission))
   );
   return (
-    <div className={`app-shell${mobileMenuOpen ? ' mobile-menu-open' : ''}`}>
+    <div className={`app-shell ${user.role === 'CUSTOMER' ? 'customer-workspace' : 'staff-workspace'}${mobileMenuOpen ? ' mobile-menu-open' : ''}`}>
       <div className="mobile-workspace-bar"><button ref={menuButton} type="button" aria-label="Çalışma Alanı Menüsünü Aç" aria-expanded={mobileMenuOpen} aria-controls="workspace-navigation" onClick={() => setMobileMenuOpen(true)}><Menu size={22} /></button><img src="/images/brand-mark.png" alt="" /><strong>destek.</strong></div>
       {mobileMenuOpen && <button className="mobile-menu-backdrop" type="button" aria-label="Menüyü Kapat" onClick={() => { setMobileMenuOpen(false); menuButton.current?.focus(); }} />}
       <aside ref={sidebar} id="workspace-navigation" className="sidebar" role={mobileMenuOpen ? 'dialog' : undefined} aria-modal={mobileMenuOpen ? true : undefined} aria-label="Çalışma Alanı" onClick={event => { if ((event.target as HTMLElement).closest('a')) setMobileMenuOpen(false); }}>
@@ -507,11 +509,13 @@ function WorkspaceLayout() {
         </div>
       </aside>
       <div className="main-shell" inert={mobileMenuOpen}>
-        <header className="topbar">
+        <header className={`topbar${mobileSearchOpen ? ' customer-search-open' : ''}`}>
+          <button type="button" className="workspace-mobile-search-toggle" aria-label="Genel Aramayı Aç veya Kapat" aria-expanded={mobileSearchOpen} onClick={() => { setMobileSearchOpen(open => !open); if (!mobileSearchOpen) requestAnimationFrame(() => globalSearchInput.current?.focus()); }}><Search size={19} /></button>
           <div className="global-search-wrap">
             <Search size={16} aria-hidden="true" />
             <input
               className="global-search"
+              ref={globalSearchInput}
               value={globalSearch}
               onChange={(event) => setGlobalSearch(event.target.value)}
               placeholder="Ara"

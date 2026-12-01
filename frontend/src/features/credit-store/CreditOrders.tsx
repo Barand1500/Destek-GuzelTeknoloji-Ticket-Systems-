@@ -1,3 +1,4 @@
+import { ResponsiveTable } from "../../components/ResponsiveTable";
 import { bankCancellationConfirmed } from './reversal-labels';
 import { PaymentReversalPanel } from "./PaymentReversalPanel";
 import { PaymentReviews } from "./PaymentSettings";
@@ -72,6 +73,8 @@ export function CreditOrders({ admin = false }: { admin?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [refundOrderId, setRefundOrderId] = useState<string | null>(null);
   const [reviewOrderId, setReviewOrderId] = useState<string | null>(null);
+  const [expandedOrders, setExpandedOrders] = useState<Record<string, boolean>>({});
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [reversalKind, setReversalKind] = useState<'REFUND' | 'CANCEL'>('REFUND');
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -143,7 +146,7 @@ export function CreditOrders({ admin = false }: { admin?: boolean }) {
       {admin && refundOrderId && <PaymentReversalPanel key={`${refundOrderId}-${reversalKind}`} kind={reversalKind} orderId={refundOrderId} onClose={() => setRefundOrderId(null)} />}
       {admin && reviewOrderId && <PaymentReviews key={reviewOrderId} editable={canCancel} orderId={reviewOrderId} onClose={() => setReviewOrderId(null)} />}
       {subscriptionId && <div className="credit-store-notice" role="status">Yalnızca seçilen aboneliğin siparişleri gösteriliyor. <Link to={(() => { const next = new URLSearchParams(params); next.delete('subscriptionId'); return '?' + next.toString(); })()} onClick={() => { setPage(1); setSearch(''); setTerm(''); setStatus(''); }}>Tüm siparişleri göster</Link></div>}
-      <div className="credit-orders-filters">
+      <div className={`credit-orders-filters${mobileFiltersOpen ? ' customer-filters-expanded' : ''}`}>
         <label className="credit-orders-search">
           <span className="field-label">Ara</span>
           <input
@@ -153,6 +156,7 @@ export function CreditOrders({ admin = false }: { admin?: boolean }) {
             onChange={(event) => setSearch(event.target.value)}
           />
         </label>
+        {<button type="button" className="customer-filter-toggle" aria-label="Sipariş Filtreleri" aria-expanded={mobileFiltersOpen} onClick={() => setMobileFiltersOpen(open => !open)}>Filtreler{status ? ' (1)' : ''}</button>}
         <DropdownSelect
           label="Durum"
           ariaLabel="Sipariş Durumu"
@@ -204,7 +208,7 @@ export function CreditOrders({ admin = false }: { admin?: boolean }) {
             <p className="management-empty">Bu görünümde sipariş bulunamadı.</p>
           ) : (
             <div className="credit-orders-table-wrap">
-              <table className="credit-orders-table">
+              <ResponsiveTable mobilePrimary={admin ? 3 : 2} className="credit-orders-table">
                 <thead>
                   <tr>
                     <th>Tarih</th>
@@ -221,12 +225,13 @@ export function CreditOrders({ admin = false }: { admin?: boolean }) {
                         </span>
                       </th>
                     )}
+                    {!admin && <th className="customer-row-toggle-cell">Detaylar</th>}
                   </tr>
                 </thead>
                 <tbody>
                   {rows.map((order) => (
-                    <tr key={order.id}>
-                      <td>
+                    <tr key={order.id} className={expandedOrders[order.id] ? 'customer-row-expanded' : undefined}>
+                      <td data-label="Tarih" className="customer-row-detail">
                         <time dateTime={order.createdAt}>
                           {new Date(order.createdAt).toLocaleString("tr-TR", {
                             dateStyle: "short",
@@ -234,7 +239,7 @@ export function CreditOrders({ admin = false }: { admin?: boolean }) {
                           })}
                         </time>
                       </td>
-                      <td>{order.number}</td>
+                      <td data-label="Sipariş No" className="customer-row-detail">{order.number}</td>
                       {admin && (
                         <td>
                           {order.customer?.name ?? "—"}
@@ -243,7 +248,7 @@ export function CreditOrders({ admin = false }: { admin?: boolean }) {
                           )}
                         </td>
                       )}
-                      <td>
+                      <td className="customer-row-title">
                         {order.name}
                         <small>
                           {order.kind === "SUBSCRIPTION"
@@ -256,12 +261,12 @@ export function CreditOrders({ admin = false }: { admin?: boolean }) {
                               : "Ek kredi"}
                         </small>
                       </td>
-                      <td>{count(order.credits)}</td>
-                      <td>
+                      <td data-label="Kredi" className="customer-row-detail">{count(order.credits)}</td>
+                      <td className="customer-row-amount">
                         {money(order.total, order.currency)}
                         <small>{order.currency}</small>
                       </td>
-                      <td>
+                      <td className="customer-row-status">
                         <span
                           className={`credit-order-status credit-order-status-${order.status.toLowerCase()}`}
                         >
@@ -273,7 +278,7 @@ export function CreditOrders({ admin = false }: { admin?: boolean }) {
                         {!!order.reversals?.some(row => row.status === 'SUCCEEDED') && <small>{bankCancellationConfirmed(order.reversals) ? 'İptal tutarı' : 'İade'}: {money(order.reversals.filter(row => row.status === 'SUCCEEDED').reduce((sum, row) => sum + Number(row.amount), 0), order.currency)}</small>}
                       </td>
                       {(canCancel || !admin) && (
-                        <td>
+                        <td className="customer-row-actions">
                           <div className="credit-order-actions">
                             {admin && ["PAID", "PARTIAL_REFUND", "REFUNDED"].includes(order.status) && <button className="button secondary" type="button" onClick={() => { setReversalKind(order.canBankCancel ? 'CANCEL' : 'REFUND'); setRefundOrderId(order.id); }}>{order.reversals?.some(row => ['PENDING', 'REVIEW'].includes(row.status)) ? (order.reversals.some(row => row.kind === 'CANCEL' && ['PENDING', 'REVIEW'].includes(row.status)) ? 'İptal Detayı' : 'İade Detayı') : order.status === 'REFUNDED' ? (bankCancellationConfirmed(order.reversals) ? 'İptal Detayı' : 'İade Detayı') : order.refundRequest?.status === 'OPEN' ? 'İade Talebini İncele' : order.canBankCancel ? 'Ödemeyi İptal Et' : 'İade Et'}</button>}
                             {admin && canCancel && order.bankTransferPending && (
@@ -307,10 +312,15 @@ export function CreditOrders({ admin = false }: { admin?: boolean }) {
                           </div>
                         </td>
                       )}
+                      {!admin && <td className="customer-row-toggle-cell">
+                        <button type="button" className="customer-row-toggle" aria-label={`${order.number} numaralı siparişin detayları`} aria-expanded={Boolean(expandedOrders[order.id])} onClick={() => setExpandedOrders(current => ({ ...current, [order.id]: !current[order.id] }))}>
+                          {expandedOrders[order.id] ? 'Detayları Gizle' : 'Detaylar'} <span aria-hidden="true">{expandedOrders[order.id] ? '−' : '+'}</span>
+                        </button>
+                      </td>}
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </ResponsiveTable>
             </div>
           )}
           <Pagination
