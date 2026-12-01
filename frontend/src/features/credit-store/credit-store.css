@@ -142,15 +142,41 @@
   font-size: 12px;
 }
 .credit-topup-total {
+  position: relative;
+  box-sizing: border-box;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   flex-wrap: wrap;
   gap: 8px 16px;
   margin: 0;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ui-accent) 8%, var(--surface));
+  border-color: color-mix(in srgb, var(--ui-accent) 24%, var(--border));
+}
+.credit-store .credit-topup-fields > .credit-topup-total {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+  padding: 5px 12px;
+}
+.credit-topup-total > span {
+  position: static;
+  padding: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 12px;
 }
 .credit-store .credit-fields.credit-topup-fields {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: center;
+  align-items: stretch;
 }
 @media (max-width: 480px) {
   .credit-store .credit-fields.credit-topup-fields {
@@ -161,6 +187,7 @@
 .credit-topup-total output {
   color: var(--text);
   font-size: 20px;
+  line-height: 22px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;

@@ -169,7 +169,14 @@
  .app-shell.staff-workspace .staff-responsive-table .responsive-record > .customer-row-title { grid-column:1; grid-row:1; }
  .app-shell.staff-workspace .staff-responsive-table .responsive-record > .customer-row-amount { grid-column:2; grid-row:1; text-align:right; font-weight:700; }
  .app-shell.staff-workspace .staff-responsive-table .responsive-record > .customer-row-status { grid-column:1; grid-row:2; }
- .app-shell.staff-workspace .staff-responsive-table .responsive-record > .customer-row-actions { grid-column:1 / -1; }
+ .app-shell.staff-workspace .credit-orders .staff-responsive-table .responsive-record > .customer-row-actions { display:none; grid-column:1 / -1; grid-row:auto; }
+ .app-shell.staff-workspace .credit-orders .staff-responsive-table .responsive-record-open > .customer-row-actions { display:block; justify-self:end; }
+ .app-shell.staff-workspace .credit-orders .staff-responsive-table .responsive-record > .responsive-toggle-cell { grid-column:2; grid-row:2; align-self:center; }
+ .app-shell.staff-workspace .credit-orders .staff-responsive-table .responsive-record > .customer-row-status { align-self:center; }
+ .app-shell.staff-workspace .credit-orders .staff-responsive-table .responsive-record > :is(.customer-row-status,.customer-row-amount,.customer-row-actions)::before { content:none; }
+ .staff-workspace .credit-orders .credit-order-actions { justify-content:flex-end; flex-wrap:wrap; gap:8px; }
+ .staff-workspace .credit-orders .customer-row-title small { font-size:11px; font-weight:400; }
+ .staff-workspace .credit-orders .customer-row-amount small { display:none; }
  .staff-workspace .credit-orders .responsive-toggle-cell .staff-row-toggle { min-height:40px; }
 }
 
@@ -188,7 +195,7 @@
  .app-shell.staff-workspace .staff-responsive-table > tbody > .responsive-record > .responsive-summary:has(.management-actions) { grid-column:1; }
  .app-shell.staff-workspace .staff-responsive-table > tbody > .responsive-record > .responsive-toggle-cell { grid-column:2; align-self:end; }
  .app-shell.staff-workspace .staff-responsive-table .responsive-record > .customer-row-actions { grid-column:1; grid-row:3; }
- .app-shell.staff-workspace .credit-orders .staff-responsive-table .responsive-record > .responsive-toggle-cell { grid-column:2; grid-row:3; }
+ .app-shell.staff-workspace .credit-orders .staff-responsive-table .responsive-record > .responsive-toggle-cell { grid-column:2; grid-row:2; align-self:center; }
  .app-shell.staff-workspace .staff-responsive-table .responsive-record > :is(.customer-row-status,.customer-row-actions)::before { content:none; }
  .staff-workspace .credit-orders .staff-responsive-table :is(.credit-order-actions,.subscription-actions) { flex-wrap:wrap; }
  .staff-workspace .credit-orders .staff-responsive-table :is(.credit-order-actions,.subscription-actions) > .button { min-height:40px; padding:8px 12px; font-size:12px; }

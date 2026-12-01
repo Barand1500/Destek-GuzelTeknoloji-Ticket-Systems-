@@ -164,10 +164,6 @@ export function CustomerCreditStore() {
                         </output>
                       </p>
                     </fieldset>
-                    <p className="credit-help">
-                      {count(data.settings.minCredits)}–
-                      {count(data.settings.maxCredits)} tam kredi alınabilir.
-                    </p>
                     <button
                       className="button primary"
                       disabled={

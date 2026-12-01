@@ -1,6 +1,5 @@
 import { ResponsiveTable } from "../../components/ResponsiveTable";
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../../services/api";
 import { DropdownSelect } from "../../components/DropdownSelect";
@@ -121,13 +120,12 @@ export function CreditSubscriptions({ admin = false }: { admin?: boolean }) {
         <ResponsiveTable mobilePrimary={admin ? 1 : 0} className="credit-log-table" aria-label="Abonelik Listesi">
           <thead>
             <tr>
-              {admin && <th>Müşteri</th>}
-              <th>Paket / Anlaşma</th>
-              <th>Dönem tutarı</th>
-              <th>Kredi</th>
-              <th>Durum</th>
-              <th>Mevcut dönem bitişi</th>
-              <th>İşlemler</th>
+              {admin && <th className="subscription-customer-column">Müşteri</th>}
+              <th className="subscription-package-column">Paket / Anlaşma</th>
+              <th className="subscription-amount-column">Dönem tutarı</th>
+              <th className="subscription-credit-column">Kredi</th>
+              <th className="subscription-status-column">Durum</th>
+              <th className="subscription-end-column">Mevcut dönem bitişi</th>
               {!admin && <th className="customer-row-toggle-cell">Detaylar</th>}
             </tr>
           </thead>
@@ -149,16 +147,6 @@ export function CreditSubscriptions({ admin = false }: { admin?: boolean }) {
                   </span>
                 </td>
                 <td data-label="Dönem bitişi" className="customer-row-detail">{date(row.currentEndsOn)}</td>
-                <td className="customer-row-actions">
-                  <div className="subscription-actions">
-                    <Link
-                      className="button secondary"
-                      to={`?view=orders&subscriptionId=${row.id}`}
-                    >
-                      Siparişler
-                    </Link>
-                  </div>
-                </td>
                 {!admin && <td className="customer-row-toggle-cell">
                   <button type="button" className="customer-row-toggle" aria-label={`${row.name} abonelik detayları`} aria-expanded={Boolean(expandedSubscriptions[row.id])} onClick={() => setExpandedSubscriptions(current => ({ ...current, [row.id]: !current[row.id] }))}>
                     {expandedSubscriptions[row.id] ? 'Detayları Gizle' : 'Detaylar'} <span aria-hidden="true">{expandedSubscriptions[row.id] ? '−' : '+'}</span>
@@ -168,7 +156,7 @@ export function CreditSubscriptions({ admin = false }: { admin?: boolean }) {
             ))}
             {!query.isPending && !query.isError && !query.data?.data.length && (
               <tr>
-                <td colSpan={7}>Henüz abonelik bulunmuyor.</td>
+                <td colSpan={admin ? 6 : 5}>Henüz abonelik bulunmuyor.</td>
               </tr>
             )}
           </tbody>

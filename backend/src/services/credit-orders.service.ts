@@ -11,6 +11,7 @@ import { creditStoreOwner, storeQuote } from "./credit-store.service.js";
 import { quoteInput } from "./credit-store-pricing.js";
 import { supportedCurrencies, warmTcmbRates } from "./tcmb-rates.service.js";
 import { paginationSchema } from "../validators/index.js";
+import { visibleCreditOrderWhere } from './credit-order-visibility.js';
 export const createCreditOrderInput = z
   .object({
     requestKey: z.uuid(),
@@ -164,17 +165,6 @@ export async function createCreditOrder(
         ipAddress: actor.ipAddress,
       },
     });
-    await tx.notification.create({
-      data: {
-        userId: account.id,
-        type: "CREDIT_ORDER_CREATED",
-        title: "Kredi siparişiniz kaydedildi",
-        message:
-          "#" +
-          row.number +
-          " numaralı siparişiniz kaydedildi. Ödeme henüz alınmadı; hesabınıza kredi yüklenmedi.",
-      },
-    });
     return json(row);
   });
   publishChange();
@@ -190,6 +180,7 @@ export async function listCreditOrders(
   else customerId = (await creditStoreOwner(actor)).id;
   const search = input.search?.trim();
   const where: Prisma.CreditOrderWhereInput = {
+    AND: [visibleCreditOrderWhere],
     ...(customerId ? { customerId } : {}),
     ...(input.status ? { status: input.status } : {}),
     ...(input.subscriptionId ? { subscriptionId: input.subscriptionId } : {}),

@@ -111,15 +111,23 @@ function CustomerCreditHistory({ customerId, onBack }: { customerId: string; onB
 }
 function LegacyCreditHistory({ customerId, onBack }: { customerId: string; onBack?: () => void }) {
   const { user } = useAuth(); const [page, setPage] = useState(1);
+  const [expandedCharges, setExpandedCharges] = useState<Record<string, boolean>>({});
   const query = useQuery({ queryKey: ['credit-history', customerId, page], queryFn: async () => (await api.get(`/customers/${customerId}/agreements/credit-history`, { params: { page, limit: 20 } })).data as { data: Charge[]; pagination: { page: number; total: number; totalPages: number } } });
   const charges = query.data?.data ?? [], pages = query.data?.pagination.totalPages ?? 1;
-  useEffect(() => { setPage(1); }, [customerId]);
+  useEffect(() => { setPage(1); setExpandedCharges({}); }, [customerId]);
   useEffect(() => { if (query.data) setPage(query.data.pagination.page); }, [query.data]);
   return <section className="credit-log credit-log--simple">
     {onBack && <div className="credit-log-toolbar"><button className="button secondary" type="button" onClick={onBack}><ArrowLeft size={16} /> Anlaşmalara Dön</button></div>}
     {query.isPending && <p role="status">Hareketler yükleniyor…</p>}{query.error && <p className="error" role="alert">{errorText(query.error)}</p>}
     <div className="credit-log-table-wrap"><table className="credit-log-table" aria-label="Kredi Hareketleri"><thead><tr><th scope="col">Tarih / Saat</th><th scope="col">Müşteri</th><th scope="col">Talep</th><th scope="col">Anlaşma</th><th scope="col">Kredi</th></tr></thead>
-      <tbody>{charges.map(c => <tr key={c.id}><td><time dateTime={c.createdAt}>{new Date(c.createdAt).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' })}</time></td><td>{c.conversation.customer.name}</td><td><Link to={conversationPath(user!.role, c.conversation.id)}>#TK-{String(c.conversation.number).padStart(5, '0')}</Link><small>{c.conversation.subject}</small></td><td>{c.agreement?.name ?? 'Ücretsiz destek'}</td><td className="credit-log-amount">{c.credits > 0 ? '-' : ''}{c.credits}</td></tr>)}
+      <tbody>{charges.map(c => <tr key={c.id} className={expandedCharges[c.id] ? 'customer-row-expanded' : undefined}>
+        <td className="customer-row-detail" data-label="Tarih / Saat"><time dateTime={c.createdAt}>{new Date(c.createdAt).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' })}</time></td>
+        <td className="customer-row-detail" data-label="Müşteri">{c.conversation.customer.name}</td>
+        <td className="customer-row-title"><Link to={conversationPath(user!.role, c.conversation.id)}>#TK-{String(c.conversation.number).padStart(5, '0')}</Link><small>{c.conversation.subject}</small></td>
+        <td className="customer-row-detail" data-label="Anlaşma">{c.agreement?.name ?? 'Ücretsiz destek'}</td>
+        <td className="credit-log-amount">{c.credits > 0 ? '-' : ''}{c.credits}</td>
+        <td className="customer-row-toggle-cell"><button type="button" className="customer-row-toggle" aria-label={`${c.conversation.number} numaralı talebin kredi hareketi detayları`} aria-expanded={Boolean(expandedCharges[c.id])} onClick={() => setExpandedCharges(current => ({ ...current, [c.id]: !current[c.id] }))}>{expandedCharges[c.id] ? 'Gizle' : 'Detaylar'} <span aria-hidden="true">{expandedCharges[c.id] ? '−' : '+'}</span></button></td>
+      </tr>)}
       {!query.isPending && !query.error && charges.length === 0 && <tr><td colSpan={5} className="credit-log-empty">Henüz kredi kullanımı yok.</td></tr>}</tbody></table></div>
     <div className="credit-log-footer"><span className="muted">{query.data ? `${query.data.pagination.total.toLocaleString('tr-TR')} kullanım` : ''}</span>
     {pages > 1 && <nav className="pagination" aria-label="Kredi Hareketleri Sayfaları"><button className="button secondary" disabled={page === 1 || query.isFetching} onClick={() => setPage(v => v - 1)}>Önceki</button><span>{page} / {pages}</span><button className="button secondary" disabled={page >= pages || query.isFetching} onClick={() => setPage(v => v + 1)}>Sonraki</button></nav>}

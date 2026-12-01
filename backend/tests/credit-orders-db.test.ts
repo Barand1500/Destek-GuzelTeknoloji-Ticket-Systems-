@@ -3,7 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { db } from "../src/config/db.js";
-import { createCreditOrder } from "../src/services/credit-orders.service.js";
+import { createCreditOrder, listCreditOrders } from "../src/services/credit-orders.service.js";
+import { listSubscriptions, subscriptionListInput } from '../src/services/credit-subscriptions.service.js';
 import { storeQuote } from "../src/services/credit-store.service.js";
 test("real database serializes concurrent order replays and preserves original price without granting credit", async () => {
   const id = randomUUID(),
@@ -65,9 +66,10 @@ test("real database serializes concurrent order replays and preserves original p
       await db.notification.count({
         where: { userId: id, type: "CREDIT_ORDER_CREATED" },
       }),
-      1,
+      0,
     );
     assert.equal(await db.agreement.count({ where: { customerId: id } }), 0);
+    assert.equal((await listCreditOrders(actor, { page: 1, limit: 20 })).pagination.total, 0);
     price = "3.00";
     assert.equal(Number((await createCreditOrder(actor, input)).total), 25);
     await assert.rejects(
@@ -103,6 +105,18 @@ test("real database serializes concurrent order replays and preserves original p
     assert.equal(planOrder.renewalRequested, false);
     assert.ok(planOrder.subscriptionId);
     assert.equal(planOrder.periodName, "90-day fixture");
+    assert.equal((await listSubscriptions(actor, subscriptionListInput.parse({}))).pagination.total, 0);
+    const staff = { ...actor, role: 'ADMIN' as const };
+    assert.equal((await listCreditOrders(staff, { page: 1, limit: 20, search: planOrder.name }, true)).data.some(row => row.id === planOrder.id), false);
+    await db.creditPaymentAttempt.create({ data: { orderId: planOrder.id, provider: 'bank_transfer', attemptNumber: 1 } });
+    const transfer = await listCreditOrders(actor, { page: 1, limit: 20 });
+    assert.equal(transfer.pagination.total, 1);
+    assert.equal(transfer.data[0].bankTransferPending, true);
+    assert.equal((await listSubscriptions(actor, subscriptionListInput.parse({}))).pagination.total, 1);
+    assert.equal((await listCreditOrders(staff, { page: 1, limit: 20, search: planOrder.name }, true)).data.some(row => row.id === planOrder.id), true);
+    await db.creditOrder.update({ where: { id: first.id }, data: { status: 'PAID', paidAt: new Date() } });
+    assert.equal((await listCreditOrders(actor, { page: 1, limit: 20 })).pagination.total, 2);
+    assert.equal((await listCreditOrders(actor, { page: 1, limit: 20, status: 'PENDING' })).pagination.total, 1);
     await db.creditSalesPlan.update({
       where: { id: planId },
       data: { periodDays: null, periodMonths: 3, renewalRequested: false },
@@ -118,6 +132,7 @@ test("real database serializes concurrent order replays and preserves original p
       where: { userId: id, entityType: "CreditOrder" },
     });
     await db.notification.deleteMany({ where: { userId: id } });
+    await db.creditPaymentAttempt.deleteMany({ where: { order: { customerId: id } } });
     await db.creditOrder.deleteMany({ where: { customerId: id } });
     await db.creditSubscription.deleteMany({ where: { customerId: id } });
     await db.user.deleteMany({ where: { id } });

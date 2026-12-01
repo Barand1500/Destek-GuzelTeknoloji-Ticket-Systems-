@@ -85,12 +85,12 @@ test("orders snapshot current quote, reject stale previews and replay without du
   price = "2.50";
   const first = await createCreditOrder(actor, input);
   assert.equal(first.total, "25.00");
-  assert.equal(notifications, 1);
+  assert.equal(notifications, 0);
   price = "5.00";
   const replay = await createCreditOrder(actor, input);
   assert.equal(replay.id, first.id);
   assert.equal(replay.total, "25.00");
-  assert.equal(notifications, 1);
+  assert.equal(notifications, 0);
   await assert.rejects(
     createCreditOrder(actor, { ...input, selection: { credits: 11 } }),
     { code: "IDEMPOTENCY_CONFLICT" },
@@ -102,9 +102,9 @@ test("orders snapshot current quote, reject stale previews and replay without du
   linked = false;
   await cancelCreditOrder({ ...actor, role: "ADMIN" }, "order", true);
   assert.equal(row.status, "CANCELLED");
-  assert.equal(notifications, 2);
+  assert.equal(notifications, 1);
   await cancelCreditOrder({ ...actor, role: "ADMIN" }, "order", true);
-  assert.equal(notifications, 2);
+  assert.equal(notifications, 1);
 });
 test("customer lists are scoped and paginated in SQL and linked accounts cannot list", async (t) => {
   const originals = { user: db.user.findFirst, transaction: db.$transaction };

@@ -4,3 +4,19 @@
 .credit-subscriptions .subscription-consent span { flex: 1; text-align: left; }
 .credit-subscriptions .subscription-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .credit-subscriptions .credit-log-table-wrap { overflow-x: auto; }
+@media (min-width: 641px) {
+  .credit-subscriptions .credit-log-table { table-layout: fixed; }
+  .credit-subscriptions .credit-log-table th { width: auto; }
+  .credit-subscriptions .credit-log-table .subscription-package-column { width: 30%; }
+  .credit-subscriptions .credit-log-table .subscription-amount-column { width: 18%; }
+  .credit-subscriptions .credit-log-table .subscription-credit-column { width: 12%; }
+  .credit-subscriptions .credit-log-table .subscription-status-column { width: 20%; }
+  .credit-subscriptions .credit-log-table .subscription-end-column { width: 20%; text-align: right; }
+  .credit-subscriptions .credit-log-table td[data-label='Dönem bitişi'] { text-align: right; }
+  .staff-workspace .credit-subscriptions .credit-log-table .subscription-customer-column { width: 20%; }
+  .staff-workspace .credit-subscriptions .credit-log-table .subscription-package-column { width: 24%; }
+  .staff-workspace .credit-subscriptions .credit-log-table .subscription-amount-column { width: 16%; }
+  .staff-workspace .credit-subscriptions .credit-log-table .subscription-credit-column { width: 10%; }
+  .staff-workspace .credit-subscriptions .credit-log-table .subscription-status-column,
+  .staff-workspace .credit-subscriptions .credit-log-table .subscription-end-column { width: 15%; }
+}

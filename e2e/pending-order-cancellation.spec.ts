@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 
-test('customer can cancel an unpaid package or top-up after confirmation', async ({ page }) => {
+test('customer order history shows payment results without an action column', async ({ page }) => {
   const orders = [
-    { id: 'package', number: 34, kind: 'SUBSCRIPTION', name: 'Üst paket', status: 'PENDING' },
+    { id: 'package', number: 34, kind: 'SUBSCRIPTION', name: 'Üst paket', status: 'PENDING', bankTransferPending: true },
     { id: 'topup', number: 36, kind: 'TOP_UP', name: 'Ek kredi', status: 'FAILED' },
     { id: 'processing', number: 37, kind: 'SUBSCRIPTION', name: 'Banka sonucu bekleniyor', status: 'PENDING', paymentInProgress: true },
     { id: 'paid', number: 29, kind: 'SUBSCRIPTION', name: 'Ödenen paket', status: 'PAID' },
@@ -25,19 +25,15 @@ test('customer can cancel an unpaid package or top-up after confirmation', async
     return route.fulfill({ json: { success: true, data, pagination: { page: 1, limit: 20, total: orders.length, totalPages: 1 } } });
   });
   await page.goto('/customer/agreements?view=orders');
-  await expect(page.getByRole('row').filter({ hasText: 'Ödenen paket' }).getByRole('button', { name: 'Siparişi İptal Et', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('row').filter({ hasText: 'Banka sonucu bekleniyor' }).getByRole('button', { name: 'Siparişi İptal Et', exact: true })).toBeDisabled();
-  for (const name of ['Üst paket', 'Ek kredi']) {
-    const row = page.getByRole('row').filter({ hasText: name });
-    await row.getByRole('button', { name: 'Siparişi İptal Et', exact: true }).click();
-    const dialog = page.getByRole('dialog', { name: 'Siparişi İptal Et', exact: true });
-    await expect(dialog).toBeVisible();
-    await dialog.getByRole('button', { name: 'Vazgeç', exact: true }).click();
-    expect(cancelled).toHaveLength(name === 'Üst paket' ? 0 : 1);
-    await row.getByRole('button', { name: 'Siparişi İptal Et', exact: true }).click();
-    await dialog.getByRole('button', { name: 'İptali Onayla', exact: true }).click();
-    await expect(row).toContainText('İptal edildi');
-    await expect(row.getByRole('link', { name: 'Ödemeye Geç' })).toHaveCount(0);
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(page.getByText('Havale onayı bekliyor', { exact: true })).toBeVisible();
+    await expect(page.getByRole('columnheader', { name: 'İşlem', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Siparişi İptal Et', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Ödemeye Geç' })).toHaveCount(0);
+    await expect(page.locator('.credit-orders .customer-row-actions')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    if (width === 390) await page.screenshot({ path: '.local/customer-orders-without-actions.png', fullPage: true });
   }
-  expect(cancelled).toEqual(['package', 'topup']);
+  expect(cancelled).toEqual([]);
 });

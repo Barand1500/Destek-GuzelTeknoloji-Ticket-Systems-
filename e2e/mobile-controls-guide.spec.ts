@@ -288,6 +288,47 @@ test('dashboard legend uses the right side when the card has room', async ({ pag
   }
 });
 
+for (const theme of ['dark', 'light']) test('financial rows keep status and details together and hide commands in '+theme, async ({ page }) => {
+  await workspace(page, theme);
+  await page.route('**/api/v1/credit-sales/orders?**', route => route.fulfill({ json: { data: [{ id: 'transfer', number: 2106, kind: 'TOP_UP', name: 'Ek kredi', credits: 100, total: '15000', currency: 'TRY', validityDays: 365, status: 'PENDING', bankTransferPending: true, createdAt: '2026-11-20T10:00:00Z', customer: { id: 'customer', name: 'Örnek Müşteri', company: 'Destek Hizmetleri' } }], pagination: { page: 1, total: 1, totalPages: 1 } } }));
+  for (const width of [320, 390, 640, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const view of ['orders', 'subscriptions']) {
+      await page.goto('/admin/credit-sales?view=' + view);
+      const row = page.locator('.credit-orders .responsive-record').first();
+      await expect(row).toBeVisible();
+      const toggle = row.locator('.responsive-toggle-cell button');
+      const actions = row.locator('.customer-row-actions');
+      if (width <= 640) {
+        for (const action of await actions.all()) await expect(action).toBeHidden();
+        const status = (await row.locator('.customer-row-status').boundingBox())!;
+        const details = (await toggle.boundingBox())!;
+        expect(Math.abs(status.y + status.height / 2 - details.y - details.height / 2)).toBeLessThan(2);
+        expect((await row.boundingBox())!.height).toBeLessThan(160);
+        const title = (await row.locator('.customer-row-title').boundingBox())!;
+        await toggle.focus(); await page.keyboard.press('Space');
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        for (const action of await actions.all()) {
+          await expect(action).toBeVisible();
+          expect((await action.boundingBox())!.x + (await action.boundingBox())!.width).toBeCloseTo((await row.boundingBox())!.x + (await row.boundingBox())!.width - 15, 0);
+        }
+        expect((await row.locator('.customer-row-title').boundingBox())!.y).toBe(title.y);
+        for (const action of await actions.all()) {
+          await expect(action).toBeVisible();
+          expect((await action.boundingBox())!.y).toBeGreaterThanOrEqual((await row.locator('td[data-label="Kredi"]').boundingBox())!.y);
+        }
+        if (width === 390) await row.screenshot({ path: `.local/financial-${view}-${theme}.png` });
+        await toggle.click();
+        for (const action of await actions.all()) await expect(action).toBeHidden();
+      } else {
+        await expect(toggle).toBeHidden();
+        for (const action of await actions.all()) await expect(action).toBeVisible();
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    }
+  }
+});
+
 for (const theme of ['dark', 'light']) {
  test('settings have expandable mobile records and working filters in '+theme, async ({page}) => {
   await workspace(page,theme);

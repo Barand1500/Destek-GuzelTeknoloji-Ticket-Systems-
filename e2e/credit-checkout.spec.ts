@@ -37,14 +37,16 @@ test('disabled checkout shows a truthful unpaid summary and fits mobile', async 
   await mockCheckout(page, false);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/customer/agreements?view=checkout&orderId=order-preview');
-  await expect(page.getByText(/Online ödeme şu anda kapalı/)).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Kart ile Online Öde', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Havale / EFT Bildirimi Gönder', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: /Ödemeye Geç/ })).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
-test('orders link opens checkout and cancelled orders cannot pay', async ({ page }) => {
+test('checkout remains accessible directly while order history has no payment link', async ({ page }) => {
   await mockCheckout(page);
   await page.goto('/customer/agreements?view=orders');
-  await page.getByRole('link', { name: 'Ödemeye Geç' }).click();
+  await expect(page.getByRole('link', { name: 'Ödemeye Geç' })).toHaveCount(0);
+  await page.goto('/customer/agreements?view=checkout&orderId=order-preview');
   await expect(page.getByRole('heading', { name: 'Ödeme Özeti' })).toBeVisible();
 });
 test('cancelled checkout rejects payment details', async ({ page }) => {

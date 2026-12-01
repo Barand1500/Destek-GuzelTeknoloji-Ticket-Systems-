@@ -69,10 +69,6 @@
   .customer-workspace :is(.credit-order-actions, .subscription-actions) > .button { min-height: 40px; padding: 9px 12px; font-size: 12px; }
   .customer-workspace .credit-orders .customer-row-detail { display: none; }
   .customer-workspace .credit-orders .customer-row-expanded .customer-row-detail { display: block; grid-column: 1 / -1; font-size: 12px; }
-  .customer-workspace .credit-subscriptions .customer-row-actions { display: none; }
-  .customer-workspace .credit-subscriptions .customer-row-expanded .customer-row-actions { display: block; grid-column: 2; grid-row: 3 / span 2; align-self: end; justify-self: end; }
-  .customer-workspace .credit-subscriptions .customer-row-expanded .customer-row-detail { grid-column: 1; }
-  .customer-workspace .credit-subscriptions .subscription-actions { justify-content: flex-end; }
   .customer-workspace .customer-row-detail::before { content: attr(data-label) ': '; color: var(--muted); }
   .customer-workspace .credit-orders .customer-row-toggle-cell { display: block; grid-column: 2; grid-row: 2; align-self: center; }
   .customer-workspace .customer-row-toggle {
@@ -160,9 +156,11 @@
   .customer-workspace .credit-log--simple tbody { display: grid; gap: 10px; }
   .customer-workspace .credit-log--simple tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 14px; border: 1px solid var(--border); border-radius: 10px; }
   .customer-workspace .credit-log--simple td { display: block; width: auto; min-width: 0; border: 0; padding: 0; font-size: 12px; }
-  .customer-workspace .credit-log--simple td:nth-child(2) { display: none; }
-  .customer-workspace .credit-log--simple td:nth-child(3),
-  .customer-workspace .credit-log--simple td:nth-child(4) { grid-column: 1 / -1; }
+  .customer-workspace .credit-log--simple .customer-row-title { grid-column: 1; grid-row: 1 / span 2; align-self: start; }
+  .customer-workspace .credit-log--simple td.customer-row-detail { display: none; }
+  .customer-workspace .credit-log--simple .customer-row-expanded td.customer-row-detail { display: block; grid-column: 1 / -1; }
+  .customer-workspace .credit-log--simple td.customer-row-toggle-cell { display: block; grid-column: 2; grid-row: 2; }
+  .customer-workspace .credit-log--simple .customer-row-toggle { justify-content: flex-end; border: 0; padding: 0; }
   .customer-workspace .credit-log--simple .credit-log-amount { grid-column: 2; grid-row: 1; }
   .customer-workspace .credit-log--simple .credit-log-empty { grid-column: 1 / -1; padding: 14px 0; }
   .customer-workspace .company-credit-history .credit-log-table { min-width: 0; width: 100%; table-layout: fixed; }

@@ -37,6 +37,32 @@ for (const hasPeople of [false, true]) {
       const table = await page.getByRole('table', { name: 'Kredi Hareketleri', exact: true }).boundingBox();
       const count = await page.locator('.credit-log-footer').boundingBox();
       expect(count!.y).toBeGreaterThan(table!.y + table!.height);
+      for (const theme of ['light', 'dark']) {
+        await page.evaluate(theme => localStorage.setItem('helpdesk-theme', theme), theme);
+        await page.reload();
+        const row = page.locator('.credit-log--simple tbody tr').first();
+        const toggle = row.getByRole('button', { name: '10 numaralı talebin kredi hareketi detayları', exact: true });
+        for (const width of [320, 390, 640, 1440]) {
+          await page.setViewportSize({ width, height: 900 });
+          await expect(row.getByRole('link', { name: '#TK-00010' })).toBeVisible();
+          if (width <= 640) {
+            await expect(row.locator('.customer-row-detail').first()).toBeHidden();
+            const before = (await row.locator('.customer-row-title').boundingBox())!;
+            await toggle.focus();
+            await page.keyboard.press('Space');
+            await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+            for (const detail of await row.locator('.customer-row-detail').all()) await expect(detail).toBeVisible();
+            expect((await row.locator('.customer-row-title').boundingBox())!.y).toBe(before.y);
+            if (width === 390) await row.screenshot({ path: `.local/customer-simple-credit-details-${theme}.png` });
+            await toggle.click();
+            await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+          } else {
+            await expect(toggle).toBeHidden();
+            for (const detail of await row.locator('.customer-row-detail').all()) await expect(detail).toBeVisible();
+          }
+          expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+        }
+      }
     }
   });
 }

@@ -86,11 +86,12 @@ async function setup(page: Page, admin = false, editable = true) {
   );
   return { requests };
 }
-test("customer can pay but cannot cancel an order", async ({ page }) => {
+test("customer order history has no payment actions column", async ({ page }) => {
   await setup(page);
   await expect(page.getByText(order.number, { exact: true })).toBeVisible();
   await expect(page.getByText("125,50", { exact: false })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Ödemeye Geç', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Ödemeye Geç', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('columnheader', { name: 'İşlem', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /İptal|İade/ })).toHaveCount(0);
 });
 

@@ -9,6 +9,7 @@ import { can } from './permissions.js';
 import { creditStoreOwner } from './credit-store.service.js';
 import { paginationSchema } from '../validators/index.js';
 import { publishChange } from './events.service.js';
+import { visibleCreditOrderWhere } from './credit-order-visibility.js';
 
 import { billingBoundary, billingToday } from './credit-billing.js';
 export { billingBoundary, billingToday } from './credit-billing.js';
@@ -33,6 +34,12 @@ const safeFields = {
 export async function listSubscriptions(actor: Actor, input: z.infer<typeof subscriptionListInput>, admin = false) {
   const owner = admin ? (staff(actor), undefined) : await creditStoreOwner(actor);
   const where: Prisma.CreditSubscriptionWhereInput = {
+    NOT: {
+      status: { in: ['AWAITING_CONSENT', 'AWAITING_PAYMENT'] },
+      currentStartsOn: null,
+      currentEndsOn: null,
+      orders: { none: visibleCreditOrderWhere },
+    },
     ...(owner ? { customerId: owner.id } : {}), ...(input.status ? { status: input.status } : {}),
     ...(input.search ? { OR: [{ name: { contains: input.search } }, ...(admin ? [
       { customer: { name: { contains: input.search } } }, { customer: { company: { contains: input.search } } },

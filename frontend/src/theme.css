@@ -454,3 +454,15 @@ html[data-theme="dark"] :is(.ticket-panel, .ticket-properties) { --field-surface
   color: var(--ui-text-secondary);
 }
 :root .reports-page .report-credit-amount { color: var(--credit-color); }
+.app-shell .topbar-profile-link { border-radius: var(--control-radius); }
+.app-shell .topbar-profile-link .avatar { border-radius: 5px; }
+@media (max-width: 640px) {
+  .app-shell .topbar-profile-link {
+    width: 38px;
+    height: 38px;
+    min-height: 38px;
+    padding: 0;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+}

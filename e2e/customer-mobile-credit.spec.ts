@@ -112,9 +112,8 @@ for (const theme of ['light', 'dark']) {
             await expect(toggle).toHaveAttribute('aria-expanded', 'true');
             await expect(row.locator('.customer-row-detail').first()).toBeVisible();
             if (view === 'subscriptions') {
-              const orders = row.getByRole('link', { name: 'Siparişler', exact: true });
-              await expect(orders).toBeVisible();
-              expect((await orders.boundingBox())!.x).toBeGreaterThan((await row.locator('.customer-row-detail').first().boundingBox())!.x);
+              await expect(row.getByRole('link', { name: 'Siparişler', exact: true })).toHaveCount(0);
+              await expect(row.locator('.customer-row-actions')).toHaveCount(0);
               await fits(page);
               if (width === 390) await row.screenshot({ path: `.local/customer-subscription-details-${theme}.png` });
             }
@@ -126,12 +125,8 @@ for (const theme of ['light', 'dark']) {
             const scroll = await page.locator('.credit-orders-table-wrap, .credit-orders .credit-log-table-wrap').first().evaluate(el => el.scrollWidth - el.clientWidth);
             expect(scroll).toBeLessThanOrEqual(1);
             if (view === 'orders') {
-              await expect(row.getByRole('link', { name: 'Ödemeye Geç', exact: true })).toBeVisible();
-              await row.getByRole('button', { name: 'Siparişi İptal Et', exact: true }).click();
-              const dialog = page.getByRole('dialog', { name: 'Siparişi İptal Et', exact: true });
-              await expect(dialog).toBeVisible();
-              expect((await dialog.boundingBox())!.width).toBeLessThan(width);
-              await dialog.getByRole('button', { name: 'Vazgeç', exact: true }).click();
+              await expect(row.locator('.customer-row-actions')).toHaveCount(0);
+              await expect(row.getByRole('link', { name: 'Ödemeye Geç', exact: true })).toHaveCount(0);
             }
           }
           if (!view) {
@@ -245,6 +240,52 @@ for (const theme of ['light', 'dark']) test(`expanded customer ticket filters al
   await page.setViewportSize({ width: 1440, height: 1000 });
   await expect(page.getByRole('searchbox', { name: 'Taleplerde Ara', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Duruma Göre Filtrele', exact: true })).toBeVisible();
+  await fits(page);
+});
+
+test('top-up total matches the credit input size and uses the blue surface', async ({ page }) => {
+  await mockPortal(page);
+  for (const theme of ['light', 'dark']) {
+    await page.addInitScript(theme => localStorage.setItem('helpdesk-theme', theme), theme);
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 950 });
+      await page.goto('/customer/agreements?view=store');
+      const input = page.locator('.credit-topup-fields > label');
+      const total = page.locator('.credit-topup-total');
+      await expect(input).toBeVisible();
+      const field = (await input.boundingBox())!, box = (await total.boundingBox())!;
+      expect(Math.abs(box.width - field.width)).toBeLessThan(2);
+      expect(Math.abs(box.height - field.height)).toBeLessThan(2);
+      expect(await total.evaluate(el => getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
+      await page.getByRole('textbox', { name: 'Satın alınacak kredi sayısı', exact: true }).fill('10');
+      await expect(page.getByLabel('Toplam tutar', { exact: true })).toContainText('15.000,00');
+      await fits(page);
+      if (width === 1440 || width === 390) await page.locator('.credit-topup-fields').screenshot({ path: `.local/topup-total-${theme}-${width}.png` });
+    }
+  }
+});
+
+test('subscription columns use available width with records and empty results', async ({ page }) => {
+  await mockPortal(page);
+  for (const theme of ['light', 'dark']) {
+    await page.addInitScript(theme => localStorage.setItem('helpdesk-theme', theme), theme);
+    for (const width of [768, 1440]) {
+      await page.setViewportSize({ width, height: 950 });
+      await page.goto('/customer/agreements?view=subscriptions');
+      const table = page.getByRole('table', { name: 'Abonelik Listesi', exact: true });
+      await expect(table.locator('tbody tr').first()).toContainText('Destek paketi');
+      const end = (await table.locator('.subscription-end-column').boundingBox())!;
+      const bounds = (await table.boundingBox())!;
+      expect(Math.abs(end.x + end.width - bounds.x - bounds.width)).toBeLessThan(2);
+      await expect(table.locator('td[data-label="Dönem bitişi"]')).toHaveCSS('text-align', 'right');
+      await fits(page);
+      if (width === 1440) await table.screenshot({ path: `.local/subscription-columns-${theme}.png` });
+    }
+  }
+  await page.route('**/api/v1/my/credit-store/subscriptions?**', route => route.fulfill({ json: { data: [], pagination: { page: 1, total: 0, totalPages: 1 } } }));
+  await page.reload();
+  const empty = page.locator('.credit-subscriptions tbody td[colspan]');
+  await expect(empty).toHaveAttribute('colspan', '5');
   await fits(page);
 });
 

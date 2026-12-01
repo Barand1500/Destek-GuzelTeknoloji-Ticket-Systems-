@@ -61,7 +61,7 @@ export function CreditOrders({ admin = false }: { admin?: boolean }) {
   const [params] = useSearchParams();
   const subscriptionId = params.get("subscriptionId") || undefined;
   const base = admin ? "/credit-sales/orders" : "/my/credit-store/orders";
-  const canCancel = admin ? hasPermission(user, "integrations.update") : user?.role === 'CUSTOMER';
+  const canCancel = admin && hasPermission(user, "integrations.update");
   const [page, setPage] = useState(1),
     [limit, setLimit] = useState(20),
     [search, setSearch] = useState(""),
@@ -218,7 +218,7 @@ export function CreditOrders({ admin = false }: { admin?: boolean }) {
                     <th>Kredi</th>
                     <th>Tutar</th>
                     <th>Durum</th>
-                    {(canCancel || !admin) && (
+                    {canCancel && (
                       <th>
                         <span className="credit-orders-action-label">
                           İşlem
@@ -277,7 +277,7 @@ export function CreditOrders({ admin = false }: { admin?: boolean }) {
                         {order.reversals?.some(row => ['PENDING', 'REVIEW'].includes(row.status)) && <small>{order.reversals.some(row => row.kind === 'CANCEL' && ['PENDING', 'REVIEW'].includes(row.status)) ? 'Ödeme iptali bekleniyor' : 'İade sonucu bekleniyor'}</small>}
                         {!!order.reversals?.some(row => row.status === 'SUCCEEDED') && <small>{bankCancellationConfirmed(order.reversals) ? 'İptal tutarı' : 'İade'}: {money(order.reversals.filter(row => row.status === 'SUCCEEDED').reduce((sum, row) => sum + Number(row.amount), 0), order.currency)}</small>}
                       </td>
-                      {(canCancel || !admin) && (
+                      {canCancel && (
                         <td className="customer-row-actions">
                           <div className="credit-order-actions">
                             {admin && ["PAID", "PARTIAL_REFUND", "REFUNDED"].includes(order.status) && <button className="button secondary" type="button" onClick={() => { setReversalKind(order.canBankCancel ? 'CANCEL' : 'REFUND'); setRefundOrderId(order.id); }}>{order.reversals?.some(row => ['PENDING', 'REVIEW'].includes(row.status)) ? (order.reversals.some(row => row.kind === 'CANCEL' && ['PENDING', 'REVIEW'].includes(row.status)) ? 'İptal Detayı' : 'İade Detayı') : order.status === 'REFUNDED' ? (bankCancellationConfirmed(order.reversals) ? 'İptal Detayı' : 'İade Detayı') : order.refundRequest?.status === 'OPEN' ? 'İade Talebini İncele' : order.canBankCancel ? 'Ödemeyi İptal Et' : 'İade Et'}</button>}
@@ -291,7 +291,6 @@ export function CreditOrders({ admin = false }: { admin?: boolean }) {
                                 </button>
                               </>
                             )}
-                            {!admin && !order.paymentInProgress && !order.bankTransferPending && ["PENDING", "FAILED"].includes(order.status) && <Link className="button primary" to={`/customer/agreements?view=checkout&orderId=${encodeURIComponent(order.id)}`}>Ödemeye Geç</Link>}
                             {admin && order.paymentInProgress && <button className="button secondary" type="button" onClick={() => { setRefundOrderId(null); setReviewOrderId(order.id); }}>Ödemeyi İncele</button>}
                             {canCancel && !order.bankTransferPending && ["PENDING", "FAILED"].includes(order.status) && (
                               <button
