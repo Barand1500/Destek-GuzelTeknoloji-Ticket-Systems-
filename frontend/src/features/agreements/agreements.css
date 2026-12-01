@@ -70,7 +70,7 @@
 @media(max-width:650px){.agreement-calendar-popup{padding:10px}.agreement-calendar-grid{gap:2px}.agreement-calendar-popup button{height:26px}.agreement-calendar-weekday{line-height:20px}.agreement-calendar-heading{margin-bottom:6px}.agreement-calendar-footer{margin-top:6px;padding-top:6px}.agreement-calendar-footer>button{height:28px}.agreement-family-block>.agreement-children>summary{padding-right:130px;font-size:13px}}
 
 /* Match the outlined text fields, including their dark-theme surface. */
-html[data-theme="dark"] .agreement-entry-form .agreement-calendar-field{background:#222d34;border-color:#415765;color:#e5eaee}
+.agreement-entry-form .agreement-calendar-field{background:transparent;border-color:var(--ui-border);color:var(--text)}
 html[data-theme="dark"] .agreement-entry-form .agreement-calendar-control>input{background:transparent}
 .agreement-card-body>p:nth-child(2)::before,.agreement-card-body>p:nth-child(3)::before{content:"|";display:inline-block;margin-right:20px;color:var(--muted);font-weight:400}
 
@@ -106,6 +106,39 @@ html[data-theme="dark"] .company-people-panel .management-actions>.danger-icon:h
 
 
 .company-credit-history {container:credit-history / inline-size}
+.company-credit-history .company-credit-filters > .staff-credit-filter-toggle { display: none; }
+@media (max-width: 640px) {
+  .staff-workspace .company-credit-history .company-credit-filters { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; margin-bottom: 12px; }
+  .staff-workspace .company-credit-history .company-credit-overview { grid-column: 1; height: auto; }
+  .staff-workspace .company-credit-history .staff-credit-filter-toggle { display: inline-flex; min-height: 44px; padding: 8px 12px; }
+  .staff-workspace .company-credit-filters > :is(.styled-dropdown, .date-range-field) { grid-column: 1 / -1; }
+  .staff-workspace .company-credit-filters:not(.customer-filters-expanded) > :is(.styled-dropdown, .date-range-field) { display: none; }
+  .staff-workspace .company-credit-history .company-credit-actions { grid-column: 1 / -1; height: auto; }
+  .staff-workspace .company-credit-history .credit-log-table-wrap { border: 0; overflow: visible; }
+  .staff-workspace .company-credit-history .credit-log-table { display: block; min-width: 0; }
+  .staff-workspace .company-credit-history .credit-log-table thead { display: none; }
+  .staff-workspace .company-credit-history .credit-log-table tbody { display: grid; gap: 10px; }
+  .staff-workspace .company-credit-history .credit-log-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; }
+  .staff-workspace .company-credit-history .credit-log-table td { display: block; min-width: 0; width: auto; padding: 0; border: 0; font-size: 12px; }
+  .staff-workspace .company-credit-history .customer-row-title { grid-column: 1; grid-row: 1; }
+  .staff-workspace .company-credit-history .credit-log-amount { grid-column: 2; grid-row: 1; }
+  .staff-workspace .company-credit-history .customer-row-detail { display: none !important; }
+  .staff-workspace .company-credit-history td[data-label='Kişi'] { display: block !important; grid-column: 1; grid-row: 2; align-self: center; }
+  .staff-workspace .company-credit-history .customer-row-toggle-cell { grid-column: 2; grid-row: 2; }
+  .staff-workspace .company-credit-history .customer-row-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0; border: 0; background: transparent; color: var(--muted); font: inherit; cursor: pointer; }
+  .staff-workspace .company-credit-history .customer-row-expanded .customer-row-detail { display: block !important; grid-column: 1 / -1; }
+  .staff-workspace .company-credit-history .customer-row-expanded td[data-label='Kişi'] { grid-column: 1; }
+  .staff-workspace .company-credit-history .customer-row-expanded td[data-label]:not([data-label='Kişi'])::before { content: attr(data-label); display: block; margin-bottom: 4px; color: var(--muted); font-size: 11px; }
+  .staff-workspace .company-credit-history .credit-log-empty { grid-column: 1 / -1; }
+  .staff-workspace .company-credit-history table[aria-label='Kişilere göre kredi kullanımı'] td:first-child { grid-column: 1 / -1; }
+  .staff-workspace .company-credit-history table[aria-label='Kişilere göre kredi kullanımı'] .credit-log-amount { grid-row: 2; }
+  .staff-workspace .company-credit-history table[aria-label='Kişilere göre kredi kullanımı'] td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 4px; font-size: 11px; color: var(--muted); font-weight: 400; }
+  .staff-workspace .company-credit-history .company-credit-pagination { gap: 12px; margin-top: 14px; }
+  .staff-workspace .company-credit-history .company-credit-pagination > .styled-dropdown { flex: 0 0 110px; width: 110px; min-width: 0; }
+  .staff-workspace .company-credit-history .company-credit-pagination .pagination { flex: 1 1 150px; padding: 0; gap: 8px; justify-content: flex-end; }
+  .staff-workspace .company-credit-history .company-credit-pagination .pagination > span { width: auto; flex: 1 0 100%; margin: 0; text-align: right; }
+  .staff-workspace .company-credit-history .company-credit-pagination .pagination > button { min-height: 40px; padding: 8px 10px; }
+}
 .credit-log-footer {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;flex-wrap:wrap}
 .credit-log-footer>span {font-size:12px}
 .credit-log-footer>.pagination {margin:0}

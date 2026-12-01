@@ -104,12 +104,20 @@ for (const theme of ['light', 'dark']) {
             await expect(row.locator('.customer-row-amount')).toBeVisible();
             await expect(row.locator('.customer-row-status')).toBeVisible();
             await expect(row.locator('.customer-row-detail').first()).toBeHidden();
+            if (view === 'subscriptions') await expect(row.getByRole('link', { name: 'Siparişler', exact: true })).toBeHidden();
             expect((await row.boundingBox())!.height).toBeLessThan(200);
             const toggle = row.getByRole('button', { name: /detayları/ });
             await toggle.focus();
             await page.keyboard.press('Space');
             await expect(toggle).toHaveAttribute('aria-expanded', 'true');
             await expect(row.locator('.customer-row-detail').first()).toBeVisible();
+            if (view === 'subscriptions') {
+              const orders = row.getByRole('link', { name: 'Siparişler', exact: true });
+              await expect(orders).toBeVisible();
+              expect((await orders.boundingBox())!.x).toBeGreaterThan((await row.locator('.customer-row-detail').first().boundingBox())!.x);
+              await fits(page);
+              if (width === 390) await row.screenshot({ path: `.local/customer-subscription-details-${theme}.png` });
+            }
             await toggle.click();
             const filter = page.getByRole('button', { name: view === 'orders' ? 'Sipariş Filtreleri' : 'Abonelik Filtreleri', exact: true });
             await filter.click();
@@ -160,6 +168,26 @@ for (const theme of ['light', 'dark']) {
           await expect(page.getByRole('searchbox', { name: 'Taleplerde Ara', exact: true })).toBeVisible();
           await expect(page.getByRole('link', { name: '50 numaralı talebi aç', exact: true })).toBeVisible();
           await expect(page.locator('.inbox-ticket-row td[data-label="Durum"]')).toBeVisible();
+          const row = page.locator('.inbox-ticket-row').first();
+          const details = row.getByRole('button', { name: '50 numaralı talebin detayları', exact: true });
+          const titleBefore = await row.locator('td[data-label="No"]').boundingBox();
+          await expect(row.locator('td[data-label="Departman"]')).toBeHidden();
+          await details.focus();
+          await page.keyboard.press('Space');
+          await expect(details).toHaveAttribute('aria-expanded', 'true');
+          for (const label of ['Departman', 'Atanan', 'Açılış', 'Yanıt süresi', 'Son güncelleme', 'Kullanılan kredi']) await expect(row.locator(`td[data-label="${label}"]`)).toBeVisible();
+          await expect(row.locator('td[data-label="Kanal"]')).toBeHidden();
+          await expect(row.locator('td[data-label="Durum"] .management-pill')).toHaveText('Form');
+          const assigned = (await row.locator('td[data-label="Atanan"]').boundingBox())!;
+          const credit = (await row.locator('td[data-label="Kullanılan kredi"]').boundingBox())!;
+          expect(Math.abs(assigned.y - credit.y)).toBeLessThan(1);
+          if (width === 390) await page.screenshot({ path: `.local/customer-inbox-expanded-${theme}.png`, fullPage: true });
+          const titleAfter = await row.locator('td[data-label="No"]').boundingBox();
+          expect(titleAfter!.x).toBe(titleBefore!.x);
+          expect(titleAfter!.y).toBe(titleBefore!.y);
+          await fits(page);
+          await details.click();
+          await expect(row.locator('td[data-label="Departman"]')).toBeHidden();
           const filter = page.getByRole('button', { name: 'Talep Filtreleri', exact: true });
           await filter.click();
           await expect(page.getByRole('button', { name: 'Duruma Göre Filtrele', exact: true })).toBeVisible();

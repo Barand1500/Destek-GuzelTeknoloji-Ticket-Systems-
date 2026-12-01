@@ -146,9 +146,28 @@ for (const theme of ['dark', 'light']) test(`customer management fits mobile and
   await page.addInitScript(value => localStorage.setItem('helpdesk-theme', value), theme);
   await page.goto(`/admin/customers/${id}`);
   await expect(page.locator('.customer-management-heading h1')).toHaveText('Güzel Teknoloji');
-  for (const width of [1440, 390]) {
+  for (const width of [1440, 320, 390, 640]) {
     await page.setViewportSize({ width, height: 1000 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    const tabs = page.getByRole('navigation', { name: 'Müşteri yönetimi bölümleri' });
+    if (width <= 640) {
+      const boxes = await tabs.locator('button').evaluateAll(buttons => buttons.map(button => { const rect = button.getBoundingClientRect(); return { x: rect.x, y: rect.y, height: rect.height, fits: button.scrollWidth <= button.clientWidth + 1 }; }));
+      expect(boxes).toHaveLength(6);
+      expect(boxes.every(box => box.fits && box.height >= 44)).toBe(true);
+      expect(boxes[0].y).toBe(boxes[2].y);
+      expect(boxes[3].y).toBe(boxes[5].y);
+      expect(boxes[3].y).toBeGreaterThan(boxes[0].y);
+    }
+    await tabs.getByRole('button', { name: 'Anlaşmalar ve Krediler', exact: true }).click();
+    const add = page.getByRole('button', { name: '+ Anlaşma Ekle', exact: true });
+    await add.click();
+    const dates = page.locator('.agreement-calendar-field');
+    await expect(dates).toHaveCount(2);
+    for (const field of await dates.all()) await expect(field).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await page.getByLabel('Başlangıç Tarihi', { exact: true }).fill('2026-12-01');
+    await expect(page.getByLabel('Bitiş Tarihi', { exact: true })).toHaveValue('2026-12-31');
+    if (width === 390) await page.screenshot({ path: `.local/customer-agreement-fields-${theme}.png`, fullPage: true });
+    await tabs.getByRole('button', { name: 'Müşteri Bilgileri', exact: true }).click();
     await page.screenshot({ path: `.local/customer-management-${theme}-${width}.png`, fullPage: true });
   }
 });

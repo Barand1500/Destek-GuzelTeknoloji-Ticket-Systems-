@@ -19,12 +19,12 @@ import './customer-management.css';
 
 type Customer = User & { isActive: boolean; parentCustomerId?: string | null };
 type Person = { id: string; name: string; company?: string | null };
-type Section = { id: string; label: string; icon: typeof Building2; permission?: string };
+type Section = { id: string; label: string; shortLabel?: string; icon: typeof Building2; permission?: string };
 const sections: Section[] = [
-  { id: 'details', label: 'Müşteri Bilgileri', icon: Building2 },
-  { id: 'agreements', label: 'Anlaşmalar ve Krediler', icon: Handshake },
+  { id: 'details', label: 'Müşteri Bilgileri', shortLabel: 'Bilgiler', icon: Building2 },
+  { id: 'agreements', label: 'Anlaşmalar ve Krediler', shortLabel: 'Anlaşmalar', icon: Handshake },
   { id: 'people', label: 'Kişiler', icon: Users },
-  { id: 'history', label: 'Kredi Hareketleri', icon: History },
+  { id: 'history', label: 'Kredi Hareketleri', shortLabel: 'Hareketler', icon: History },
   { id: 'conversations', label: 'Görüşmeler', icon: MessagesSquare, permission: 'conversations.view' },
   { id: 'request', label: 'Talep Aç', icon: Plus, permission: 'conversations.create' },
 ];
@@ -68,7 +68,7 @@ export function CustomerManagementPage() {
     {customer.data && <>
       <header className="customer-management-heading"><div><h1>{customer.data.company || customer.data.name}</h1><p>{customer.data.name}</p></div></header>
       <nav className="integration-tabs customer-management-tabs" aria-label="Müşteri yönetimi bölümleri">
-        {tabs.map(({ id, label, icon: Icon }) => <button key={id} type="button" className={active.id === id ? 'active' : ''} aria-current={active.id === id ? 'page' : undefined} disabled={pending} onClick={() => changeSection(id)}><Icon size={18} />{label}</button>)}
+        {tabs.map(({ id, label, shortLabel, icon: Icon }) => <button key={id} type="button" aria-label={label} className={active.id === id ? 'active' : ''} aria-current={active.id === id ? 'page' : undefined} disabled={pending} onClick={() => changeSection(id)}><Icon size={18} /><span className="customer-section-full">{label}</span><span className="customer-section-short" aria-hidden="true">{shortLabel ?? label}</span></button>)}
       </nav>
       <section className="customer-management-content" aria-label={active.label} key={`${customerId}-${active.id}`}>
         {active.id === 'details' && <div className="customer-details-layout"><CustomerDetails customer={customer.data} /><CustomerFiles customer={customer.data} /></div>}

@@ -46,6 +46,7 @@ export function CompanyCreditHistory({ customerId, onBack }: { customerId: strin
         {summary && <p><strong>{number(summary.net)}</strong> kredi kullanıldı<span>·</span>{number(summary.tickets)} talep</p>}
       </div>
       {user?.role === 'CUSTOMER' && <button type="button" className="customer-filter-toggle" aria-label="Kredi Hareketi Filtreleri" aria-expanded={mobileFiltersOpen} onClick={() => setMobileFiltersOpen(open => !open)}>Filtreler{personId || agreementId || startsOn || endsOn ? ' •' : ''}</button>}
+      {user?.role !== 'CUSTOMER' && <button type="button" className="staff-credit-filter-toggle button secondary" aria-label="Kredi Hareketi Filtreleri" aria-expanded={mobileFiltersOpen} onClick={() => setMobileFiltersOpen(open => !open)}>Filtreler{personId || agreementId || startsOn || endsOn ? ' •' : ''}</button>}
       <DropdownSelect ariaLabel="Kredi kişisi" label="Kişi" value={personId} onChange={value => update(setPerson, value)} options={[{ value: '', label: 'Tüm kişiler' }, ...(query.data?.people ?? []).map(person => ({ value: person.id, label: person.name }))]} />
       <DateRangeField label="Tarih aralığı" from={startsOn} to={endsOn} onChange={range => { setStart(range.from); setEnd(range.to); setPage(1); }} />
       <DropdownSelect ariaLabel="Kredi anlaşması" label="Anlaşma / Paket" value={agreementId} onChange={value => update(setAgreement, value)} options={[{ value: '', label: 'Tüm anlaşmalar' }, ...(query.data?.agreements ?? []).map(row => ({ value: row.id, label: row.name }))]} />
@@ -65,14 +66,14 @@ export function CompanyCreditHistory({ customerId, onBack }: { customerId: strin
     {!invalid && <div className="credit-log-table-wrap"><table className="credit-log-table" aria-label={view === 'people' ? 'Kişilere göre kredi kullanımı' : 'Kredi Hareketleri'}>
       <thead><tr>{(view === 'people' ? ['Kişi', 'Talep sayısı', 'Kullanılan kredi'] : ['Tarih / Saat', 'Kişi', 'Talep', 'Anlaşma / Paket', 'Kredi']).map(label => <th key={label} scope="col">{label}</th>)}{view === 'movements' && user?.role === 'CUSTOMER' && <th className="customer-row-toggle-cell">Detaylar</th>}</tr></thead>
       <tbody>{query.data?.data.map(row => 'ticketCount' in row ? <tr key={row.id}>
-        <td><button className="credit-person-link" onClick={() => { setPerson(row.id); switchView('movements'); }}>{row.name}</button></td><td className="credit-log-ticket-count">{number(row.ticketCount)}</td><td className="credit-log-amount">{number(row.net)}</td>
+        <td><button className="credit-person-link" onClick={() => { setPerson(row.id); switchView('movements'); }}>{row.name}</button></td><td className="credit-log-ticket-count" data-label="Talep">{number(row.ticketCount)}</td><td className="credit-log-amount" data-label="Kullanılan kredi">{number(row.net)}</td>
       </tr> : <tr key={row.id} className={expandedMovements[row.id] ? 'customer-row-expanded' : undefined}>
         <td className="customer-row-detail" data-label="Tarih">{new Date(row.createdAt).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' })}</td>
         <td className="customer-row-detail" data-label="Kişi">{row.conversation.customer.name}</td>
         <td className="customer-row-title"><Link to={conversationPath(user!.role, row.conversation.id)}>#TK-{String(row.conversation.number).padStart(5, '0')}</Link><small>{row.conversation.subject}</small></td>
         <td className="customer-row-detail" data-label="Anlaşma / Paket">{row.agreement?.name ?? 'Ücretsiz destek'}</td>
         <td className="credit-log-amount">{row.credits ? row.kind === 'USED' ? '−' : '+' : ''}{number(row.credits)}{row.kind === 'RETURNED' && <small>Bakiyeye eklendi</small>}</td>
-        {user?.role === 'CUSTOMER' && <td className="customer-row-toggle-cell"><button type="button" className="customer-row-toggle" aria-label={`${row.conversation.number} numaralı talebin kredi hareketi detayları`} aria-expanded={Boolean(expandedMovements[row.id])} onClick={() => setExpandedMovements(current => ({ ...current, [row.id]: !current[row.id] }))}>{expandedMovements[row.id] ? 'Detayları Gizle' : 'Detaylar'} <span aria-hidden="true">{expandedMovements[row.id] ? '−' : '+'}</span></button></td>}
+        <td className="customer-row-toggle-cell"><button type="button" className="customer-row-toggle" aria-label={`${row.conversation.number} numaralı talebin kredi hareketi detayları`} aria-expanded={Boolean(expandedMovements[row.id])} onClick={() => setExpandedMovements(current => ({ ...current, [row.id]: !current[row.id] }))}>{expandedMovements[row.id] ? 'Gizle' : 'Detaylar'} <span aria-hidden="true">{expandedMovements[row.id] ? '−' : '+'}</span></button></td>
       </tr>)}
         {!query.isPending && !query.error && !query.data?.data.length && <tr><td colSpan={view === 'people' ? 3 : user?.role === 'CUSTOMER' ? 6 : 5} className="credit-log-empty">Seçilen filtrelere uygun kredi hareketi yok.</td></tr>}
       </tbody></table></div>}

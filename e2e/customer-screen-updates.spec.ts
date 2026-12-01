@@ -3,6 +3,41 @@ import { test, expect, type Page } from '@playwright/test';
 const companyId = '11111111-1111-4111-8111-111111111111';
 const childId = '22222222-2222-4222-8222-222222222222';
 
+for (const theme of ['dark', 'light']) test(`staff credit history fits phone in ${theme}`, async ({ page }) => {
+  await setup(page);
+  await page.addInitScript(theme => localStorage.setItem('helpdesk-theme', theme), theme);
+  await page.route('**/agreements/credit-history?**', route => {
+    const people = new URL(route.request().url()).searchParams.get('view') === 'people';
+    const person = { id: childId, name: 'Uzun İsimli Müşteri Yetkilisi' };
+    return route.fulfill({ json: { data: people ? [{ ...person, ticketCount: 2, net: 510 }] : [{ id: 'charge', credits: 510, kind: 'USED', createdAt: '2026-11-25T09:00:00Z', agreement: { id: companyId, name: 'Yıllık Teknik Destek Paketi' }, conversation: { id: 'ticket', number: 825, subject: 'Uzun açıklamalı destek talebi', customer: person } }], people: [person], agreements: [], summary: { net: 510, returned: 0, tickets: 2 }, pagination: { page: 1, totalPages: 1, total: 1 } } });
+  });
+  for (const width of [320, 390, 640, 1440]) {
+    await page.setViewportSize({ width, height: 950 });
+    await page.goto(`/admin/customers/${companyId}?section=history`);
+    const history = page.locator('.company-credit-history');
+    await expect(history.getByRole('link', { name: '#TK-00825' })).toBeVisible();
+    if (width <= 640) {
+      expect(await history.locator('.credit-log-table-wrap').evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+      const row = history.locator('tbody tr').first();
+      const title = await row.locator('.customer-row-title').boundingBox();
+      await row.getByRole('button', { name: '825 numaralı talebin kredi hareketi detayları' }).click();
+      await expect(row.getByText('Yıllık Teknik Destek Paketi', { exact: true })).toBeVisible();
+      expect((await row.locator('.customer-row-title').boundingBox())!.y).toBe(title!.y);
+      await history.getByRole('button', { name: 'Kredi Hareketi Filtreleri', exact: true }).click();
+      await expect(history.getByRole('button', { name: 'Kredi kişisi', exact: true })).toBeVisible();
+      await expect(history.getByRole('button', { name: 'Tarih aralığı seç', exact: true })).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+      if (width === 390) await history.screenshot({ path: `.local/staff-credit-history-${theme}.png` });
+      await history.getByRole('button', { name: 'Kişilere göre kullanım', exact: true }).click();
+      await expect(history.getByRole('button', { name: 'Uzun İsimli Müşteri Yetkilisi', exact: true })).toBeVisible();
+      expect(await history.locator('.credit-log-table-wrap').evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    } else {
+      await expect(history.locator('thead')).toBeVisible();
+      await expect(history.getByRole('button', { name: 'Kredi Hareketi Filtreleri', exact: true })).toBeHidden();
+    }
+  }
+});
+
 async function setup(page: Page) {
   const company = {
     id: companyId, name: 'YUNUS DURGUN', company: 'Güzel Teknoloji', phone: '5301234567', email: 'yunus@example.test',
@@ -73,7 +108,7 @@ test('credit history switches to person totals and drills down with filters inta
   await expect(page.getByRole('link', { name: '#TK-00825' })).toBeVisible();
   await expect(page.locator('.credit-log-amount').first()).toHaveCSS('color', 'rgb(251, 146, 60)');
   await expect(page.locator('.company-credit-overview strong')).toHaveCSS('color', 'rgb(251, 146, 60)');
-  const filterBoxes = await page.locator('.company-credit-filters > *').evaluateAll(elements => elements.map(element => {
+  const filterBoxes = await page.locator('.company-credit-filters > *').evaluateAll(elements => elements.filter(element => element.getClientRects().length > 0).map(element => {
     const box = element.getBoundingClientRect(); return { top: box.top, height: box.height, right: box.right };
   }));
   expect(Math.max(...filterBoxes.map(box => box.top)) - Math.min(...filterBoxes.map(box => box.top))).toBeLessThan(2);
