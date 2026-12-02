@@ -67,9 +67,9 @@ test('conversation history table preserves messages, actors, attachments and pag
     return route.fulfill({ json: { success: true, data: [], pagination: { page: 1, totalPages: 1, total: 0, limit: 100 } } });
   });
   await page.goto('/admin/conversations/history-test/log');
-  const table = page.getByRole('table', { name: 'Konuşma işlem geçmişi' });
+  const table = page.getByRole('table', { name: 'Konuşma İşlem Geçmişi' });
   await expect(table.getByRole('row')).toHaveCount(5);
-  await expect(table.getByRole('columnheader', { name: 'İşlemi yapan' })).toBeVisible();
+  await expect(table.getByRole('columnheader', { name: 'İşlemi Yapan' })).toBeVisible();
   await expect(table).toContainText('Talep yanıtlandı.');
   await expect(table).toContainText('İnceleme sürüyor.');
   await expect(table).toContainText('Test Yönetici');
@@ -80,8 +80,26 @@ test('conversation history table preserves messages, actors, attachments and pag
   await page.screenshot({ path: '.local/conversation-history-table.png', fullPage: true });
   await page.getByRole('button', { name: 'Gece moduna geç' }).click();
   await page.screenshot({ path: '.local/conversation-history-table-dark.png', fullPage: true });
-  await page.setViewportSize({ width: 390, height: 844 });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  for (const width of [320, 390, 640]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const selector of ['.conversation-log-panel', '.conversation-log-table-wrap', '.conversation-log-table', '.conversation-log-table > tbody']) {
+      await expect(page.locator(selector)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    }
+    const row = table.locator('tbody tr').first();
+    const details = row.getByRole('button', { name: 'Personel yanıtı detayları', exact: true });
+    await expect(row.locator('.conversation-log-description')).toBeHidden();
+    await details.focus();
+    await page.keyboard.press('Space');
+    await expect(details).toHaveAttribute('aria-expanded', 'true');
+    await expect(row.locator('.conversation-log-description')).toBeVisible();
+    await expect(row.getByRole('button', { name: /rapor.pdf/ })).toBeVisible();
+    const date = (await row.locator('.conversation-log-date').boundingBox())!;
+    const person = (await row.locator('.conversation-log-person').boundingBox())!;
+    expect(Math.abs(date.y - person.y)).toBeLessThan(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    if (width === 390) await page.screenshot({ path: '.local/conversation-history-mobile-cards.png', fullPage: true });
+    await details.click();
+  }
   await page.getByRole('button', { name: 'Sonraki', exact: true }).click();
   await expect(table).toContainText('Eski kayıt');
   await expect(table.getByRole('row')).toHaveCount(2);

@@ -178,6 +178,17 @@
  .staff-workspace .credit-orders .customer-row-title small { font-size:11px; font-weight:400; }
  .staff-workspace .credit-orders .customer-row-amount small { display:none; }
  .staff-workspace .credit-orders .responsive-toggle-cell .staff-row-toggle { min-height:40px; }
+ .app-shell.staff-workspace .credit-orders .staff-responsive-table > tbody > .responsive-record {
+   grid-template-columns:repeat(2,minmax(0,1fr));
+   gap:10px 12px;
+ }
+ .app-shell.staff-workspace .credit-orders .staff-responsive-table > tbody > .responsive-record > .responsive-detail:not(.customer-row-actions) {
+   grid-column:auto;
+ }
+ .app-shell.staff-workspace .credit-orders .staff-responsive-table > tbody > .responsive-record > .responsive-detail[data-label="Müşteri"] {
+   overflow-wrap:anywhere;
+ }
+ .staff-workspace .credit-orders .responsive-toggle-cell { text-align:right; }
 }
 
 @media(max-width:640px) {
@@ -226,7 +237,7 @@
 @media (max-width:640px) {
  .app-shell.staff-workspace main .customer-search-row:not(:has(.management-filters-open)) :is(.customer-merge-trigger,.customer-bulk-delete-button,.customer-add-button) { display:none; }
  .app-shell.staff-workspace .management-panel .management-table-wrap :is(.customer-list-table,.users-table) tbody tr:not(.staff-row-expanded) > td[data-label='İşlemler'] { display:none; }
- .app-shell.staff-workspace .management-panel .management-table-wrap :is(.customer-list-table,.users-table) tbody tr.staff-row-expanded > td[data-label='İşlemler'] { display:block; grid-column:1 / -1; grid-row:auto; }
+ .app-shell.staff-workspace .management-panel .management-table-wrap :is(.customer-list-table,.users-table) tbody tr.staff-row-expanded > td[data-label='İşlemler'] { display:block; grid-column:2; grid-row:2; }
  .app-shell.staff-workspace :is(.customer-list-table,.users-table) td[data-label='İşlemler'] .management-actions { justify-content:flex-end; width:100%; }
  .app-shell.staff-workspace .staff-responsive-table > tbody > .responsive-record-compact { display:flex; flex-wrap:wrap; align-items:center; gap:0 12px; }
  .app-shell.staff-workspace .staff-responsive-table > tbody > .responsive-record-compact.responsive-record-open::after { content:''; flex:0 0 100%; height:0; order:2; }
@@ -258,4 +269,10 @@
  .app-shell.staff-workspace .customer-list-table tbody tr > .staff-row-toggle-cell { flex:0 0 80px; order:3; }
  .app-shell.staff-workspace .customer-list-table tbody tr > .customer-contact-cell { flex:1 1 auto; width:max-content; max-width:100%; order:4; }
  .app-shell.staff-workspace .customer-list-table tbody tr > td[data-label='İşlemler'] { flex:0 0 auto; width:auto; margin-left:auto; align-self:flex-start; order:5; }
+ .app-shell.staff-workspace :is(.customer-list-table,.users-table) tbody tr.staff-row-expanded { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; }
+ .app-shell.staff-workspace .users-table .staff-row-expanded td[data-label='Rol ve Departman'] { grid-column:2 / -1; }
+ .app-shell.staff-workspace :is(.customer-list-table,.users-table) .staff-row-expanded .staff-row-toggle-cell { grid-column:3; grid-row:2; }
+ .app-shell.staff-workspace .customer-list-table .staff-row-expanded td[data-label='Şirket'] { grid-column:1 / 3; }
+ .app-shell.staff-workspace .customer-list-table .staff-row-expanded td[data-label='Kredi'] { grid-column:3; }
+ .app-shell.staff-workspace .customer-list-table .staff-row-expanded .customer-contact-cell { grid-row:3; width:auto; }
 }

@@ -12,6 +12,9 @@
 .ticket-properties .customer-ticket-property>strong,.ticket-properties .customer-ticket-property>span:last-child,.ticket-properties .customer-ticket-property>a{color:var(--text);font-size:13px;overflow-wrap:anywhere}
 
 .customer-new-ticket-form textarea[name="message"]{resize:none;height:190px;min-height:190px;max-height:190px;overflow-y:auto}
+.customer-new-ticket-form .form-footer{justify-content:flex-end}
+@media(max-width:640px){.customer-new-ticket-form>.form-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.customer-new-ticket-form>.form-row>*{min-width:0;width:100%}}
+@media(max-width:640px){.customer-new-ticket-form .form-footer>.button{width:100%;min-height:36px;padding:8px 12px;line-height:18px;justify-content:center}}
 .ticket-properties .customer-ticket-property{background:transparent;border:0;border-radius:0;padding:0;box-shadow:none;align-self:stretch}
 .ticket-properties .customer-ticket-property>span:first-child{color:var(--muted);font-size:12px;font-weight:500}
 

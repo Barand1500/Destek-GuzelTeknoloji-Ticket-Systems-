@@ -218,7 +218,7 @@ export function TagsPage() {
     });
   }
   return (
-    <main className="page">
+    <main className="page categories-page">
       <Heading
         title="Kategoriler"
         description="Görüşmeleri konularına göre düzenleyin ve kolayca bulun."

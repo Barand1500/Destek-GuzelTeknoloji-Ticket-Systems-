@@ -1,4 +1,5 @@
 import { displayEmail } from "../../utils/email";
+import { MobileListSort } from '../../components/MobileListSort';
 import { CustomerRequests } from './CustomerRequests';
 import { SortableTableHead } from "../../components/TableSorting";
 import { contactChannels } from "../../utils/contact-channels";
@@ -375,7 +376,7 @@ export function UsersPage({ defaultRole }: { defaultRole?: Role }) {
             onLimitChange={list.setLimit}
           />
           <ErrorMessage error={changeStatus.error} />
-          <div className="staff-mobile-sort staff-sort-actions" aria-label="Personel sıralaması"><button type="button" onClick={() => list.toggleSort('name')}>Ad {list.sort?.sortBy === 'name' ? list.sort.sortDirection === 'asc' ? '↑' : '↓' : '↕'}</button><button type="button" onClick={() => list.toggleSort('roleDepartments')}>Rol {list.sort?.sortBy === 'roleDepartments' ? list.sort.sortDirection === 'asc' ? '↑' : '↓' : '↕'}</button></div>
+          <MobileListSort label="Personel sıralaması"><button type="button" onClick={() => list.toggleSort('name')}>Ad {list.sort?.sortBy === 'name' ? list.sort.sortDirection === 'asc' ? '↑' : '↓' : '↕'}</button><button type="button" onClick={() => list.toggleSort('roleDepartments')}>Rol {list.sort?.sortBy === 'roleDepartments' ? list.sort.sortDirection === 'asc' ? '↑' : '↓' : '↕'}</button></MobileListSort>
           <ErrorMessage error={prepareDelete.error} />
           <ListState
             loading={list.isPending}
@@ -622,7 +623,7 @@ export function CustomersPage() {
         />
         {!!list.data?.data.length && (
           <div className="management-table-wrap">
-            <div className="staff-mobile-sort staff-sort-actions"><button type="button" aria-label="Müşterileri Şirket Adına Göre Sırala" onClick={() => setCustomerSort(current => current === null ? 'asc' : current === 'asc' ? 'desc' : null)}>Şirket {customerSort === 'asc' ? '↑' : customerSort === 'desc' ? '↓' : '↕'}</button></div>
+            <MobileListSort label="Müşteri sıralaması"><button type="button" aria-label="Müşterileri Şirket Adına Göre Sırala" onClick={() => setCustomerSort(current => current === null ? 'asc' : current === 'asc' ? 'desc' : null)}>Şirket {customerSort === 'asc' ? '↑' : customerSort === 'desc' ? '↓' : '↕'}</button></MobileListSort>
             <table className="management-table customer-list-table">
               <thead>
                 <tr>

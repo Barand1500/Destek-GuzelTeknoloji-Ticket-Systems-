@@ -62,6 +62,7 @@ import "./staff-mobile.css";
 import "./conversation-mobile.css";
 import "./pages/system-guide.css";
 import "./typography.css";
+import "./mobile-controls.css";
 const client = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 15000 } },
 });

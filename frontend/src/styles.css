@@ -3605,7 +3605,7 @@ html[data-theme="dark"] .stat-card-link:hover { border-color: var(--ui-tab-indic
 .status-pie::after {
   content: "";
   position: absolute;
-  inset: 30px;
+  inset: 18px;
   border-radius: 50%;
   background: #fff;
 }

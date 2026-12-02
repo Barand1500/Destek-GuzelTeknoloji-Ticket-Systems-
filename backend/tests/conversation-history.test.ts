@@ -19,7 +19,7 @@ test('history hydrates only mixed page rows and retains original author and late
     await db.department.create({ data: { id: department.id, name: `History ${suffix}` } });
     await db.user.create({ data: { ...customer, role: 'CUSTOMER', passwordHash: 'test' } });
     await db.user.create({ data: { ...staff, role: 'ADMIN', passwordHash: 'test' } });
-    await db.conversation.create({ data: { id: ticket.id, subject: suffix, searchSubject: suffix, departmentId: department.id, customerId: customer.id } });
+    await db.conversation.create({ data: { id: ticket.id, subject: suffix, searchSubject: suffix, departmentId: department.id, customerId: customer.id, channel: 'TICKET' } });
     await db.conversationMessage.createMany({ data: ids.map((id, i) => ({ id, conversationId: ticket.id, authorId: customer.id, body: `message ${i}`, createdAt: i === 0 ? new Date(at.getTime() - 1000) : at })) });
     const creation = await db.activityLog.create({ data: { entityId: ticket.id, userId: staff.id, action: 'conversation.created', createdAt: new Date(at.getTime() - 2000) } });
     const update = await db.activityLog.create({ data: { id: `${suffix.slice(0, 8)}-0000-0000-0000-000000000004`, entityId: ticket.id, userId: staff.id, action: 'conversation.updated', createdAt: at } });
@@ -47,6 +47,14 @@ test('history hydrates only mixed page rows and retains original author and late
     assert.equal(initial.action, 'INITIAL_MESSAGE');
     assert.equal(initial.author.id, staff.id);
     assert.deepEqual(initial.metadata, { channel: 'FORM', replyChannels: ['EMAIL'] });
+    assert.equal((third.data[0].metadata as Record<string, unknown>).channel, 'TICKET');
+    const customerWithCreation = await history({ ...actor, role: 'CUSTOMER', id: customer.id }, ticket.id, 1, 50);
+    assert.equal((customerWithCreation.data.find(row => row.id === creation.id)!.metadata as Record<string, unknown>).channel, 'TICKET');
+    assert.deepEqual(customerWithCreation.data.find(row => row.id === ids[0])!.metadata, { channel: 'FORM', replyChannels: ['EMAIL'] });
+    // Legacy first messages have no channel metadata; use the ticket origin without inventing a reply channel.
+    await db.activityLog.deleteMany({ where: { entityId: ticket.id, action: { in: ['conversation.replied', 'conversation.note_added'] } } });
+    const legacyInitial = await history({ ...actor, role: 'CUSTOMER', id: customer.id }, ticket.id, 1, 50);
+    assert.deepEqual(legacyInitial.data.find(row => row.id === ids[0])!.metadata, { channel: 'TICKET' });
     assert.deepEqual((await history(actor, ticket.id, 99, 2)).data, []);
     // Table-local IDs may collide: both rows must survive a one-row page boundary.
     await db.activityLog.create({ data: { id: ids[2], entityId: ticket.id, userId: staff.id, action: 'conversation.claimed', createdAt: at } });
@@ -62,7 +70,21 @@ test('history hydrates only mixed page rows and retains original author and late
     assert.equal(legacy.data[0].id, ids[0]);
     assert.equal(legacy.data[0].action, 'CUSTOMER_MESSAGE');
     assert.equal(legacy.data[0].author.id, customer.id);
-    await assert.rejects(history({ ...actor, role: 'CUSTOMER', id: customer.id }, ticket.id, 1, 2), { code: 'FORBIDDEN' });
+    const privateNote = await db.conversationMessage.create({ data: { conversationId: ticket.id, authorId: staff.id, type: 'INTERNAL_NOTE', body: 'private staff note' } });
+    await db.activityLog.create({ data: { entityId: ticket.id, userId: staff.id, action: 'conversation.email_failed', metadata: { reason: 'private SMTP details' } } });
+    await db.activityLog.update({ where: { id: update.id }, data: { metadata: { status: 'CLOSED', priority: 'HIGH', details: ['private assignment details'], recipient: 'private@example.test' } } });
+    const customerActor = { ...actor, role: 'CUSTOMER' as const, id: customer.id };
+    const customerRows = await history(customerActor, ticket.id, 1, 50);
+    assert.equal(customerRows.pagination.total, 4);
+    assert.equal(customerRows.data.length, 4);
+    assert.ok(customerRows.data.every(row => row.id !== privateNote.id && row.action !== 'conversation.claimed' && row.action !== 'conversation.email_failed'));
+    const customerUpdate = customerRows.data.find(row => row.id === update.id)!;
+    assert.deepEqual(customerUpdate.metadata, { status: 'CLOSED', priority: 'HIGH' });
+    assert.deepEqual(customerUpdate.author, { id: staff.id, name: staff.name });
+    assert.ok(!JSON.stringify(customerRows).includes('private'));
+    const customerPage = await history(customerActor, ticket.id, 1, 2);
+    assert.deepEqual(customerPage.pagination, { page: 1, limit: 2, total: 4, totalPages: 2 });
+    await assert.rejects(history({ ...customerActor, id: staff.id }, ticket.id, 1, 2), { code: 'TICKET_NOT_FOUND' });
     await assert.rejects(history({ ...actor, role: 'SUPERVISOR' }, ticket.id, 1, 2), { code: 'TICKET_NOT_FOUND' });
   } finally {
     db.$transaction = original;

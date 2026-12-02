@@ -1,0 +1,78 @@
+/* One mobile size for single-line fields across pages and dialogs. */
+.dashboard-action-short { display:none; }
+.management-mobile-sorting-slot { display:none; }
+@media (max-width: 640px) {
+  :root .app-shell main :is(.staff-mobile-sort, .staff-sort-actions, .responsive-sorting, .management-mobile-sorting-slot, .inbox-sort-button, .management-sort-button, .customer-sort-button) { display:none !important; }
+  :root .app-shell.staff-workspace .ticket-panel > .filters > .styled-dropdown:has(> [aria-label='Önceliğe Göre Filtrele']) { grid-column:1 / -1; }
+  :root .app-shell.staff-workspace main .customer-search-row { gap:8px; }
+  :root .app-shell.staff-workspace main .customer-search-row .management-list-toolbar > .management-page-size { flex:1 1 80px; width:auto; min-width:80px; }
+  :root .app-shell.staff-workspace main .customer-search-row :is(.customer-merge-trigger,.customer-bulk-delete-button,.customer-add-button) { width:40px; height:40px; min-height:40px; min-width:40px; margin:0; padding:8px; }
+  :root .app-shell.staff-workspace main .customer-search-row .customer-bulk-delete-button { padding:0; }
+  :root .app-shell.staff-workspace .staff-inbox-view-control > .icon-button { width:40px; height:40px; min-height:40px; min-width:40px; flex:0 0 40px; }
+  :root .app-shell.staff-workspace .staff-inbox-view-control > .icon-button svg { width:16px; height:16px; }
+  :root .app-shell .dashboard-heading { display:flex; flex-direction:row; align-items:flex-start; gap:10px; }
+  :root .app-shell .dashboard-heading > div { min-width:0; flex:1; }
+  :root .app-shell .dashboard-heading > .button { align-self:flex-start; flex:0 0 auto; margin-left:auto; white-space:nowrap; }
+  .dashboard-heading .dashboard-action-full { display:none; }
+  .dashboard-heading .dashboard-action-short { display:inline; }
+  :root .app-shell main :is(.page-heading, .customer-management-heading) > p,
+  :root .app-shell main :is(.page-heading, .customer-management-heading) > div > p:not(.ticket-source-site) {
+    display: none;
+  }
+  :root .app-shell { --mobile-control-height: 40px; --list-control-height: 40px; }
+
+  :root input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'], [type='hidden'], [type='button'], [type='submit']),
+  :root select {
+    box-sizing: border-box;
+    height: 40px;
+    min-height: 40px;
+    padding: 8px 10px;
+    font-size: 14px;
+    line-height: 22px;
+  }
+
+  :root :is(label:has(> .field-label), .credit-fields > label:has(> input), .money-currency-row > label, .agreement-field, .styled-dropdown:has(> .styled-dropdown-label), .searchable-dropdown, .date-range-control, .management-search, .credit-orders-search, .password-field, .email-field):not(:has(textarea, input[type='checkbox'], input[type='radio'], input[type='file'], input[type='color'])) {
+    box-sizing: border-box;
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 8px 10px !important;
+  }
+
+  :root :is(label:has(> .field-label), .credit-fields > label, .money-currency-row > label, .agreement-field, .searchable-dropdown, .management-search, .credit-orders-search, .password-field, .email-field) input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'], [type='hidden']),
+  :root label:has(> .field-label) > select,
+  :root .styled-dropdown:has(> .styled-dropdown-label) > .styled-dropdown-trigger {
+    height: 22px !important;
+    min-height: 22px !important;
+    padding: 0 !important;
+    font-size: 14px;
+    line-height: 22px;
+  }
+  :root .agreement-calendar-control { height: 22px; }
+  :root label:has(> .field-label) > :is(.password-field, .email-field) { height: 22px !important; min-height: 22px !important; padding: 0 !important; }
+  :root .agreement-calendar-trigger { width: 22px; height: 22px; flex-basis: 22px; }
+  :root .profile-form label:has(> .field-label) { display:flex; flex-direction:row; align-items:center; min-width:0; }
+  :root .app-shell .profile-form label:has(> .field-label) > :is(.email-field, .password-field) { display:flex; align-items:center; width:100%; min-width:0; height:22px !important; min-height:22px !important; padding:0 !important; border:0; margin:0; }
+  :root .profile-form label .password-field > input { padding-right:32px !important; }
+  :root .auth-form label:has(> .field-label) { display:flex; flex-direction:row; align-items:center; min-width:0; }
+  :root .auth-form label:has(> .field-label) > :is(.email-field, .password-field) { display:flex; align-items:center; width:100%; min-width:0; height:22px !important; min-height:22px !important; padding:0 !important; border:0; margin:0; }
+  :root .auth-form label .password-field > input { padding-right:32px !important; }
+  :root .button { min-height: 36px; padding: 8px 10px; font-size: 12px; line-height: 18px; }
+  /* Staff form actions and filters match the shared 40px fields. */
+  :root .app-shell.staff-workspace main :is(.button, .staff-filter-toggle, .management-filter-toggle, .customer-filter-toggle, .staff-credit-filter-toggle, .staff-record-open) {
+    box-sizing: border-box;
+    min-height: 40px;
+    padding: 9px 12px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  :root .app-shell.staff-workspace main :is(.staff-filter-toggle, .management-filter-toggle, .customer-filter-toggle, .staff-credit-filter-toggle) {
+    height: 40px;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  :root .app-shell.staff-workspace main :is(.icon-button, .management-actions > button, .management-actions > a) {
+    box-sizing: border-box;
+    min-width: 40px;
+    min-height: 40px;
+  }
+}

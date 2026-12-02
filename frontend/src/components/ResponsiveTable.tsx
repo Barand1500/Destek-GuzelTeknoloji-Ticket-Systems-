@@ -1,4 +1,5 @@
 import { Children, cloneElement, isValidElement, useState, type ReactElement, type ReactNode, type TableHTMLAttributes } from 'react';
+import { MobileListSort } from './MobileListSort';
 
 type ElementProps = { children?: ReactNode; className?: string; colSpan?: number; 'data-label'?: string };
 type Column = { label: ReactNode; field?: string };
@@ -31,7 +32,7 @@ export function ResponsiveTable({ children, className = '', mobilePrimary = 0, .
   const labels = columns.length ? columns.map(column => textContent(column.label)) : Children.toArray(nativeRow?.props.children).map(textContent);
   const sorting = head?.props.sorting;
   return <>
-    {sorting && <details className="responsive-sorting"><summary>Sıralama</summary><div>{columns.filter(column => column.field).map(column => <button type="button" key={column.field} aria-pressed={sorting.sort?.sortBy === column.field} onClick={() => sorting.toggleSort(column.field!)}>{column.label} {sorting.sort?.sortBy === column.field ? sorting.sort?.sortDirection === 'asc' ? '↑' : '↓' : '↕'}</button>)}</div></details>}
+    {sorting && <MobileListSort>{columns.filter(column => column.field).map(column => <button type="button" key={column.field} aria-pressed={sorting.sort?.sortBy === column.field} onClick={() => sorting.toggleSort(column.field!)}>{column.label} {sorting.sort?.sortBy === column.field ? sorting.sort?.sortDirection === 'asc' ? '↑' : '↓' : '↕'}</button>)}</MobileListSort>}
     <table {...props} className={`${className} staff-responsive-table`}>{parts.map(part => {
       if (!isValidElement<ElementProps>(part) || part.type !== 'tbody') return part;
       return cloneElement(part, {}, Children.toArray(part.props.children).map((row, index) => isValidElement<ElementProps>(row) && row.type === 'tr' ? <RecordRow key={row.key ?? index} row={row} labels={labels} primary={mobilePrimary} /> : row));

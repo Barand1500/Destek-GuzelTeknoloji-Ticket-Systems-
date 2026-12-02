@@ -141,39 +141,6 @@
 .credit-help {
   font-size: 12px;
 }
-.credit-topup-total {
-  position: relative;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  margin: 0;
-  min-width: 0;
-  min-height: 46px;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--ui-accent) 8%, var(--surface));
-  border-color: color-mix(in srgb, var(--ui-accent) 24%, var(--border));
-}
-.credit-store .credit-topup-fields > .credit-topup-total {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 0;
-  padding: 5px 12px;
-}
-.credit-topup-total > span {
-  position: static;
-  padding: 0;
-  background: transparent;
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 12px;
-}
 .credit-store .credit-fields.credit-topup-fields {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
@@ -184,14 +151,19 @@
     gap: 16px;
   }
 }
-.credit-topup-total output {
-  color: var(--text);
-  font-size: 20px;
-  line-height: 22px;
-  font-weight: 700;
+.credit-topup-total input {
   font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-  min-width: 0;
+  cursor: default;
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+}
+.credit-store .credit-topup-fields + .button {
+  width: 100%;
+  height: 36px;
+  min-height: 36px;
+  padding: 8px 12px;
+  justify-content: center;
+  line-height: 18px;
 }
 .credit-kicker {
   font-size: 11px;
@@ -233,21 +205,39 @@
   align-items: flex-start;
   gap: 12px;
 }
-.credit-plan-card h3 {
-  margin-top: 5px;
-}
+.credit-plan-heading { display:flex; align-items:baseline; justify-content:space-between; gap:12px; width:100%; }
+.credit-plan-card .credit-plan-heading h3 { margin:0; font-size:18px; line-height:1.4; min-width:0; overflow-wrap:anywhere; }
+.credit-plan-heading .credit-kicker { font-size:14px; line-height:1.4; letter-spacing:0; text-align:right; flex-shrink:0; }
 .credit-plan-card p {
   margin: 0;
 }
 .credit-plan-card .credit-price {
-  margin: 6px 0;
+  margin: 12px 0;
+  width:100%;
+  text-align:center;
 }
 .credit-plan-card .button {
   margin-top: auto;
+  width:100%;
+  min-height:36px;
+  padding:8px 12px;
+  line-height:18px;
+  justify-content:center;
 }
+.credit-plan-allowance { display:flex; align-items:baseline; flex-wrap:wrap; gap:5px; font-size:14px; }
+.credit-plan-allowance > span { color:var(--text); font-size:20px; font-variant-numeric:tabular-nums; }
+.credit-plan-allowance > small { font-size:12px; color:var(--muted); font-weight:400; }
 .credit-plan-description {
+  margin:0;
+  padding:4px 0 4px 12px;
+  border-left:3px solid var(--ui-text-navigation);
+  font-style:italic;
+  font-synthesis:style;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.5;
 }
 .credit-store-notice {
   display: flex;
@@ -274,7 +264,17 @@
 .credit-quote dl {
   margin: 18px 0;
   max-width: 650px;
+  font-size:15px;
 }
+.credit-quote > h3 { font-size:19px; }
+.credit-quote > .credit-store-notice { font-size:14px; }
+.credit-checkout-heading { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+.credit-checkout-heading > h3 { margin:0; min-width:0; overflow-wrap:anywhere; }
+.credit-checkout-heading > span { color:var(--muted); font-size:12px; flex-shrink:0; }
+.credit-checkout-value { display:flex; align-items:baseline; justify-content:center; flex-wrap:wrap; gap:10px; margin:14px 0 20px; }
+.credit-checkout-value > .credit-price { margin:0; }
+.credit-checkout-value > strong:first-child { font-size:20px; }
+.credit-checkout-value > span { color:var(--muted); }
 .credit-quote dl > div {
   display: flex;
   justify-content: space-between;
@@ -665,6 +665,16 @@ html[data-theme]
 .bin-search-bank img { display: block; width: auto; height: 18px; max-width: 74px; object-fit: contain; }
 html[data-theme="dark"] .bin-search-bank img { background: #fff; padding: 1px 4px; border-radius: 3px; }
 .credit-quote-submit { margin-top: 16px; }
+@media (max-width: 640px) {
+  .credit-quote .credit-quote-submit,
+  .credit-checkout form .button.primary {
+    width: 100%;
+    min-height: 36px;
+    padding: 8px 12px;
+    justify-content: center;
+    line-height: 18px;
+  }
+}
 .credit-notice-settings .credit-alert-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 16px; align-items: start; }
 @media (max-width: 1000px) { .credit-notice-settings .credit-alert-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .credit-notice-settings .credit-alert-fields { grid-template-columns: minmax(0, 1fr); } }
@@ -713,7 +723,7 @@ html[data-theme="dark"] .credit-admin-plans .credit-plan-delete:hover:not(:disab
 .payment-settings-actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:16px; }
 .akbank-card-form { max-width:680px; margin-top:24px; }
 .akbank-card-form h3 { display:flex; align-items:center; gap:10px; }
-.akbank-card-form .credit-checkout-billing { margin:24px 0; }
+.akbank-card-form .credit-checkout-billing { margin:24px 0; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:12px; }
 .akbank-card-wide { grid-column:1 / -1; }
 .akbank-card-form .credit-help { display:flex; align-items:flex-start; gap:8px; margin:20px 0; }
 .akbank-card-form .credit-help svg { flex:0 0 auto; margin-top:2px; }

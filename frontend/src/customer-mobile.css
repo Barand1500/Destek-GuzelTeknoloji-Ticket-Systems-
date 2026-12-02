@@ -1,5 +1,6 @@
 /* Customer phone layouts share the existing data, controls and desktop tables. */
 .workspace-mobile-search-toggle,
+.mobile-header-credit,
 .customer-row-toggle-cell,
 .customer-tab-short,
 .customer-filter-toggle { display: none; }
@@ -8,6 +9,8 @@
 
 @media (max-width: 640px) {
   .customer-workspace .mobile-workspace-bar { min-height: 60px; padding: 8px 14px; }
+  .customer-workspace .mobile-header-credit { margin-left: auto; min-width: 0; max-width: 95px; display: grid; gap: 2px; text-align: right; font-size: 10px; line-height: 1.15; color: var(--muted); }
+  .customer-workspace .mobile-header-credit strong { font-size: 16px; color: var(--credit-color); font-variant-numeric: tabular-nums; }
   .customer-workspace .topbar { min-height: 52px; padding: 6px 14px; flex-wrap: wrap; gap: 8px; }
   .customer-workspace .workspace-mobile-search-toggle {
     display: grid; place-items: center; width: 40px; height: 40px; flex: 0 0 40px;
@@ -24,6 +27,14 @@
   .customer-workspace .customer-agreements-heading { margin-bottom: 16px; gap: 10px; }
   .customer-workspace .customer-agreements-heading h1 { font-size: 22px; }
   .customer-workspace .customer-agreements-actions { width: 100%; margin: 0; }
+  .customer-workspace .customer-agreements-heading .customer-agreements-actions { display: none; }
+  .customer-workspace .customer-tickets-heading { flex-direction: row; align-items: center; flex-wrap: nowrap; gap: 8px; }
+  .customer-workspace .customer-tickets-heading > div { min-width: 0; }
+  .customer-workspace .customer-tickets-heading h1 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 21px; }
+  .customer-workspace .customer-tickets-heading h1 .count { margin: 0; }
+  .customer-workspace .customer-tickets-heading > .button { margin-left: auto; align-self: center; flex-shrink: 0; padding: 8px 10px; font-size: 12px; white-space: nowrap; }
+  .customer-workspace .ticket-panel > .pagination .icon-button { width:32px; height:32px; min-width:32px; min-height:32px; padding:6px; }
+  .customer-workspace .ticket-panel > .pagination .icon-button svg { width:14px; height:14px; }
   .customer-workspace .agreement-header-credit { border: 0; padding: 0; margin: 0; gap: 8px; }
   .customer-workspace .customer-agreements-page > .credit-workspace-tabs {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); gap: 0;
@@ -84,15 +95,15 @@
   .customer-workspace .credit-purchase-info .credit-price { font-size: 24px; margin: 8px 0 12px; }
   .customer-workspace .credit-purchase-info .credit-rule { padding-top: 12px; font-size: 12px; }
   .customer-workspace .credit-purchase-info .credit-kicker { font-size: 10px; }
-  .customer-workspace .credit-topup-total { display: grid; gap: 2px; font-size: 12px; }
-  .customer-workspace .credit-topup-total output { font-size: 18px; }
   .customer-workspace .credit-fields.credit-topup-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
   .customer-workspace .agreement-card { margin-top: 10px; border-radius: 10px; }
-  .customer-workspace .agreement-card > summary { padding: 14px; gap: 8px; }
-  .customer-workspace .agreement-package-overview { gap: 6px; }
+  .customer-workspace .agreement-card > summary { display:grid; grid-template-columns:minmax(0,1fr) auto; padding:12px; gap:6px 10px; align-items:start; }
+  .customer-workspace .agreement-package-overview { display:contents; }
+  .customer-workspace .agreement-package-overview > strong { grid-column:1; grid-row:1; align-self:center; }
+  .customer-workspace .agreement-package-overview > :is(.agreement-package-dates,.agreement-package-credits) { grid-column:1 / -1; }
   .customer-workspace .agreement-package-dates { font-size: 11px; }
   .customer-workspace .agreement-package-credits { font-size: 12px; }
-  .customer-workspace .agreement-summary-actions { font-size: 11px; width: 100%; justify-content: space-between; }
+  .customer-workspace .agreement-summary-actions { grid-column:2; grid-row:1; font-size:11px; width:auto; justify-content:flex-end; align-items:center; gap:8px; }
   .customer-workspace .ticket-panel > .tabs { display: none; }
   .customer-workspace .ticket-panel > .filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; padding: 18px 14px; }
   .customer-workspace .ticket-panel > .filters > .management-search { grid-column: 1 / -1; width: 100%; max-width: none; }
@@ -190,4 +201,31 @@
 
 @media (max-width: 359px) {
   .customer-workspace .credit-fields.credit-topup-fields { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .app-shell.customer-workspace { --mobile-control-height: 40px; --list-control-height: 40px; }
+  .app-shell.customer-workspace main :is(.management-search, .credit-orders-search, .styled-dropdown, .date-range-control) {
+    box-sizing: border-box;
+    height: var(--mobile-control-height);
+    min-height: var(--mobile-control-height);
+    padding: 8px 10px;
+  }
+  .app-shell.customer-workspace main :is(.management-search, .credit-orders-search) > input {
+    height: 22px;
+    min-height: 22px;
+    padding: 0;
+    font-size: 14px;
+  }
+  .app-shell.customer-workspace main .styled-dropdown:has(> .styled-dropdown-label) > .styled-dropdown-trigger { height: 22px; min-height: 22px; padding: 0; font-size: 13px; }
+  .app-shell.customer-workspace main .customer-filter-toggle {
+    box-sizing: border-box;
+    height: var(--mobile-control-height);
+    min-height: var(--mobile-control-height);
+    padding: 8px 10px;
+  }
+  .app-shell.customer-workspace main .button { min-height: 36px; padding: 8px 10px; font-size: 12px; line-height: 18px; }
+  .app-shell.customer-workspace main :is(.staff-row-toggle, .customer-row-toggle) { min-height: 36px; }
+  .app-shell.customer-workspace .ticket-panel > .filters { gap: 12px 10px; padding: 14px 12px; }
+  .app-shell.customer-workspace .customer-filter-search-row { gap: 10px; }
 }

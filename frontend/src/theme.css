@@ -456,7 +456,28 @@ html[data-theme="dark"] :is(.ticket-panel, .ticket-properties) { --field-surface
 :root .reports-page .report-credit-amount { color: var(--credit-color); }
 .app-shell .topbar-profile-link { border-radius: var(--control-radius); }
 .app-shell .topbar-profile-link .avatar { border-radius: 5px; }
+:root { --badge-radius: 5px; }
+.app-shell :is(.badge, .management-pill, .credit-order-status) {
+  border-radius: var(--badge-radius);
+}
 @media (max-width: 640px) {
+  .app-shell .mobile-workspace-bar { min-height: 52px; padding-block: 6px; }
+  .app-shell .topbar { min-height: 48px; }
+  .app-shell .mobile-workspace-bar > button,
+  .app-shell .topbar .workspace-mobile-search-toggle,
+  .app-shell .topbar .topbar-actions :is(.topbar-icon-link, .topbar-profile-link) {
+    box-sizing: border-box;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    flex: 0 0 36px;
+    padding: 0;
+  }
+  .app-shell .mobile-workspace-bar > button > svg,
+  .app-shell .topbar .workspace-mobile-search-toggle > svg,
+  .app-shell .topbar .topbar-icon-link > svg { width: 17px; height: 17px; }
+  .app-shell .topbar .topbar-profile-link .avatar { width: 24px; height: 24px; font-size: 10px; }
   .app-shell .topbar-profile-link {
     width: 38px;
     height: 38px;

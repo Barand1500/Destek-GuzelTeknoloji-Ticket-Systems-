@@ -1,4 +1,33 @@
 import { test, expect } from '@playwright/test';
+
+test('mobile password and email-code login fields align inside their borders', async ({ page }) => {
+  await page.route('**/api/v1/**', route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/auth/refresh')) return route.fulfill({ status:401, json:{ message:'No session' } });
+    return route.fulfill({ json:{ success:true, data:path.endsWith('/auth/security') ? { enabled:false } : [] } });
+  });
+  for (const theme of ['light', 'dark']) {
+    await page.addInitScript(theme => localStorage.setItem('helpdesk-theme', theme), theme);
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height:950 });
+      await page.goto('/auth');
+      await page.addStyleTag({ content:'*,*::before,*::after{animation:none!important;transition:none!important}' });
+      for (const emailCode of [false, true]) {
+        if (emailCode) await page.getByRole('button', { name:'E-Posta ile Devam Et', exact:true }).click();
+        await expect(page.locator('.auth-form input[name=email]')).toBeVisible();
+        for (const label of await page.locator('.auth-form label:has(> .field-label)').all()) {
+          const border = (await label.boundingBox())!;
+          const field = (await label.locator('input').boundingBox())!;
+          expect(border.height).toBe(40);
+          expect(Math.abs(field.x - border.x - 11)).toBeLessThan(2);
+          expect(Math.abs(field.y + field.height/2 - border.y - border.height/2)).toBeLessThan(2);
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        if (width === 390) await page.screenshot({ path:`.local/auth-aligned-${emailCode ? 'email' : 'password'}-${theme}.png`, fullPage:true });
+      }
+    }
+  }
+});
 test('Customer email code opens the portal and allows password setup without announcements', async ({ page }) => {
   let loggedIn = false;
   let profileWrite: any;

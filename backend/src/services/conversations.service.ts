@@ -315,7 +315,7 @@ export async function createConversation(
       include: conversationInclude,
     });
     await tx.activityLog.create({
-      data: { userId: actor.id, action: "conversation.created", entityId: conversation.id, metadata: { subject: conversation.subject, number: conversation.number }, ipAddress:actor.ipAddress },
+      data: { userId: actor.id, action: "conversation.created", entityId: conversation.id, metadata: { subject: conversation.subject, number: conversation.number, channel: conversation.channel }, ipAddress:actor.ipAddress },
     });
     await notifyConversation(tx,actor,conversation,'CREATED','Yeni talep oluşturuldu');
     await enqueueConversationMessages(tx, actor, conversation, initialMessageId, input.message, files, creationChannels, actor.role !== 'CUSTOMER' && (Boolean(input.replyChannels) || (input.channel === 'EMAIL' && input.source !== 'PHONE_SUPPORT')) ? 'direct' : 'create');
@@ -374,9 +374,8 @@ export async function mentionCandidates(actor: Actor, id: string, search: string
 }
 // Keep the original messages in the timeline, including records written before audit metadata existed.
 export async function history(actor: Actor, id: string, page: number, limit: number) {
-  if (actor.role === 'CUSTOMER') throw new AppError(403, 'FORBIDDEN', 'İşlem geçmişi personele açıktır.');
   await getConversation(actor, id);
-  return db.$transaction(tx => conversationHistoryPage(tx, id, page, limit), { isolationLevel: 'RepeatableRead' });
+  return db.$transaction(tx => conversationHistoryPage(tx, id, page, limit, actor.role === 'CUSTOMER'), { isolationLevel: 'RepeatableRead' });
 }
 export async function addMessage(
   actor: Actor,
@@ -478,8 +477,8 @@ export async function updateConversation(
 ) {
   if (actor.role === "CUSTOMER" && input.replyChannels !== undefined)
     throw new AppError(403, "FORBIDDEN", "Yanıt kanallarını yalnızca personel değiştirebilir.");
-  if (actor.role === "CUSTOMER" && (input.websiteId === undefined || Object.keys(input).some(key => key !== "websiteId")))
-    throw new AppError(403, "FORBIDDEN", "Yalnızca kendi açık talebinizin projesini değiştirebilirsiniz.");
+  if (actor.role === "CUSTOMER")
+    throw new AppError(403, "FORBIDDEN", "Talep bilgilerini yalnızca personel değiştirebilir.");
   if (input.replyChannels !== undefined && !can(actor, 'conversations.reply')) throw new AppError(403, 'FORBIDDEN', 'Yanıt kanallarını değiştirme yetkiniz yok.');
   if (((input.assignedAgentId !== undefined || input.assignedAgentIds !== undefined) && !can(actor, 'conversations.assign')) || (input.departmentId !== undefined && !can(actor, 'conversations.transfer')) || (input.departmentId !== undefined && permissionScope(actor) !== 'ALL' && !actor.departmentIds.includes(input.departmentId)))
     throw new AppError(

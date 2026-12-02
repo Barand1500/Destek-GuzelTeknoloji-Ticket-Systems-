@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from "react";
-import { CreditCard } from "lucide-react";
 import { api, errorText } from "../../services/api";
 import { money } from "./types";
 const empty = { holder: "", number: "", expiry: "", cvc: "" };
@@ -91,9 +90,6 @@ export function AkbankCardForm({
       autoComplete="off"
       aria-label="Kart ile ödeme"
     >
-      <h3>
-        <CreditCard size={20} /> Kredi / Banka Kartı
-      </h3>
       <fieldset className="credit-checkout-billing" disabled={locked}>
         <label className="akbank-card-wide">
           <span className="field-label">Kart üzerindeki ad soyad *</span>

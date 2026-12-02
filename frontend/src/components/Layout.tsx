@@ -207,6 +207,11 @@ function WorkspaceLayout() {
     enabled: user?.role !== "CUSTOMER" && hasPermission(user, 'customers.view') && globalSearch.trim().length >= 2,
   });
   const queryClient = useQueryClient();
+  const customerCredit = useQuery({
+    queryKey: ['agreements', user?.id],
+    enabled: user?.role === 'CUSTOMER',
+    queryFn: async () => (await api.get<{ data: { availableCredits: number } }>(`/customers/${user!.id}/agreements`)).data.data,
+  });
   const notifications = useQuery({
     queryKey: ["/notifications", "unread"],
     queryFn: async () =>
@@ -348,7 +353,7 @@ function WorkspaceLayout() {
   );
   return (
     <div className={`app-shell ${user.role === 'CUSTOMER' ? 'customer-workspace' : 'staff-workspace'}${mobileMenuOpen ? ' mobile-menu-open' : ''}`}>
-      <div className="mobile-workspace-bar"><button ref={menuButton} type="button" aria-label="Çalışma Alanı Menüsünü Aç" aria-expanded={mobileMenuOpen} aria-controls="workspace-navigation" onClick={() => setMobileMenuOpen(true)}><Menu size={22} /></button><img src="/images/brand-mark.png" alt="" /><strong>destek.</strong></div>
+      <div className="mobile-workspace-bar"><button ref={menuButton} type="button" aria-label="Çalışma Alanı Menüsünü Aç" aria-expanded={mobileMenuOpen} aria-controls="workspace-navigation" onClick={() => setMobileMenuOpen(true)}><Menu size={22} /></button><img src="/images/brand-mark.png" alt="" /><strong>destek.</strong>{user?.role === 'CUSTOMER' && typeof customerCredit.data?.availableCredits === 'number' && <div className="mobile-header-credit"><span>Kullanılabilir kredi</span><strong>{customerCredit.data.availableCredits.toLocaleString('tr-TR')}</strong></div>}</div>
       {mobileMenuOpen && <button className="mobile-menu-backdrop" type="button" aria-label="Menüyü Kapat" onClick={() => { setMobileMenuOpen(false); menuButton.current?.focus(); }} />}
       <aside ref={sidebar} id="workspace-navigation" className="sidebar" role={mobileMenuOpen ? 'dialog' : undefined} aria-modal={mobileMenuOpen ? true : undefined} aria-label="Çalışma Alanı" onClick={event => { if ((event.target as HTMLElement).closest('a')) setMobileMenuOpen(false); }}>
         <button className="mobile-menu-close" type="button" aria-label="Çalışma Alanı Menüsünü Kapat" onClick={() => { setMobileMenuOpen(false); menuButton.current?.focus(); }}><X size={22} /></button>

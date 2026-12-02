@@ -331,18 +331,14 @@ export function TicketList() {
       : view === value && !params.get('tagId') && (value === 'all' ? !params.get('category') || params.get('category') === 'ALL' : params.get('category') === value.toUpperCase());
   return (
     <main className="page">
-      <div className="page-heading">
+      <div className={`page-heading${user?.role === 'CUSTOMER' ? ' customer-tickets-heading' : ''}`}>
         <div>
           <span className="eyebrow">DESTEK TALEPLERİ</span>
           <h1>
             {user?.role === "CUSTOMER" ? "Taleplerim" : params.get("customerId") && query.data?.data[0]?.customer?.name ? `${query.data.data[0].customer.name} adlı kişinin Gelen Kutusu` : "Gelen Kutusu"}
             <span className="count">{query.data?.pagination.total ?? "—"}</span>
           </h1>
-          <p>
-            {user?.role === "CUSTOMER"
-              ? "Taleplerinizin son durumunu takip edin, ekibimizle iletişimde kalın."
-              : "Yeni Talepleri, bekleyen yanıtları ve çözüm sürecini tek ekranda yönetin."}
-          </p>
+          <p>{user?.role === 'CUSTOMER' ? 'Taleplerinizin son durumunu takip edin, ekibimizle iletişimde kalın.' : 'Yeni Talepleri, bekleyen yanıtları ve çözüm sürecini tek ekranda yönetin.'}</p>
         </div>
         {user?.role === "CUSTOMER" && (
           <Link className="button primary" to={workspacePath(user!.role, "tickets/new")}>
@@ -416,7 +412,7 @@ export function TicketList() {
           {user?.role !== 'CUSTOMER' && Boolean(formSources.data?.length) && <DropdownSelect label="Kaynak site" ariaLabel="Kaynak Siteye Göre Filtrele" value={params.get('formSourceId') ?? ''} onChange={value => filter('formSourceId', value)} options={[{ value: '', label: 'Tüm Kaynak Siteler' }, ...(formSources.data ?? []).map(source => ({ value: source.id, label: source.name + (source.enabled ? '' : ' (pasif)') }))]} />}
           <DropdownSelect label="Durum" ariaLabel="Duruma Göre Filtrele" value={status} onChange={(value) => filter("status", value)} options={[{ value: "", label: "Tüm Durumlar" }, ...Object.entries(statuses).map(([value, label]) => ({ value, label }))]} />
           <DropdownSelect label="Öncelik" ariaLabel="Önceliğe Göre Filtrele" value={params.get("priority") ?? ""} onChange={(value) => filter("priority", value)} options={[{ value: "", label: "Tüm Öncelikler" }, ...Object.entries(priorities).map(([value, label]) => ({ value, label }))]} />
-          {user?.role !== 'CUSTOMER' && <div className="staff-mobile-sort"><DropdownSelect label="Sıralama" ariaLabel="Gelen Kutusu Sıralaması" value={sortBy ? `${sortBy}:${sortDirection}` : ''} options={[{ value: '', label: 'Varsayılan' }, ...([['number', 'Numara'], ['subject', 'Konu'], ['department', 'Departman'], ['assignedAgent', 'Atanan'], ['responseTime', 'Yanıt süresi']] as const).flatMap(([field, label]) => [{ value: `${field}:asc`, label: `${label} ↑` }, { value: `${field}:desc`, label: `${label} ↓` }])]} onChange={value => setParams(current => { const next = new URLSearchParams(current); const [field, direction] = value.split(':'); if (field) { next.set('sortBy', field); next.set('sortDirection', direction); } else { next.delete('sortBy'); next.delete('sortDirection'); } next.delete('page'); return next; })} /></div>}
+          {user?.role !== 'CUSTOMER' && <div className="staff-mobile-sort staff-inbox-sort" role="group" aria-label="Gelen Kutusu Sıralaması">{([['number', 'Numara'], ['subject', 'Konu'], ['department', 'Departman'], ['assignedAgent', 'Atanan'], ['responseTime', 'Yanıt süresi']] as const).map(([field, label]) => <button key={field} type="button" aria-pressed={sortBy === field} onClick={() => toggleSort(field)}>{label} {sortBy === field ? sortDirection === 'asc' ? '↑' : '↓' : '↕'}</button>)}</div>}
         </div>
         {query.isPending ? (
           <div className="empty">Talepler yükleniyor…</div>
@@ -661,10 +657,9 @@ export function NewTicket() {
           />
         </label>
         {departments.isError && <QueryError error={departments.error} />}{" "}
-        <FilePicker files={files} setFiles={setFiles} disabled={mutation.isPending}/>
+        <FilePicker files={files} setFiles={setFiles} disabled={mutation.isPending} showHint={user?.role !== 'CUSTOMER'}/>
         {mutation.isError && <QueryError error={mutation.error} />}
         <div className="form-footer">
-          <span>Ekibimiz talebinizi inceleyecek.</span>
           <button
             className="button primary"
             disabled={mutation.isPending || !departments.data?.length}
@@ -684,6 +679,8 @@ export function TicketDetail() {
   const { startNewRequest, forgetConversation } = useWorkSession();
   const navigate=useNavigate();
   const [files,setFiles]=useState<File[]>([]),[fileKey,setFileKey]=useState(0),[deleteConfirm,setDeleteConfirm]=useState(false);
+  const [mobileFilesOpen, setMobileFilesOpen] = useState(false);
+  useEffect(() => { if (!files.length) setMobileFilesOpen(false); }, [files.length]);
   const { id } = useParams();
   useEffect(() => setMobileCustomerOpen(false), [id]);
   const { user } = useAuth();
@@ -742,7 +739,7 @@ export function TicketDetail() {
   const statusOptions = statusOptionsQuery.data?.map((option) => ({ value: option.code, label: option.name })) ?? Object.entries(statuses).map(([value, label]) => ({ value, label }));
   const priorityOptions = priorityOptionsQuery.data?.map((option) => ({ value: option.code, label: option.name })) ?? Object.entries(priorities).map(([value, label]) => ({ value, label }));
   const manager = ["ADMIN", "SUPERVISOR"].includes(user?.role ?? "");
-  const canEditProject = user?.role === 'CUSTOMER' ? ticket.data?.customerId === user.id && !['RESOLVED', 'CLOSED'].includes(ticket.data?.status ?? '') : hasPermission(user, 'conversations.update');
+  const canEditProject = user?.role !== 'CUSTOMER' && hasPermission(user, 'conversations.update');
   const canAssignStaff = user?.role !== 'CUSTOMER' && hasPermission(user, 'conversations.assign');
   const canTransferDepartments = user?.role !== 'CUSTOMER' && hasPermission(user, 'conversations.transfer');
   const agents = useQuery({
@@ -958,6 +955,7 @@ export function TicketDetail() {
               <ReplyChannelSelector key={t.id} conversation={t} editable={Boolean(user && user.role !== "CUSTOMER") && hasPermission(user, "conversations.reply") && !internal} />
             </div>
             {!internal && user?.role !== 'CUSTOMER' && <WhatsappWindowWarning conversation={t} />}
+            <div className="composer-input-area">
             {internal ? <MentionTextarea
               conversationId={t.id}
               value={body}
@@ -972,6 +970,7 @@ export function TicketDetail() {
               value={body}
               onChange={(e) => { setBody(e.target.value); liveTyping.typing(e.target.value); }}
               onBlur={liveTyping.stop}
+              onFocus={() => setMobileFilesOpen(false)}
               onKeyDown={(e) => {
                 if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || e.nativeEvent.isComposing || e.keyCode === 229) return;
                 e.preventDefault();
@@ -987,9 +986,15 @@ export function TicketDetail() {
               maxLength={10000}
               rows={3}
             />}
+            {user?.role === 'CUSTOMER' && files.length > 0 && <div className={`composer-mobile-files${mobileFilesOpen ? ' composer-mobile-files-open' : ''}`}>
+              <button type="button" className="composer-file-count" aria-label={`${files.length} seçili dosyayı göster veya gizle`} aria-expanded={mobileFilesOpen} onClick={() => setMobileFilesOpen(value => !value)}>+{files.length}</button>
+              {mobileFilesOpen && <ComposerFiles files={files} setFiles={setFiles} disabled={reply.isPending || !canWrite} />}
+            </div>}
+            </div>
             {reply.isError && <QueryError error={reply.error} />}
             <div className="composer-footer">
-              <ComposerFiles files={files} setFiles={setFiles} disabled={reply.isPending || !canWrite}/>
+              <div className="composer-desktop-files"><ComposerFiles files={files} setFiles={setFiles} disabled={reply.isPending || !canWrite}/></div>
+              {user?.role === 'CUSTOMER' && <div className="composer-mobile-channel"><ReplyChannelSelector conversation={t} editable={false} /></div>}
               <div className="composer-tools">
               {user?.role !== "CUSTOMER" && <div className="composer-saved-reply"><SavedReplyPicker onSelect={setBody}/></div>}
               <CompactFilePicker key={fileKey} setFiles={setFiles} disabled={reply.isPending || !canWrite}/>
@@ -1080,6 +1085,8 @@ export function ConversationLog() {
   const { id } = useParams();
   const { user } = useAuth();
   const [page, setPage] = useState(1);
+  const [expandedEntries, setExpandedEntries] = useState<Record<string, boolean>>({});
+  useEffect(() => setExpandedEntries({}), [id, page]);
   useEffect(() => setPage(1), [id]);
   type HistoryEntry = Message & { action: string; metadata: Record<string, unknown> | null };
   const logs = useQuery({
@@ -1094,7 +1101,7 @@ export function ConversationLog() {
     if (entry.action === 'CUSTOMER_MESSAGE' || entry.action === 'INITIAL_MESSAGE') latestCustomerMessage = entry;
     if (entry.action === 'AGENT_REPLY' && latestCustomerMessage) responseDurations.set(entry.id, durationBetween(latestCustomerMessage.createdAt, entry.createdAt));
   }
-  const labels: Record<string, string> = { INITIAL_MESSAGE: 'Talep Oluşturıklaması kaydedildi', CUSTOMER_MESSAGE: 'Müşteri mesajı', AGENT_REPLY: 'Personel yanıtı', INTERNAL_NOTE: 'Dahili not', SYSTEM: 'Sistem değişikliği' };
+  const labels: Record<string, string> = { INITIAL_MESSAGE: 'İlk talep mesajı', CUSTOMER_MESSAGE: 'Müşteri mesajı', AGENT_REPLY: 'Personel yanıtı', INTERNAL_NOTE: 'Dahili not', SYSTEM: 'Sistem değişikliği' };
   const fields: Record<string, string> = { channel: 'Mesajın geldiği kanal', replyChannels: 'Yanıt kanalları', subject: 'Konu', number: 'Talep numarası', status: 'Durum', priority: 'Öncelik', assignedAgentId: 'Personel', departmentId: 'Departman', websiteId: 'Web sitesi', tagIds: 'Etiketler', reason: 'Neden', responseCode: 'Sunucu kodu', recipient: 'Alıcı', messageId: 'Mesaj kimliği', smtpResponse: 'E-Posta sunucusu yanıtı', accepted: 'Kabul edilen alıcı sayısı' };
   return (
     <main className="page conversation-log-page">
@@ -1106,7 +1113,7 @@ export function ConversationLog() {
         <div>
           <span className="eyebrow">KONUŞMA LOGU</span>
           <h1><History size={22} /> İşlem Geçmişi</h1>
-          <p>Mesajlar, dahili notlar ve talep değişiklikleri; işlemi yapan kişi ve tam zamanıyla. En yeni işlem en üsttedir.</p>
+          <p>{user?.role === 'CUSTOMER' ? 'Talebinizin açılışı, mesajlar ve temel değişiklikler. En yeni işlem en üsttedir.' : 'Mesajlar, dahili notlar ve talep değişiklikleri; işlemi yapan kişi ve tam zamanıyla. En yeni işlem en üsttedir.'}</p>
         </div>
       </div>
       <section className="conversation-log-panel">
@@ -1116,17 +1123,18 @@ export function ConversationLog() {
         {entries.length > 0 && <div className="conversation-log-table-wrap">
           <table className="conversation-log-table" aria-label="Konuşma İşlem Geçmişi">
             <thead><tr><th scope="col">İşlem</th><th scope="col">İşlemi Yapan</th><th scope="col">Tarih / Saat <small>Türkiye saati</small></th><th scope="col">Kanal</th><th scope="col">Açıklama ve Dosyalar</th></tr></thead>
-            <tbody>{entries.map((entry) => <tr className={entry.type === 'INTERNAL_NOTE' ? 'conversation-log-note' : ''} key={entry.id}>
+            <tbody>{entries.map((entry) => <tr className={`${entry.type === 'INTERNAL_NOTE' ? 'conversation-log-note' : ''}${expandedEntries[entry.id + entry.action] ? ' conversation-log-expanded' : ''}`} key={entry.id + entry.action}>
               <td><div className="conversation-log-action">{entry.type === 'INTERNAL_NOTE' ? <LockKeyhole size={16} /> : entry.type === 'SYSTEM' ? <History size={16} /> : <MessageSquare size={16} />}<strong>{labels[entry.action] ?? activityActionLabel(entry.action)}</strong></div></td>
-              <td><strong>{entry.author?.name ?? 'Sistem'}</strong>{entry.author?.email && <small>{displayEmail(entry.author.email)}</small>}</td>
-              <td><time dateTime={entry.createdAt}>{new Date(entry.createdAt).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })}</time></td>
-              <td>{entry.metadata?.channel ? channels[String(entry.metadata.channel) as keyof typeof channels] ?? String(entry.metadata.channel) : Array.isArray(entry.metadata?.replyChannels) ? entry.metadata.replyChannels.map(channel => channels[channel as keyof typeof channels] ?? String(channel)).join(', ') : '—'}</td>
-              <td>
+              <td data-label="Kullanıcı" className="conversation-log-person"><strong>{entry.author?.name ?? 'Sistem'}</strong>{entry.author?.email && <small>{displayEmail(entry.author.email)}</small>}</td>
+              <td data-label="Tarih" className="conversation-log-date"><time dateTime={entry.createdAt}>{new Date(entry.createdAt).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })}</time></td>
+              <td data-label="Kanal" className="conversation-log-channel">{entry.metadata?.channel ? channels[String(entry.metadata.channel) as keyof typeof channels] ?? String(entry.metadata.channel) : Array.isArray(entry.metadata?.replyChannels) ? entry.metadata.replyChannels.map(channel => channels[channel as keyof typeof channels] ?? String(channel)).join(', ') : '—'}</td>
+              <td data-label="Açıklama ve Dosyalar" className="conversation-log-description">
                 {labels[entry.action] && <p>{entry.body}</p>}
                 {entry.action === 'AGENT_REPLY' && <small className="conversation-log-response">Yanıt süresi: {responseDurations.get(entry.id) ?? 'hesaplanamadı'}</small>}
                 {entry.metadata && Object.entries(entry.metadata).filter(([key]) => fields[key] && key !== 'channel' && key !== 'replyChannels').map(([key, value]) => <small key={key}>{fields[key]}: {value === null ? 'Yok' : statuses[String(value)] ?? priorities[String(value)] ?? activityValueLabel(value)}</small>)}
                 {entry.attachments.length > 0 && <AttachmentLinks attachments={entry.attachments} />}
               </td>
+              <td className="conversation-log-toggle"><button type="button" aria-expanded={Boolean(expandedEntries[entry.id + entry.action])} aria-label={`${labels[entry.action] ?? activityActionLabel(entry.action)} detayları`} onClick={() => setExpandedEntries(current => ({ ...current, [entry.id + entry.action]: !current[entry.id + entry.action] }))}>Detaylar <span aria-hidden="true">{expandedEntries[entry.id + entry.action] ? '−' : '+'}</span></button></td>
             </tr>)}</tbody>
           </table>
         </div>}

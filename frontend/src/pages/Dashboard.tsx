@@ -45,14 +45,14 @@ export function Dashboard() {
   });
   return (
     <main className="page">
-      <div className="page-heading">
+      <div className="page-heading dashboard-heading">
         <div>
           <span className="eyebrow">GENEL BAKIŞ</span>
           <h1>Merhaba, {user?.name.split(" ")[0]}.</h1>
           <p>Taleplerinizi, bekleyen işleri ve ekip durumunu tek ekranda izleyin.</p>
         </div>
         <Link className="button primary" to={inboxPath(user!.role)}>
-          Talepleri Görüntüleyin
+          <span className="dashboard-action-full">Talepleri Görüntüleyin</span><span className="dashboard-action-short">Talepler</span>
           <ArrowRight size={16} />
         </Link>
       </div>

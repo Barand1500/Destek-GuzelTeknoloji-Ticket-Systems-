@@ -177,3 +177,5 @@ html[data-theme="dark"] .company-people-panel .management-actions>.danger-icon:h
 @container credit-history (max-width:650px){.company-credit-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container credit-history (max-width:450px){.company-credit-filters{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.company-credit-pagination{gap:20px}.company-credit-pagination .pagination{flex-wrap:wrap}.company-credit-pagination .pagination>span{width:100%}}
+.agreement-state-badge{display:inline-flex;align-items:center;padding:4px 8px;border:1px solid var(--border);border-radius:var(--badge-radius,5px);background:var(--surface);color:var(--muted);font-size:11px;font-weight:600;line-height:16px;white-space:nowrap}
+.agreement-state-active{color:var(--ui-text-navigation);border-color:var(--ui-border);background:var(--brand-primary-light)}

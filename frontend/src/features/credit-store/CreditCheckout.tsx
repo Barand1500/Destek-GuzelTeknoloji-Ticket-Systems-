@@ -36,7 +36,8 @@ export function CreditCheckout({ orderId, onBack }: { orderId: string; onBack?: 
     <h2>Ödeme Özeti</h2><ErrorMessage error={order.error} />
     {order.isPending && <p role="status">Sipariş yükleniyor…</p>}
     {data && <div className="credit-sales-card">
-      <h3>{data.name}</h3><p>Sipariş #{data.number} · {count(data.credits)} kredi</p><strong className="credit-price">{money(data.total, data.currency)}</strong>
+      <div className="credit-checkout-heading"><h3>{data.name}</h3><span>Sipariş #{data.number}</span></div>
+      <div className="credit-checkout-value"><strong>{count(data.credits)} Kredi</strong><span aria-hidden="true">=</span><strong className="credit-price">{money(data.total, data.currency)}</strong></div>
       {future && <p className="credit-store-notice">Ödeme {data.periodStartsOn!.slice(0, 10).split('-').reverse().join('.')} tarihinde açılacak.</p>}
       {!future && (
         <div className="integration-tabs credit-workspace-tabs" role="tablist" aria-label="Ödeme yöntemi" style={{ marginTop: 18, marginBottom: 18 }}>
@@ -59,7 +60,7 @@ export function CreditCheckout({ orderId, onBack }: { orderId: string; onBack?: 
           <form onSubmit={e => { e.preventDefault(); bankTransfer.mutate(); }} style={{ display: 'grid', gap: 14 }}>
             <label>
               <span className="field-label">Gönderen Adı / Açıklama (isteğe bağlı)</span>
-              <input maxLength={300} value={transferNote} disabled={bankTransfer.isPending} onChange={e => setTransferNote(e.target.value)} placeholder="Örn: Havale yapan kişi veya banka bilgisi" />
+              <input maxLength={300} value={transferNote} disabled={bankTransfer.isPending} onChange={e => setTransferNote(e.target.value)} />
             </label>
             <ErrorMessage error={bankTransfer.error} />
             <div>

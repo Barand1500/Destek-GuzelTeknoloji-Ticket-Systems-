@@ -52,3 +52,42 @@
   .app-shell .conversation-page .mobile-properties-toggle { min-height: 32px; font-size: 13px; }
   .app-shell .conversation-page .mobile-customer-toggle:focus-visible { outline: 2px solid var(--brand-focus, #18a7df); outline-offset: 2px; }
 }
+.conversation-log-table .conversation-log-toggle { display:none; }
+@media(max-width:640px) {
+  :root .app-shell .conversation-log-page :is(.conversation-log-panel, .conversation-log-table-wrap, .conversation-log-table, .conversation-log-table > tbody) { background:transparent; }
+  .app-shell .conversation-log-panel { border:0; background:transparent; box-shadow:none; }
+  .app-shell .conversation-log-table-wrap { overflow:visible; border:0; }
+  .app-shell .conversation-log-table { display:block; width:100%; min-width:0; }
+  .app-shell .conversation-log-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .app-shell .conversation-log-table tbody { display:grid; gap:12px; }
+  .app-shell .conversation-log-table tbody tr { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; padding:14px; border:1px solid var(--border); border-radius:10px; background:var(--surface); }
+  .app-shell .conversation-log-table tbody td { display:none; min-width:0; width:auto; padding:0; border:0; background:transparent !important; font-size:12px; overflow-wrap:anywhere; }
+  .app-shell .conversation-log-table tbody td:first-child { display:block; grid-column:1; grid-row:1; align-self:center; }
+  .app-shell .conversation-log-table .conversation-log-action { font-size:13px; }
+  .app-shell .conversation-log-table .conversation-log-action svg { flex-shrink:0; width:16px; height:16px; }
+  .app-shell .conversation-log-table tbody .conversation-log-toggle { display:block; grid-column:2; grid-row:1; justify-self:end; align-self:center; }
+  .app-shell .conversation-log-toggle button { display:flex; align-items:center; gap:8px; min-height:32px; padding:4px 0; border:0; background:transparent; color:var(--muted); font-size:12px; cursor:pointer; }
+  .app-shell .conversation-log-table .conversation-log-expanded > td { display:block; }
+  .app-shell .conversation-log-expanded .conversation-log-date { grid-column:1; grid-row:2; }
+  .app-shell .conversation-log-expanded .conversation-log-person { grid-column:2; grid-row:2; }
+  .app-shell .conversation-log-expanded :is(.conversation-log-channel,.conversation-log-description) { grid-column:1 / -1; }
+  .app-shell .conversation-log-expanded td[data-label]::before { content:attr(data-label); display:block; margin-bottom:6px; color:var(--muted); font-size:11px; }
+  .app-shell .conversation-log-table td small { font-size:11px; }
+  .app-shell .conversation-log-description > p { margin:0 0 6px; white-space:pre-wrap; }
+}
+.composer-input-area, .composer-desktop-files { display:contents; }
+.composer-mobile-files, .composer-mobile-channel { display:none; }
+@media(max-width:640px) {
+  .app-shell.customer-workspace .conversation-page .composer-tabs,
+  .app-shell.customer-workspace .conversation-page .composer-desktop-files { display:none; }
+  .app-shell.customer-workspace .conversation-page .composer-input-area { display:block; position:relative; height:128px; }
+  .app-shell.customer-workspace .conversation-page .composer-input-area textarea { width:100%; height:128px; min-height:128px; max-height:128px; box-sizing:border-box; resize:none; overflow-y:auto; }
+  .app-shell.customer-workspace .conversation-page .composer-input-area:has(.composer-mobile-files) textarea { padding-right:60px; }
+  .app-shell.customer-workspace .conversation-page .composer-mobile-files { display:block; position:absolute; inset:0; pointer-events:none; }
+  .app-shell.customer-workspace .conversation-page .composer-file-count { display:block; position:absolute; top:8px; right:10px; min-height:28px; padding:3px 9px; border:1px solid var(--border); border-radius:var(--badge-radius,5px); background:var(--surface); color:var(--ui-text-navigation); font-size:12px; cursor:pointer; pointer-events:auto; }
+  .app-shell.customer-workspace .conversation-page .composer-mobile-files .composer-file-list { position:absolute; top:42px; bottom:0; left:0; right:0; display:flex; flex-wrap:wrap; align-content:flex-start; gap:6px; margin:0; padding:4px 12px 8px; box-sizing:border-box; width:auto; min-width:0; overflow:auto; pointer-events:auto; background:var(--surface); border-radius:var(--badge-radius,5px); }
+  .app-shell.customer-workspace .conversation-page .composer-footer { display:flex; flex-wrap:nowrap; align-items:center; }
+  .app-shell.customer-workspace .conversation-page .composer-mobile-channel { display:block; flex:1 1 0; min-width:0; }
+  .app-shell.customer-workspace .conversation-page .composer-mobile-channel .composer-channel-pill { margin-left:0; font-size:10px; padding:4px 6px; }
+  .app-shell.customer-workspace .conversation-page .composer-tools { flex:0 0 auto; width:auto; min-width:0; margin-left:auto; }
+}

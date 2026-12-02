@@ -56,12 +56,8 @@ export function CustomerCreditStore() {
           confirmPackageChange,
         })
       ).data.data as { id: string; number: number },
-    onSuccess: async (created) => {
-      await Promise.all([
-        client.invalidateQueries({ queryKey: ["/my/credit-store/orders"] }),
-        client.invalidateQueries({ queryKey: ["notifications"] }),
-        client.invalidateQueries({ queryKey: ["/notifications"] }),
-      ]);
+    onSuccess: (created) => {
+      void client.invalidateQueries({ queryKey: ["/my/credit-store/orders"] });
       navigate(`/customer/agreements?view=checkout&orderId=${encodeURIComponent(created.id)}`);
     },
   });
@@ -151,18 +147,17 @@ export function CustomerCreditStore() {
                             const value = normalizeCreditEntry(e.target.value);
                             if (value !== null) changeCredits(value);
                           }}
-                          placeholder="Örn. 100"
                           aria-label="Satın alınacak kredi sayısı"
                         />
                       </label>
-                      <p className="credit-topup-total">
+                      <label className="credit-topup-total">
                         <span>Toplam tutar</span>
-                        <output aria-label="Toplam tutar" aria-live="polite">
-                          {Number.isSafeInteger(totalMinor) && totalMinor >= 0
+                        <input aria-label="Toplam tutar" readOnly disabled
+                          value={Number.isSafeInteger(totalMinor) && totalMinor >= 0
                             ? money(totalMinor / 100, data.settings.currency)
                             : "—"}
-                        </output>
-                      </p>
+                        />
+                      </label>
                     </fieldset>
                     <button
                       className="button primary"
@@ -200,19 +195,19 @@ export function CustomerCreditStore() {
                         className="credit-sales-card credit-plan-card"
                         key={plan.id}
                       >
-                        <span className="credit-kicker">
-                          {periodLabel(plan)} DESTEK
-                        </span>
-                        <h3>{plan.name}</h3>
-                        <p className="credit-plan-description">
+                        <div className="credit-plan-heading">
+                          <h3>{plan.name}</h3>
+                          <span className="credit-kicker">{periodLabel(plan).toLocaleUpperCase('tr-TR')} DESTEK</span>
+                        </div>
+                        <blockquote className="credit-plan-description">
                           {plan.description ||
                             "Destek ihtiyaçlarınız için dönemlik kredi planı."}
-                        </p>
+                        </blockquote>
                         <div className="credit-price">
                           {money(plan.price, plan.currency)}
                           <small>/ {periodLabel(plan)}</small>
                         </div>
-                        <strong>{count(plan.credits)} kredi / dönem</strong>
+                        <strong className="credit-plan-allowance"><span>{count(plan.credits)}</span> Kredi <small>/ Dönem</small></strong>
                         <button
                           className="button primary"
                           type="button"

@@ -118,9 +118,7 @@ for (const theme of ['light', 'dark']) {
     await page.setViewportSize({ width: 390, height: 900 });
     await page.goto('/admin/conversations');
     await page.getByRole('button', { name: 'Gelen Kutusu Filtreleri', exact: true }).click();
-    await page.getByRole('button', { name: 'Gelen Kutusu Sıralaması', exact: true }).click();
-    await page.getByRole('option', { name: 'Numara ↑', exact: true }).click();
-    await expect(page).toHaveURL(/sortBy=number/);
+    await expect(page.locator('.staff-inbox-sort')).toBeHidden();
     await page.getByRole('button', { name: 'Duruma Göre Filtrele', exact: true }).click();
     await page.getByRole('option', { name: 'Kapalı', exact: true }).click();
     await expect(page).toHaveURL(/status=CLOSED/);
@@ -355,6 +353,8 @@ for (const theme of ['dark', 'light']) {
       const field=page.locator('main .management-search, main .credit-orders-search, main .notification-search').first();
       const before=(await field.boundingBox())!;const filterBox=(await filters.boundingBox())!;
       expect(Math.abs(before.y-filterBox.y),path).toBeLessThan(4);
+      expect(Math.abs(before.height-filterBox.height),path).toBeLessThan(2);
+      await expect(filters).toHaveCSS('font-size','14px');
       await filters.click();await expect(filters).toHaveAttribute('aria-expanded','true');
       expect(Math.abs((await field.boundingBox())!.width-before.width),path).toBeLessThan(2);
       const limit=page.locator('main .management-page-size');
@@ -398,6 +398,35 @@ test('remaining admin settings forms fit phones', async ({page}) => {
  expect(errors).toEqual([]);
 });
 
+test('sorting is hidden throughout mobile lists and remains available on desktop', async ({ page }) => {
+ await workspace(page);
+ const paths=['/admin/conversations','/admin/customers','/admin/users','/admin/departments','/admin/tags','/admin/tags?section=statuses','/admin/websites'];
+ for(const width of [320,390,640]) {
+  await page.setViewportSize({width,height:900});
+  for(const path of paths) {
+   await page.goto(path);
+   await expect(page.locator('main .management-search').first()).toBeVisible();
+   const filters=page.locator('main .staff-filter-toggle, main .management-filter-toggle').first();
+   if(await filters.isVisible()) await filters.click();
+   for(const control of await page.locator('main .staff-mobile-sort, main .staff-sort-actions, main .responsive-sorting, main .management-mobile-sorting-slot').all()) await expect(control,path).toBeHidden();
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),path).toBe(true);
+   if(path==='/admin/conversations') {
+    const priority=page.locator('.filters > .styled-dropdown').last();
+    const widthOfFilters=(await page.locator('.staff-filter-search-row').boundingBox())!.width;
+    expect(Math.abs((await priority.boundingBox())!.width-widthOfFilters)).toBeLessThan(2);
+   }
+  }
+ }
+ await page.setViewportSize({width:1440,height:900});
+ for(const path of ['/admin/conversations','/admin/users','/admin/departments','/admin/tags']) {
+  await page.goto(path);
+  const sort=page.locator('main th button.inbox-sort-button, main th button.management-sort-button').first();
+  await expect(sort,path).toBeVisible();
+  await sort.click();
+  await expect(page.locator('main th[aria-sort=ascending], main th[aria-sort=descending]').first()).toBeVisible();
+ }
+});
+
 test('customer and staff directories keep filters aligned when expanded',async({page})=>{
  await workspace(page);await page.setViewportSize({width:390,height:900});
  for(const path of ['/admin/customers','/admin/users']) {
@@ -409,13 +438,13 @@ test('customer and staff directories keep filters aligned when expanded',async({
   expect(Math.abs(before.y-toggleBox.y)).toBeLessThan(4);
   await toggle.click();await expect(page.locator('main .management-page-size')).toBeVisible();
   expect(Math.abs(before.width-(await field.boundingBox())!.width)).toBeLessThan(2);
-  await expect(page.locator('.staff-sort-actions')).toBeVisible();
-  const sort=page.locator('.staff-sort-actions button').first();await sort.click();
-  await expect(page.locator('main th[aria-sort=ascending]').first()).toBeAttached();
+  await expect(page.locator('.staff-sort-actions')).toBeHidden();
+  const sizeBox=(await page.locator('main .management-page-size').boundingBox())!;
   if(path.endsWith('/customers')) {
    const actions=await page.locator('.customer-search-row .customer-merge-trigger,.customer-search-row .customer-bulk-delete-button,.customer-search-row .customer-add-button').all();
    const boxes=await Promise.all(actions.map(action=>action.boundingBox()));
    expect(Math.max(...boxes.map(box=>box!.y))-Math.min(...boxes.map(box=>box!.y))).toBeLessThan(2);
+   expect(Math.abs(boxes[0]!.y-sizeBox.y)).toBeLessThan(2);
   }
   await toggle.click();await expect(page.locator('.staff-sort-actions')).toBeHidden();
   if(path.endsWith('/customers')) {
@@ -429,6 +458,14 @@ test('customer and staff directories keep filters aligned when expanded',async({
   await expect(actions).toBeVisible();
   const group=row.locator('td[data-label="İşlemler"] .management-actions');
   await expect(group).toHaveCSS('justify-content','flex-end');
+  for(const width of [320,390]) {
+   await page.setViewportSize({width,height:900});
+   const actionBox=(await group.boundingBox())!;
+   const toggleBox=(await row.locator('.staff-row-toggle').boundingBox())!;
+   expect(Math.abs(actionBox.y+actionBox.height/2-toggleBox.y-toggleBox.height/2)).toBeLessThan(2);
+   expect(actionBox.x+actionBox.width).toBeLessThanOrEqual(toggleBox.x);
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  }
   await page.screenshot({path:'.local/directory-'+path.split('/').pop()+'.png',fullPage:true});
   if(path.endsWith('/customers')) {
    await row.locator('td[data-label="Şirket"] strong').click();
@@ -478,7 +515,10 @@ for(const theme of ['dark','light']) test('expanded record actions use available
    const actionBox=(await actions.boundingBox())!;
    const fields=await row.locator(path.endsWith('/customers')?'.customer-contact-cell':'.responsive-detail:not(.responsive-command)').all();
    const boxes=await Promise.all(fields.map(field=>field.boundingBox()));
-   expect(boxes.some(box=>box && Math.max(box.y,actionBox.y)<Math.min(box.y+box.height,actionBox.y+actionBox.height)),path+' at '+width).toBe(true);
+   if(path.endsWith('/customers')) {
+    const toggleBox=(await toggle.boundingBox())!;
+    expect(Math.abs(toggleBox.y+toggleBox.height/2-actionBox.y-actionBox.height/2)).toBeLessThan(2);
+   } else expect(boxes.some(box=>box && Math.max(box.y,actionBox.y)<Math.min(box.y+box.height,actionBox.y+actionBox.height)),path+' at '+width).toBe(true);
    expect(actionBox.x+actionBox.width).toBeLessThanOrEqual(width);
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),path).toBe(true);
    if(width===390) await page.screenshot({path:'.local/inline-actions-'+path.split('/').pop()+'-'+theme+'.png',fullPage:true});
