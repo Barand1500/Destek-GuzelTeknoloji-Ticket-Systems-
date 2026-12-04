@@ -251,6 +251,9 @@
  .app-shell.staff-workspace .staff-responsive-table .responsive-record-compact .responsive-command :is(.management-actions,.roles-row-actions) { justify-content:flex-end !important; width:100%; flex-wrap:wrap; }
  .app-shell.staff-workspace .staff-responsive-table .responsive-record-compact .responsive-summary[data-label='Durum'] { display:flex; align-items:center; gap:8px; }
  .app-shell.staff-workspace .staff-responsive-table .responsive-record-compact .responsive-summary[data-label='Durum']::before { content:none; }
+ .app-shell.staff-workspace .department-table.staff-responsive-table > tbody > .responsive-record-compact:not(.responsive-record-open) > .responsive-summary[data-label='Durum'] { display:none; }
+ .app-shell.staff-workspace .department-table.staff-responsive-table > tbody > .responsive-record-compact.responsive-record-open > .responsive-summary[data-label='Durum'] { flex:1 1 auto; width:auto; order:3; align-self:center; }
+ .app-shell.staff-workspace .department-table.staff-responsive-table > tbody > .responsive-record-compact.responsive-record-open > .responsive-command { margin-top:8px; align-self:center; }
  .staff-workspace .staff-responsive-table .responsive-summary[data-label='Durum'] small { margin:0; }
  .app-shell.staff-workspace .integrations-page .integration-tabs-row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:stretch; gap:0; margin-bottom:14px; }
  .app-shell.staff-workspace .integrations-page .integration-tabs-row > .integration-tabs { display:contents; }

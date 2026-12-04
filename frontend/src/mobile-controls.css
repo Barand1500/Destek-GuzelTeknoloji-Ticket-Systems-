@@ -75,4 +75,9 @@
     min-width: 40px;
     min-height: 40px;
   }
+  :root .app-shell.staff-workspace main .catalog-table .management-actions > button.button:is(.secondary, .management-danger) {
+    padding: 0;
+    font-size: 0;
+    line-height: 0;
+  }
 }

@@ -4,20 +4,11 @@ import { useQueryClient } from '@tanstack/react-query';
 import { api,getToken,refreshAccess,setToken } from '../services/api';
 import { useAuth } from '../features/auth/Auth';
 import { useLocation } from 'react-router-dom';
+import { presencePage } from '../router/presence-page';
 
-function presencePage(pathname:string){
-  if(/\/conversations\/[^/]+$/.test(pathname)||/\/tickets\/[^/]+$/.test(pathname))return 'Talep üzerinde çalışıyor';
-  if(pathname.includes('/phone-support'))return 'Telefon desteği';
-  if(pathname.includes('/customers'))return 'Müşteriler';
-  if(pathname.includes('/inbox')||pathname.includes('/conversations'))return 'Gelen Kutusu';
-  if(pathname.includes('/dashboard'))return 'Genel Bakış';
-  if(pathname.includes('/staff-presence'))return 'Canlı takip';
-  if(pathname.includes('/settings')||pathname.includes('/integrations'))return 'Ayarlar';
-  return 'Uygulamada';
-}
 export function Realtime(){
   const {user,updateUser}=useAuth();const client=useQueryClient();
-  const {pathname}=useLocation();
+  const {pathname,search}=useLocation();
   const emitPresenceRef=useRef<(()=>void)|null>(null);
   useEffect(()=>{
     if(!user)return;
@@ -31,7 +22,7 @@ export function Realtime(){
     socket.on('connect', () => window.dispatchEvent(new Event('typing:connected')));
     socket.on('disconnect', () => window.dispatchEvent(new Event('typing:disconnected')));
     let lastActivityAt=Date.now();let activityTimer:ReturnType<typeof setTimeout>|undefined;
-    const emitPresence=()=>socket.connected&&socket.emit('presence:update',{path:window.location.pathname,page:presencePage(window.location.pathname),visible:document.visibilityState==='visible',lastActivityAt});
+    const emitPresence=()=>socket.connected&&socket.emit('presence:update',{path:window.location.pathname,page:presencePage(window.location.pathname,window.location.search),visible:document.visibilityState==='visible',lastActivityAt});
     emitPresenceRef.current=emitPresence;
     const activity=()=>{lastActivityAt=Date.now();clearTimeout(activityTimer);activityTimer=setTimeout(emitPresence,400);};
     const sync=()=>{if(!pending)pending=setTimeout(()=>{pending=undefined;void client.invalidateQueries();},75);};
@@ -57,6 +48,6 @@ export function Realtime(){
     const timer=setInterval(()=>void renew(),12*60*1000);
     return()=>{window.removeEventListener('typing:watch',watchTyping);window.removeEventListener('typing:send',sendTyping);window.dispatchEvent(new Event('typing:disconnected'));active=false;emitPresenceRef.current=null;clearInterval(timer);clearInterval(presenceTimer);clearTimeout(pending);clearTimeout(activityTimer);window.removeEventListener('token-changed',changed);for(const event of ['pointerdown','keydown','scroll'] as const)window.removeEventListener(event,activity);document.removeEventListener('visibilitychange',activity);socket.disconnect();};
   },[user?.id,client]);
-  useEffect(()=>{emitPresenceRef.current?.();},[pathname]);
+  useEffect(()=>{emitPresenceRef.current?.();},[pathname,search]);
   return null;
 }

@@ -1,5 +1,55 @@
 import { test, expect, type Page } from '@playwright/test';
 
+test('department actions share the status row on phones', async ({ page }) => {
+  await workspace(page);
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/admin/departments');
+    const row = page.locator('.department-table .responsive-record').first();
+    const actions = row.locator('.responsive-command');
+    await expect(actions).toBeHidden();
+    const toggle = (await row.locator('.staff-row-toggle').boundingBox())!;
+    await expect(row.locator('.responsive-summary[data-label="Durum"]')).toBeHidden();
+    await row.locator('.staff-row-toggle').click();
+    await expect(actions).toBeVisible();
+    const status = (await row.locator('.responsive-summary[data-label="Durum"]').boundingBox())!;
+    const buttons = (await actions.boundingBox())!;
+    expect(Math.abs(status.y + status.height / 2 - buttons.y - buttons.height / 2)).toBeLessThan(2);
+    expect(status.x + status.width).toBeLessThanOrEqual(buttons.x);
+    expect(status.y).toBeGreaterThanOrEqual(toggle.y + toggle.height);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    if (width === 390) await row.screenshot({ path: '.local/department-mobile-inline-actions.png' });
+    await row.locator('.staff-row-toggle').click();
+    await expect(row.locator('.responsive-summary[data-label="Durum"]')).toBeHidden();
+    await expect(actions).toBeHidden();
+  }
+});
+
+test('category edit and delete actions show only icons on phones', async ({ page }) => {
+  await workspace(page);
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const section of ['', '?section=statuses', '?section=priorities']) {
+      await page.goto('/admin/tags' + section);
+      const row = page.locator('.catalog-table .responsive-record').first();
+      await row.locator('.staff-row-toggle').click();
+      const actions = row.locator('.management-actions > button');
+      expect(await actions.count()).toBeGreaterThan(0);
+      for (const action of await actions.all()) {
+        await expect(action).toBeVisible();
+        await expect(action).toHaveCSS('font-size', '0px');
+        expect(await action.evaluate(el => getComputedStyle(el, '::before').backgroundImage)).not.toBe('none');
+        const box = (await action.boundingBox())!;
+        expect(box.width).toBeGreaterThanOrEqual(40);
+        expect(box.height).toBeGreaterThanOrEqual(40);
+        await expect(action).toHaveAccessibleName(/Düzenle|Sil/);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+      if (width === 390 && section.includes('priorities')) await row.screenshot({ path: '.local/category-mobile-action-icons.png' });
+    }
+  }
+});
+
 async function workspace(page: Page, theme = 'dark') {
   await page.addInitScript(theme => localStorage.setItem('helpdesk-theme', theme), theme);
   const customer = { id: 'customer', name: 'Uzun İsimli Örnek Müşteri', company: 'Güzel Teknoloji Destek Hizmetleri', email: 'uzun.musteri.adresi@example.test', phone: '05301234567', isActive: true, availableCredits: 15 };
