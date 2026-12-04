@@ -118,14 +118,20 @@
   .customer-workspace :is(.credit-orders-filters, .ticket-panel > .filters):not(.customer-filters-expanded) > :not(.credit-orders-search, .management-search, .customer-filter-toggle, .customer-filter-search-row) { display: none; }
   .customer-workspace :is(.credit-orders-filters, .ticket-panel > .filters).customer-filters-expanded { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .customer-workspace .customer-filters-expanded .customer-filter-toggle { justify-self: end; }
-  .customer-workspace .ticket-panel > .filters > .customer-filter-search-row {
+  .customer-workspace :is(.ticket-panel > .filters, .credit-orders-filters) > .customer-filter-search-row {
     display: flex; align-items: center; gap: 12px; grid-column: 1 / -1; min-width: 0;
   }
   .customer-workspace .customer-filter-search-row > .management-search { flex: 1; width: auto; max-width: none; min-width: 0; }
+  .customer-workspace .customer-filter-search-row > .credit-orders-search { flex: 1; width: auto; max-width: none; min-width: 0; }
   .customer-workspace .customer-filter-search-row > .customer-filter-toggle { flex: 0 0 auto; }
   .customer-workspace .ticket-panel .filters .inbox-limit { width: 100%; min-width: 0; margin: 0; }
   .customer-workspace .ticket-panel .filters .inbox-limit > .styled-dropdown { width: 100%; min-width: 0; }
-  .customer-workspace .ticket-panel > .filters.customer-filters-expanded > .styled-dropdown:last-child { grid-column: 1 / -1; }
+  .customer-workspace .ticket-panel > .filters.customer-filters-expanded { grid-template-columns: minmax(0, .7fr) minmax(0, 1fr) minmax(0, 1.1fr); column-gap: 8px; }
+  .customer-workspace .ticket-panel > .filters.customer-filters-expanded > .styled-dropdown:last-child { grid-column: auto; }
+  :root .customer-workspace .ticket-panel .filters .styled-dropdown:has(> .styled-dropdown-label) { padding-inline: 8px !important; }
+  :root .customer-workspace .ticket-panel .filters .styled-dropdown-trigger { gap: 4px; font-size: 12px; }
+  .customer-workspace .ticket-panel .filters .styled-dropdown-label { font-size: 11px; }
+  .customer-workspace .ticket-panel .filters .styled-dropdown-trigger > svg { width: 12px; height: 12px; flex-shrink: 0; }
   .customer-workspace .ticket-panel > .empty { min-height: 0; padding: 36px 18px; gap: 12px; }
   .customer-workspace .ticket-panel > .empty h2 { margin: 0; font-size: 18px; }
   .customer-workspace .ticket-panel > .empty p { margin: 0; font-size: 13px; line-height: 1.5; }

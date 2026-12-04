@@ -69,6 +69,16 @@ html[data-theme="dark"] .customer-file-modal-header { border-color: #2e3e49; }
   .customer-management-content .customer-existing-requests-expanded { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .customer-management-content .customer-existing-requests-expanded > .customer-requests-body > .customer-requests-filters { grid-column: 1; grid-row: 2; justify-content: flex-start; }
 }
+.customer-requests-filter-toggle.button { display: none; }
+@media (max-width: 640px) {
+  .customer-management-content .customer-existing-requests-expanded > .customer-requests-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .customer-management-content .customer-requests-filter-toggle { display: inline-flex; flex: 0 0 auto; }
+  .customer-management-content .customer-existing-requests-expanded:not(.customer-requests-filters-open) > .customer-requests-body > .customer-requests-filters { display: none; }
+  .customer-management-content .customer-existing-requests-expanded.customer-requests-filters-open > .customer-requests-body > .customer-requests-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; padding-top: 0; }
+  .customer-management-content .customer-requests-filters > .customer-requests-person-filter { grid-column: 1 / -1; }
+  .customer-management-content .customer-requests-filters > div { min-width: 0; }
+  .customer-management-content .customer-requests-filters :is(.styled-dropdown, .searchable-dropdown) { width: 100%; min-width: 0; }
+}
 .management-table.customer-list-table { table-layout: fixed; width: 100%; min-width: 640px; }
 .customer-list-table th:first-child { width: 34%; }
 .customer-list-table th:nth-child(2) { width: auto; }
@@ -100,8 +110,8 @@ html[data-theme="dark"] .management-toast::before { background: #5bc27f; }
 .customer-contact-line.has-extra .customer-contact-text { text-decoration: underline dotted currentColor; text-underline-offset: 3px; cursor: help; }
 .customer-contact-tip { position: fixed; z-index: 1400; display: grid; gap: 3px; padding: 9px 11px; border: 1px solid var(--border, #dbe3e8); border-radius: 8px; background: var(--surface, #fff); color: var(--ui-text-primary); box-shadow: 0 14px 30px rgba(9, 25, 38, .24); font-size: 12px; font-weight: 500; line-height: 1.45; white-space: nowrap; pointer-events: none; }
 .customer-request-person, .phone-request-person { grid-column: 1 / -1; margin-bottom: 4px; }
-.customer-management-content .company-people-table :is(th, td):last-child { text-align: right; }
-.customer-management-content .company-people-table td:last-child .management-actions { justify-content: flex-end; }
+.customer-management-content .company-people-table :is(th:last-child, td:last-child, td[data-label="İşlemler"]) { text-align: right; }
+.customer-management-content .company-people-table td:is(:last-child, [data-label="İşlemler"]) .management-actions { justify-content: flex-end; }
 .phone-support-request-form .phone-request-person { grid-column: 1 / -1; }
 .customer-file-upload { --field-surface: var(--surface, #fff); background: var(--field-surface); }
 .customer-file-upload label { display: grid; gap: 8px; }
@@ -122,6 +132,11 @@ html[data-theme="dark"] .customer-file-viewer > header .icon-button { border-col
   .management-toast { left: 16px; right: 16px; bottom: 16px; }
   .customer-management-page .customer-management-tabs { flex-wrap: wrap; overflow: visible; }
   .customer-management-content .company-people-table :is(th, td):last-child { text-align: left; }
+}
+@media (max-width: 640px) {
+  .customer-management-content .company-people-toolbar > div { width: 100%; flex-wrap: nowrap; }
+  .customer-management-content .company-people-toolbar .relation-list-search { flex: 1 1 0; min-width: 0; }
+  .customer-management-content .company-people-table-wrap:has(.staff-responsive-table) { overflow: visible; border: 0; border-radius: 0; }
 }
 
 .customer-existing-requests-expanded > .customer-requests-toggle { cursor: default; }

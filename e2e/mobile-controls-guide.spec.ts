@@ -462,8 +462,14 @@ test('customer and staff directories keep filters aligned when expanded',async({
    await page.setViewportSize({width,height:900});
    const actionBox=(await group.boundingBox())!;
    const toggleBox=(await row.locator('.staff-row-toggle').boundingBox())!;
-   expect(Math.abs(actionBox.y+actionBox.height/2-toggleBox.y-toggleBox.height/2)).toBeLessThan(2);
-   expect(actionBox.x+actionBox.width).toBeLessThanOrEqual(toggleBox.x);
+   if(path.endsWith('/customers')) {
+    expect(actionBox.y).toBeGreaterThanOrEqual(toggleBox.y+toggleBox.height);
+    const contactBox=(await row.locator('.customer-contact-cell').boundingBox())!;
+    expect(actionBox.x).toBeGreaterThanOrEqual(contactBox.x+contactBox.width);
+   } else {
+    expect(Math.abs(actionBox.y+actionBox.height/2-toggleBox.y-toggleBox.height/2)).toBeLessThan(2);
+    expect(actionBox.x+actionBox.width).toBeLessThanOrEqual(toggleBox.x);
+   }
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   }
   await page.screenshot({path:'.local/directory-'+path.split('/').pop()+'.png',fullPage:true});
@@ -517,7 +523,8 @@ for(const theme of ['dark','light']) test('expanded record actions use available
    const boxes=await Promise.all(fields.map(field=>field.boundingBox()));
    if(path.endsWith('/customers')) {
     const toggleBox=(await toggle.boundingBox())!;
-    expect(Math.abs(toggleBox.y+toggleBox.height/2-actionBox.y-actionBox.height/2)).toBeLessThan(2);
+    expect(actionBox.y).toBeGreaterThanOrEqual(toggleBox.y+toggleBox.height);
+    expect(boxes.some(box=>box && Math.max(box.y,actionBox.y)<Math.min(box.y+box.height,actionBox.y+actionBox.height))).toBe(true);
    } else expect(boxes.some(box=>box && Math.max(box.y,actionBox.y)<Math.min(box.y+box.height,actionBox.y+actionBox.height)),path+' at '+width).toBe(true);
    expect(actionBox.x+actionBox.width).toBeLessThanOrEqual(width);
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),path).toBe(true);

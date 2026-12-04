@@ -147,6 +147,7 @@ export function CreditOrders({ admin = false }: { admin?: boolean }) {
       {admin && reviewOrderId && <PaymentReviews key={reviewOrderId} editable={canCancel} orderId={reviewOrderId} onClose={() => setReviewOrderId(null)} />}
       {subscriptionId && <div className="credit-store-notice" role="status">Yalnızca seçilen aboneliğin siparişleri gösteriliyor. <Link to={(() => { const next = new URLSearchParams(params); next.delete('subscriptionId'); return '?' + next.toString(); })()} onClick={() => { setPage(1); setSearch(''); setTerm(''); setStatus(''); }}>Tüm siparişleri göster</Link></div>}
       <div className={`credit-orders-filters${mobileFiltersOpen ? ' customer-filters-expanded' : ''}`}>
+        <div className="customer-filter-search-row">
         <label className="credit-orders-search">
           <span className="field-label">Ara</span>
           <input
@@ -157,6 +158,7 @@ export function CreditOrders({ admin = false }: { admin?: boolean }) {
           />
         </label>
         {<button type="button" className="customer-filter-toggle" aria-label="Sipariş Filtreleri" aria-expanded={mobileFiltersOpen} onClick={() => setMobileFiltersOpen(open => !open)}>Filtreler{status ? ' (1)' : ''}</button>}
+        </div>
         <DropdownSelect
           label="Durum"
           ariaLabel="Sipariş Durumu"

@@ -20,6 +20,7 @@ export function CustomerRequests({ customerId, name, expanded = false, people }:
   const [limit, setLimit] = usePageSize('customer-existing-request-cards');
   const [status, setStatus] = useState('');
   const [personId, setPersonId] = useState('all');
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   useEffect(() => { setPersonId('all'); setPage(1); }, [customerId]);
 
   const statusOptions = useQuery({ queryKey: ['status-options'], queryFn: async () => (await api.get<Page<{ id: string; code: string; name: string; color: string }>>('/status-options', { params: { limit: 100 } })).data.data });
@@ -38,11 +39,15 @@ export function CustomerRequests({ customerId, name, expanded = false, people }:
   const peopleOptions = people?.length && people.length > 1 ? people : undefined;
   const Container = expanded ? 'section' : 'details';
   const Heading = expanded ? 'div' : 'summary';
-  return <Container className={`customer-existing-requests${expanded ? " customer-existing-requests-expanded" : ""}`} aria-label="Müşterinin mevcut talepleri">
-    <Heading className="customer-requests-toggle"><div><h2>Mevcut Talepler{requests.data ? ` (${requests.data.pagination.total})` : ''}</h2><p>{expanded ? 'Mevcut görüşmeler ve talepler.' : `${name} için mevcut talepler.`}</p></div><ChevronDown size={20} aria-hidden="true" /></Heading>
+  return <Container className={`customer-existing-requests${expanded ? " customer-existing-requests-expanded" : ""}${mobileFiltersOpen ? " customer-requests-filters-open" : ""}`} aria-label="Müşterinin mevcut talepleri">
+    <Heading className="customer-requests-toggle">
+      <div><h2>Mevcut Talepler{requests.data ? ` (${requests.data.pagination.total})` : ''}</h2><p>{expanded ? 'Mevcut görüşmeler ve talepler.' : `${name} için mevcut talepler.`}</p></div>
+      {expanded && <button type="button" className="customer-requests-filter-toggle button secondary" aria-label="Görüşme Filtreleri" aria-expanded={mobileFiltersOpen} onClick={() => setMobileFiltersOpen(open => !open)}>Filtreler{status || (personId && personId !== 'all') ? ' •' : ''}</button>}
+      <ChevronDown size={20} aria-hidden="true" />
+    </Heading>
     <div className="customer-requests-body">
     <div className="customer-requests-filters">
-      {peopleOptions && <div><SearchableDropdown label="Kişi" name="personId" searchable searchPlaceholder="Kişi ara..." value={personId || customerId} options={[{ value: 'all', label: 'Tümü' }, ...peopleOptions.map(person => ({ value: person.id, label: person.name }))]} onChange={value => { setPersonId(value); setPage(1); }} /></div>}
+      {peopleOptions && <div className="customer-requests-person-filter"><SearchableDropdown label="Kişi" name="personId" searchable searchPlaceholder="Kişi ara..." value={personId || customerId} options={[{ value: 'all', label: 'Tümü' }, ...peopleOptions.map(person => ({ value: person.id, label: person.name }))]} onChange={value => { setPersonId(value); setPage(1); }} /></div>}
       <div><DropdownSelect label="Durum" ariaLabel="Mevcut talepler durum filtresi" value={status} options={[{ value: '', label: 'Tüm Durumlar' }, ...Object.entries(statusNames).map(([value, label]) => ({ value, label }))]} onChange={value => { setStatus(value); setPage(1); }} /></div>
       <div><DropdownSelect label="Kayıt sayısı" ariaLabel="Mevcut talepler kayıt sayısı" value={String(limit)} options={[10, 15, 20, 50].map(value => ({ value: String(value), label: String(value) }))} onChange={value => { setLimit(Number(value)); setPage(1); }} /></div>
     </div>

@@ -31,7 +31,7 @@
     line-height: 22px;
   }
 
-  :root :is(label:has(> .field-label), .credit-fields > label:has(> input), .money-currency-row > label, .agreement-field, .styled-dropdown:has(> .styled-dropdown-label), .searchable-dropdown, .date-range-control, .management-search, .credit-orders-search, .password-field, .email-field):not(:has(textarea, input[type='checkbox'], input[type='radio'], input[type='file'], input[type='color'])) {
+  :root :is(label:has(> .field-label), .credit-fields > label:has(> input), .money-currency-row > label, .agreement-field, .styled-dropdown:has(> .styled-dropdown-label), .searchable-dropdown, .date-range-control, .management-search, .credit-orders-search):not(:has(textarea, input[type='checkbox'], input[type='radio'], input[type='file'], input[type='color'])) {
     box-sizing: border-box;
     height: 40px !important;
     min-height: 40px !important;
@@ -48,7 +48,7 @@
     line-height: 22px;
   }
   :root .agreement-calendar-control { height: 22px; }
-  :root label:has(> .field-label) > :is(.password-field, .email-field) { height: 22px !important; min-height: 22px !important; padding: 0 !important; }
+  :root label:has(> .field-label) > :is(.password-field, .email-field) { display:flex; align-items:center; width:100%; min-width:0; height:22px !important; min-height:22px !important; padding:0 !important; border:0; margin:0; }
   :root .agreement-calendar-trigger { width: 22px; height: 22px; flex-basis: 22px; }
   :root .profile-form label:has(> .field-label) { display:flex; flex-direction:row; align-items:center; min-width:0; }
   :root .app-shell .profile-form label:has(> .field-label) > :is(.email-field, .password-field) { display:flex; align-items:center; width:100%; min-width:0; height:22px !important; min-height:22px !important; padding:0 !important; border:0; margin:0; }
@@ -58,14 +58,14 @@
   :root .auth-form label .password-field > input { padding-right:32px !important; }
   :root .button { min-height: 36px; padding: 8px 10px; font-size: 12px; line-height: 18px; }
   /* Staff form actions and filters match the shared 40px fields. */
-  :root .app-shell.staff-workspace main :is(.button, .staff-filter-toggle, .management-filter-toggle, .customer-filter-toggle, .staff-credit-filter-toggle, .staff-record-open) {
+  :root .app-shell.staff-workspace main :is(.button, .staff-filter-toggle, .management-filter-toggle, .customer-filter-toggle, .staff-credit-filter-toggle, .customer-requests-filter-toggle, .staff-record-open) {
     box-sizing: border-box;
     min-height: 40px;
     padding: 9px 12px;
     font-size: 14px;
     line-height: 20px;
   }
-  :root .app-shell.staff-workspace main :is(.staff-filter-toggle, .management-filter-toggle, .customer-filter-toggle, .staff-credit-filter-toggle) {
+  :root .app-shell.staff-workspace main :is(.staff-filter-toggle, .management-filter-toggle, .customer-filter-toggle, .staff-credit-filter-toggle, .customer-requests-filter-toggle) {
     height: 40px;
     padding-top: 0;
     padding-bottom: 0;

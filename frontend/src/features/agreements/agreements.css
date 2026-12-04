@@ -109,10 +109,13 @@ html[data-theme="dark"] .company-people-panel .management-actions>.danger-icon:h
 .company-credit-history .company-credit-filters > .staff-credit-filter-toggle { display: none; }
 @media (max-width: 640px) {
   .staff-workspace .company-credit-history .company-credit-filters { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; margin-bottom: 12px; }
+  .staff-workspace .company-credit-history .company-credit-filters.customer-filters-expanded { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .staff-workspace .company-credit-history .company-credit-overview { grid-column: 1; height: auto; }
-  .staff-workspace .company-credit-history .staff-credit-filter-toggle { display: inline-flex; min-height: 44px; padding: 8px 12px; }
+  .staff-workspace .company-credit-history .staff-credit-filter-toggle { display: inline-flex; justify-self: end; min-height: 44px; padding: 8px 12px; }
   .staff-workspace .company-credit-filters > :is(.styled-dropdown, .date-range-field) { grid-column: 1 / -1; }
-  .staff-workspace .company-credit-filters:not(.customer-filters-expanded) > :is(.styled-dropdown, .date-range-field) { display: none; }
+  .staff-workspace .company-credit-filters.customer-filters-expanded > .date-range-field { grid-column: 1; min-width: 0; }
+  .staff-workspace .company-credit-filters.customer-filters-expanded > .styled-dropdown:has(> [aria-label="Kredi anlaşması"]) { grid-column: 2; min-width: 0; }
+  .staff-workspace .company-credit-filters:not(.customer-filters-expanded) > :is(.styled-dropdown, .date-range-field, .company-credit-actions) { display: none; }
   .staff-workspace .company-credit-history .company-credit-actions { grid-column: 1 / -1; height: auto; }
   .staff-workspace .company-credit-history .credit-log-table-wrap { border: 0; overflow: visible; }
   .staff-workspace .company-credit-history .credit-log-table { display: block; min-width: 0; }

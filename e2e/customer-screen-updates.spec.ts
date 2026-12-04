@@ -156,6 +156,8 @@ test('credit history switches to person totals and drills down with filters inta
 test('conversations tab filters by company person and keeps filters right aligned', async ({ page }) => {
   const state = await setup(page);
   await page.goto(`/admin/customers/${companyId}?section=conversations`);
+  const mobileFilterToggle = page.getByRole('button', { name: 'Görüşme Filtreleri', exact: true });
+  await expect(mobileFilterToggle).toBeHidden();
   const personFilter = page.getByRole('textbox', { name: 'Kişi', exact: true });
   await expect(personFilter).toHaveValue('Tümü');
   await expect.poll(() => state.conversationAllQueries.at(-1)).toBe(true);
@@ -185,8 +187,14 @@ test('conversations tab filters by company person and keeps filters right aligne
   expect(cards!.width).toBeGreaterThan(box!.width);
   await page.screenshot({ path: 'output/customer-conversation-filters.png' });
   await page.setViewportSize({ width: 700, height: 900 });
+  await expect(mobileFilterToggle).toBeHidden();
   await expect(personFilter).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.setViewportSize({ width: 390, height: 900 });
+  await expect(mobileFilterToggle).toBeVisible();
+  await expect(filters).toBeHidden();
+  await mobileFilterToggle.click();
+  await expect(filters).toBeVisible();
 });
 
 test('completed request cards show actual credit charges including zero', async ({ page }) => {

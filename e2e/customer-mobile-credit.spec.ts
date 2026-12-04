@@ -210,6 +210,34 @@ for (const theme of ['light', 'dark']) {
   });
 }
 
+for (const theme of ['light', 'dark']) test(`credit search width stays stable when filters toggle in ${theme}`, async ({ page }) => {
+  await page.addInitScript(theme => localStorage.setItem('helpdesk-theme', theme), theme);
+  await mockPortal(page);
+  for (const width of [320, 390, 500, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const view of ['orders', 'subscriptions']) {
+      await page.goto(`/customer/agreements?view=${view}`);
+      const search = page.locator('.credit-orders-search');
+      await expect(search).toBeVisible();
+      if (width <= 500) {
+        const filter = page.getByRole('button', { name: view === 'orders' ? 'Sipariş Filtreleri' : 'Abonelik Filtreleri', exact: true });
+        const before = (await search.boundingBox())!;
+        await filter.click();
+        const after = (await search.boundingBox())!;
+        expect(after.width).toBeCloseTo(before.width, 0);
+        expect(after.x).toBeCloseTo(before.x, 0);
+        const filterBox = (await filter.boundingBox())!;
+        expect(after.y + after.height / 2).toBeCloseTo(filterBox.y + filterBox.height / 2, 0);
+        await expect(page.locator('.credit-orders-filters .styled-dropdown').first()).toBeVisible();
+        if (width === 390) await page.screenshot({ path: `.local/credit-search-${view}-${theme}.png`, fullPage: true });
+        await filter.click();
+        expect((await search.boundingBox())!.width).toBeCloseTo(before.width, 0);
+      }
+      await fits(page);
+    }
+  }
+});
+
 for (const theme of ['light', 'dark']) test(`expanded customer ticket filters align in ${theme}`, async ({ page }) => {
   await page.addInitScript(theme => localStorage.setItem('helpdesk-theme', theme), theme);
   await mockPortal(page);
@@ -227,10 +255,12 @@ for (const theme of ['light', 'dark']) test(`expanded customer ticket filters al
     const count = (await page.getByRole('button', { name: 'Kayıt Sayısı', exact: true }).boundingBox())!;
     const status = (await page.getByRole('button', { name: 'Duruma Göre Filtrele', exact: true }).boundingBox())!;
     const priority = (await page.getByRole('button', { name: 'Önceliğe Göre Filtrele', exact: true }).boundingBox())!;
-    expect(count.width).toBeCloseTo(status.width, 0);
     expect(count.y).toBeCloseTo(status.y, 0);
     expect(count.height).toBeCloseTo(status.height, 0);
-    expect(priority.width).toBeCloseTo(status.x + status.width - count.x, 0);
+    expect(priority.y).toBeCloseTo(status.y, 0);
+    expect(priority.height).toBeCloseTo(status.height, 0);
+    expect(count.x + count.width).toBeLessThan(status.x);
+    expect(status.x + status.width).toBeLessThan(priority.x);
     await fits(page);
     if (width === 390) await page.screenshot({ path: `.local/customer-expanded-filters-${theme}.png`, fullPage: true });
     await toggle.click();

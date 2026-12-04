@@ -11,6 +11,7 @@ import { inboxPath } from '../../router/paths';
 import { CompanyPersonFiles } from './CompanyPersonFiles';
 import { formatPhone } from '../../utils/phone';
 import { EmailInput } from '../../components/EmailInput';
+import { ResponsiveTable } from '../../components/ResponsiveTable';
 
 type Person = { id: string; name: string; company?: string | null; email?: string | null; phone?: string | null; isActive?: boolean };
 type Relations = { customer: Person; children: Person[] };
@@ -62,7 +63,7 @@ export function CompanyPeoplePanel({ customer, onPendingChange }: { customer: Pe
       <div className="company-person-upload"><label className="agreement-field company-person-file-button"><span className="field-label">Dosya Ekle</span><Paperclip size={17} /><span>{files.length ? files.length+' dosya seçildi' : 'Dosya Seç'}</span><input className="company-person-file-input" aria-label="Kişiye dosya ekle" type="file" multiple disabled={pending} onChange={event => setFiles(Array.from(event.target.files ?? []))} /></label>{files.length>0&&<small>{files.map(file=>file.name).join(', ')}</small>}</div>
       <div className="agreement-page-actions"><button className="button secondary" type="button" disabled={pending} onClick={() => { setCreating(false); setEditing(null); save.reset(); }}>Vazgeç</button><button className="button primary" disabled={pending}>{pending ? 'Kaydediliyor…' : 'Kaydet'}</button></div>
     </form>}
-    {data.isPending ? <p role="status">Kişiler yükleniyor…</p> : <div className="company-people-table-wrap"><table className="company-people-table" aria-label="Kişiler"><thead><tr><th>No</th><th>Ad Soyad</th><th>İletişim</th><th>Durum</th><th>İşlemler</th></tr></thead><tbody>
+    {data.isPending ? <p role="status">Kişiler yükleniyor…</p> : <div className="company-people-table-wrap"><ResponsiveTable className="company-people-table" mobilePrimary={1} aria-label="Kişiler"><thead><tr><th>No</th><th>Ad Soyad</th><th>İletişim</th><th>Durum</th><th>İşlemler</th></tr></thead><tbody>
       {people.slice((currentPage - 1) * 10, currentPage * 10).map((person, index) => <tr key={person.id}><td>{(currentPage - 1) * 10 + index + 1}</td><td><strong>{person.name}</strong></td><td>{displayEmail(person.email) || 'E-posta yok'}<small>{person.phone || 'Telefon yok'}</small></td><td><label className="switch"><input type="checkbox" aria-label={person.name + ' aktif'} checked={Boolean(person.isActive)} disabled={!editable || pending} onChange={() => toggle.mutate(person)} /><span /></label><small>{person.isActive ? 'Aktif' : 'Pasif'}</small></td><td><div className="management-actions">
         {hasPermission(user, 'conversations.view') && <Link className="button secondary" to={inboxPath(user!.role) + '?customerId=' + person.id}>Talepleri Gör</Link>}
         <button type="button" className="icon-button" aria-label={person.name + ' dosyaları'} title="Dosyalar" disabled={pending} onClick={() => setFilesPerson(person)}><FileText size={15} /></button>
@@ -70,7 +71,7 @@ export function CompanyPeoplePanel({ customer, onPendingChange }: { customer: Pe
         {canDelete && <button type="button" className="icon-button danger-icon" aria-label={person.name + ' kişisini sil'} title="Kişiyi Sil" disabled={pending} onClick={() => remove.mutate(person.id)}><Trash2 size={15} /></button>}
       </div></td></tr>)}
       {!people.length && !data.error && <tr><td colSpan={5} className="muted">{search ? 'Kişi bulunamadı.' : 'Henüz kişi eklenmemiş.'}</td></tr>}
-    </tbody></table></div>}
+    </tbody></ResponsiveTable></div>}
     {pages > 1 && <nav className="relation-pagination" aria-label="Şirket Kişileri Sayfaları"><button className="button secondary" type="button" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>Önceki</button><span>{currentPage} / {pages}</span><button className="button secondary" type="button" disabled={currentPage >= pages} onClick={() => setPage(currentPage + 1)}>Sonraki</button></nav>}
   </section>;
 }
