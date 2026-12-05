@@ -7,12 +7,18 @@ import { sendSupportEmail, smtpFailureReason } from './mailer.service.js';
 import { sendChannelReply, sendWhatsappTemplate } from './integrations.service.js';
 import { whatsappOutboundProvider } from './whatsapp-routing.service.js';
 import { publishChange } from './events.service.js';
+import { feedbackState } from './feedback-policy.js';
+import { whatsappWindow } from './whatsapp-window.js';
+import { feedbackWhatsappInboundAt, openFeedbackInvitation } from './feedback-delivery.js';
+import { env } from '../config/env.js';
+import { definiteWhatsappFailure, moveFeedbackFromWhatsapp } from './feedback-fallback.js';
+import { whatsappRecipient } from './integrations.service.js';
 
 const leaseMs = 5 * 60_000;
 let running = false, stopping = false;
 let timer: NodeJS.Timeout | undefined, active: Promise<unknown> | undefined;
 export function retryableDeliveryError(error: { code?: string; responseCode?: number; statusCode?: number; providerCode?: number }) {
-  if (['EAUTH', 'SMTP_NOT_CONFIGURED', 'RECIPIENT_REJECTED', 'EENVELOPE', 'ENOENT', 'INVALID_FILE', 'INVALID_WHATSAPP_FILE', 'INVALID_WHATSAPP_TEMPLATE'].includes(error.code ?? '')) return false;
+  if (['EAUTH', 'SMTP_NOT_CONFIGURED', 'RECIPIENT_REJECTED', 'EENVELOPE', 'ENOENT', 'INVALID_FILE', 'INVALID_WHATSAPP_FILE', 'INVALID_WHATSAPP_TEMPLATE', 'WHATSAPP_WINDOW_EXPIRED', 'INVALID_FEEDBACK_INVITATION'].includes(error.code ?? '')) return false;
   if (error.responseCode && error.responseCode >= 500) return false;
   if ([1, 2, 4, 17, 341, 80007, 130429, 131000, 131056].includes(error.providerCode ?? -1)) return true;
   if (error.providerCode) return false;
@@ -28,6 +34,29 @@ async function deliver(job: OutboundMessage, token: string) {
     ...(payload.context?.messageId ? { messageId: payload.context.messageId } : {}),
     ...(payload.file ? { originalName: payload.file.originalName, attachmentCount: 1 } : { attachmentCount: payload.attachments?.length ?? 0 }) };
   try {
+    if (payload.feedbackId) {
+      const feedback = await db.ticketFeedback.findUnique({ where: { id: payload.feedbackId }, include: {
+        conversation: { select: { status: true, deletedAt: true } }, customer: { select: { isActive: true, deletedAt: true } },
+      } });
+      if (feedbackState(feedback) !== 'ready') {
+        await db.outboundMessage.updateMany({ where: { id: job.id, status: 'PROCESSING', leaseToken: token }, data: {
+          status: 'CANCELLED', lastError: 'Değerlendirme artık gönderime uygun değil: talep yeniden açılmış, yanıtlanmış veya bağlantı süresi dolmuş olabilir.', leaseToken: null, leaseUntil: null,
+        } });
+        return;
+      }
+      if (channel === 'WHATSAPP') {
+        const settings = await db.integrationSettings.findUnique({ where: { id: 'default' }, select: { whatsappEnabled: true, whatsappPhoneNumberId: true, whatsappAccessToken: true } });
+        if (!settings?.whatsappEnabled || !settings.whatsappPhoneNumberId || !settings.whatsappAccessToken) throw Object.assign(new Error('WhatsApp gönderim bağlantısı yapılandırılmamış.'), { code: 'WHATSAPP_NOT_CONFIGURED' });
+        if (!/^[1-9]\d{9,14}$/.test(whatsappRecipient(payload.recipient.phone ?? ''))) throw Object.assign(new Error('WhatsApp alıcısının numarası geçersiz.'), { code: 'INVALID_WHATSAPP_RECIPIENT' });
+      }
+      if (channel === 'WHATSAPP' && !payload.whatsappTemplate) {
+        const inboundAt = await feedbackWhatsappInboundAt(db, feedback!.customerId, payload.recipient.phone!);
+        if (whatsappWindow(inboundAt).expired) throw Object.assign(new Error('WhatsApp görüşme süresi doldu. Onaylı değerlendirme şablonu yapılandırılmalı.'), { code: 'WHATSAPP_WINDOW_EXPIRED' });
+      }
+      if (!payload.feedbackInvitation) throw Object.assign(new Error('Şifreli değerlendirme daveti bulunamadı.'), { code: 'INVALID_FEEDBACK_INVITATION' });
+      payload.text = openFeedbackInvitation(payload.feedbackInvitation, env.JWT_ACCESS_SECRET);
+      if (payload.whatsappTemplate) payload.whatsappTemplate = { ...payload.whatsappTemplate, parameters: [payload.text] };
+    }
     if (audit && channel !== 'EMAIL') await db.activityLog.upsert({ where: { id: job.id }, create: { id: job.id, userId: audit.userId, entityId: audit.conversationId, action: 'conversation.channel_reply_requested', metadata }, update: { action: 'conversation.channel_reply_requested', metadata } });
     let providerMessageId: string | undefined;
     let smtpReceipt: Awaited<ReturnType<typeof sendSupportEmail>> | undefined;
@@ -51,9 +80,10 @@ async function deliver(job: OutboundMessage, token: string) {
     });
   } catch (caught) {
     const error = caught as Error & { code?: string; responseCode?: number; statusCode?: number; providerCode?: number };
-    const retry = job.attempts < 8 && retryableDeliveryError(error);
-    const reason = (channel === 'EMAIL' ? smtpFailureReason(error) : error.message || String(caught)).slice(0, 4000);
+    const retry = job.attempts < 8 && !(payload.feedbackId && channel === 'WHATSAPP' && definiteWhatsappFailure(error)) && retryableDeliveryError(error);
+    const reason = (channel === 'EMAIL' ? smtpFailureReason(error) : error.message || String(caught)).replace(/https?:\/\/\S+/g, '[bağlantı gizlendi]').slice(0, 4000);
     const changed = await db.$transaction(async tx => {
+      if (await moveFeedbackFromWhatsapp(tx, job, error, { status: 'PROCESSING', leaseToken: token })) return true;
       const saved = await tx.outboundMessage.updateMany({ where: { id: job.id, status: 'PROCESSING', leaseToken: token }, data: {
         status: retry ? 'PENDING' : 'FAILED', availableAt: new Date(Date.now() + Math.min(30 * 60_000, 30_000 * 2 ** Math.min(job.attempts - 1, 6))), lastError: reason, leaseToken: null, leaseUntil: null,
       } });
@@ -68,14 +98,14 @@ async function deliver(job: OutboundMessage, token: string) {
   if (job.conversationId) publishChange(job.conversationId, channel === 'EMAIL');
 }
 
-export async function processOutboundQueue(userId?: string) {
+export async function processOutboundQueue(userId?: string, clock = () => new Date()) {
   if (running) return;
   running = true;
   try {
     let skip = 0;
     for (;;) {
       if (stopping) return;
-      const now = new Date();
+      const now = clock();
       const jobs = await db.outboundMessage.findMany({ where: { ...(userId ? { userId } : {}), OR: [{ status: 'PENDING', availableAt: { lte: now } }, { status: 'PROCESSING', leaseUntil: { lt: now } }] }, orderBy: [{ createdAt: 'asc' }, { sequence: 'asc' }, { id: 'asc' }], take: 50, skip });
       if (!jobs.length) return;
       let progress = false;
@@ -97,7 +127,7 @@ export async function processOutboundQueue(userId?: string) {
               const preceding = await tx.outboundMessage.findFirst({ where: { conversationId: job.conversationId, channel: job.channel, status: { in: ['PENDING', 'PROCESSING'] }, OR: [{ createdAt: { lt: job.createdAt } }, { createdAt: job.createdAt, sequence: { lt: job.sequence } }, { createdAt: job.createdAt, sequence: job.sequence, id: { lt: job.id } }] } });
               if (preceding) return null;
             }
-            const result = await tx.outboundMessage.updateMany({ where: { id: job.id, OR: [{ status: 'PENDING', availableAt: { lte: new Date() } }, { status: 'PROCESSING', leaseUntil: { lt: new Date() } }] }, data: { status: 'PROCESSING', attempts: { increment: 1 }, leaseToken: token, leaseUntil: new Date(Date.now() + leaseMs) } });
+            const result = await tx.outboundMessage.updateMany({ where: { id: job.id, OR: [{ status: 'PENDING', availableAt: { lte: clock() } }, { status: 'PROCESSING', leaseUntil: { lt: clock() } }] }, data: { status: 'PROCESSING', attempts: { increment: 1 }, leaseToken: token, leaseUntil: new Date(Date.now() + leaseMs) } });
             return result.count ? tx.outboundMessage.findUniqueOrThrow({ where: { id: job.id } }) : null;
           });
           if (!claimed) return;

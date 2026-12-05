@@ -1,4 +1,5 @@
 import { returnResolutionCredit } from './agreements.service.js';
+import { moveFeedbackFromWhatsapp } from './feedback-fallback.js';
 import { assertUniqueCustomerContact } from './customer-contact-uniqueness.js';
 import bcrypt from "bcrypt";
 import { canonicalPhone, matchesPhone } from "./inbound-phone-matching.js";
@@ -177,7 +178,7 @@ export async function persistInboundMessage(input: InboundMessage) {
           status: "OPEN", closedAt: null, resolvedAt: null,
           ...(input.channel === "WHATSAPP" && target.channel === 'TICKET' && target.replyChannels == null ? { channel: "WHATSAPP" } : {}),
         } });
-        await tx.activityLog.create({ data: { userId: customer.id, action: "conversation." + input.channel.toLowerCase() + "_received", entityId: target.id, metadata: { provider: input.provider, externalId: input.externalId, attachmentCount: input.attachments?.length ?? 0, ...(input.attachments?.length === 1 ? { originalName: input.attachments[0].originalName } : {}) } } });
+        await tx.activityLog.create({ data: { userId: customer.id, action: "conversation." + input.channel.toLowerCase() + "_received", entityId: target.id, metadata: { provider: input.provider, externalId: input.externalId, ...(phone ? { senderPhone: phone } : {}), ...(email ? { senderEmail: email } : {}), attachmentCount: input.attachments?.length ?? 0, ...(input.attachments?.length === 1 ? { originalName: input.attachments[0].originalName } : {}) } } });
         await notifyConversation(tx, actor, { ...target, customer }, "MESSAGE_RECEIVED", "Yeni " + channelNames[input.channel] + " mesajı");
         return { conversationId: target.id, attachmentsStored: true };
       }, { isolationLevel: "Serializable", timeout: 15_000 });
@@ -320,12 +321,22 @@ async function recordWhatsappStatus(status: any) {
       // The unique provider/externalId key makes webhook retries idempotent.
       await tx.externalMessage.create({ data: { provider: "meta-whatsapp-status", externalId: `${status.id}:${status.status}`, channel: "WHATSAPP", conversationId: source.entityId } });
       const sourceMetadata = source.metadata && typeof source.metadata === 'object' && !Array.isArray(source.metadata) ? source.metadata : {};
+      if (sourceMetadata.outboundJobId === source.id && status.status === 'failed') {
+        const job = await tx.outboundMessage.findUnique({ where: { id: source.id } });
+        if (job && (!job.providerMessageId || job.providerMessageId === status.id)) {
+          for (const error of errors) {
+            if (await moveFeedbackFromWhatsapp(tx, job, { providerCode: Number(error.code) }, { status: { in: ['PENDING', 'PROCESSING', 'SENT'] }, providerMessageId: job.providerMessageId })) break;
+          }
+        }
+      }
       if (sourceMetadata.outboundJobId === source.id && ['sent', 'delivered', 'read'].includes(status.status)) {
-        await tx.outboundMessage.updateMany({ where: { id: source.id, channel: 'WHATSAPP', status: { in: ['PENDING', 'PROCESSING'] } }, data: { status: 'SENT', providerMessageId: status.id, lastError: null, leaseToken: null, leaseUntil: null } });
-        await tx.activityLog.update({ where: { id: source.id }, data: { action: 'conversation.channel_reply_sent', metadata: { ...sourceMetadata, providerMessageId: status.id } } });
-        if (typeof sourceMetadata.recipient === 'string') {
-          const provider = whatsappOutboundProvider(sourceMetadata.recipient);
-          await tx.externalMessage.upsert({ where: { provider_externalId: { provider, externalId: status.id } }, create: { provider, externalId: status.id, channel: 'WHATSAPP', conversationId: source.entityId }, update: {} });
+        const saved = await tx.outboundMessage.updateMany({ where: { id: source.id, channel: 'WHATSAPP', status: { in: ['PENDING', 'PROCESSING'] } }, data: { status: 'SENT', providerMessageId: status.id, lastError: null, leaseToken: null, leaseUntil: null } });
+        if (saved.count) {
+          await tx.activityLog.update({ where: { id: source.id }, data: { action: 'conversation.channel_reply_sent', metadata: { ...sourceMetadata, providerMessageId: status.id } } });
+          if (typeof sourceMetadata.recipient === 'string') {
+            const provider = whatsappOutboundProvider(sourceMetadata.recipient);
+            await tx.externalMessage.upsert({ where: { provider_externalId: { provider, externalId: status.id } }, create: { provider, externalId: status.id, channel: 'WHATSAPP', conversationId: source.entityId }, update: {} });
+          }
         }
       }
       await tx.activityLog.create({ data: { userId: source.userId, entityId: source.entityId, action: `conversation.whatsapp_${status.status}`, metadata: {

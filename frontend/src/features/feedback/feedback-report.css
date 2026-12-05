@@ -1,0 +1,33 @@
+.feedback-report { min-width: 0; }
+.feedback-report-filters { display:flex; flex-wrap:wrap; align-items:end; gap:12px; margin:20px 0; }
+.feedback-report-filters > * { min-width:0; }
+.feedback-report-filters > .styled-dropdown { flex:0 0 140px; }
+.feedback-report-filters > .styled-dropdown:first-of-type { flex-basis:210px; }
+.feedback-report-filters > .styled-dropdown:last-child { flex-basis:130px; }
+.feedback-report-filters > .feedback-search { flex:1 1 240px; max-width:480px; margin:0 auto 0 0; }
+.reports-page .feedback-report-filters > .feedback-search { display:flex; align-items:center; height:46px; box-sizing:border-box; padding:0 12px; }
+.feedback-search input,.feedback-exclude-dialog textarea { width:100%; box-sizing:border-box; padding:10px; border:1px solid var(--ui-border); border-radius:8px; background:var(--surface); color:var(--ui-text-primary); font:inherit; }
+.reports-page .feedback-report-filters .feedback-search > input { height:44px; min-height:0; padding:0; border:0; border-radius:0; background:transparent; color:var(--ui-text-primary); }
+.reports-page .feedback-report-filters > .styled-dropdown { height:46px; padding:0 12px; box-sizing:border-box; }
+.reports-page .feedback-report-filters > .styled-dropdown .styled-dropdown-trigger { height:44px; min-height:44px; padding:0; }
+.feedback-report-table td { overflow-wrap:anywhere; white-space:normal; max-width:280px; }
+.feedback-report-table td small { display:block; margin-top:5px; color:var(--ui-text-secondary); }
+.feedback-report-table td[data-label="Durum"] .button { margin-left:8px; }
+:root .app-shell .feedback-report-table tbody tr:hover > td { background:var(--bg); }
+.feedback-exclude-dialog { color:var(--ui-text-primary); background:var(--surface); border:1px solid var(--ui-border); max-width:min(480px,calc(100vw - 32px)); }
+.feedback-exclude-dialog::backdrop { background:#0008; }
+.feedback-exclude-dialog textarea { margin-top:8px; min-height:110px; }
+.feedback-distribution { display:flex; flex-wrap:wrap; gap:12px; padding:12px; background:var(--bg); border:1px solid var(--ui-border); border-radius:8px; font-size:13px; }
+@media(max-width:1100px) {
+  .feedback-report-filters { display:grid; grid-template-columns:minmax(0,1fr) 140px 130px; }
+  .feedback-report-filters > .feedback-search { grid-column:1/-1; width:100%; max-width:none; margin:0; }
+}
+@media(max-width:650px) {
+  .feedback-report-filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .feedback-report-filters > .styled-dropdown:first-of-type { grid-column:1/-1; }
+  .feedback-report .report-panel-heading { flex-wrap:wrap; gap:10px; }
+}
+@media(max-width:650px) {
+  :root .app-shell main.reports-page .report-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); overflow:visible; }
+  :root .app-shell main.reports-page .report-tabs > button { min-width:0; white-space:normal; }
+}

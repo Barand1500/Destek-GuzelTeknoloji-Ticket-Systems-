@@ -76,6 +76,9 @@ model User {
   departments DepartmentAgent[]
   skills UserSkill[]
   customerConversations Conversation[] @relation("CustomerConversations")
+  receivedFeedback TicketFeedback[] @relation("FeedbackStaff")
+  submittedFeedback TicketFeedback[] @relation("FeedbackCustomer")
+  excludedFeedback TicketFeedback[] @relation("FeedbackExcludedBy")
   assignedConversations Conversation[] @relation("AssignedConversations")
   conversationAssignments ConversationAssignee[]
   messages ConversationMessage[]
@@ -169,6 +172,7 @@ model DepartmentAgent {
 model Conversation {
   id String @id @default(uuid())
   creditCharge CreditCharge?
+  feedback TicketFeedback?
   number Int @unique @default(autoincrement())
   subject String
   websiteUrl String?
@@ -364,6 +368,7 @@ model ImapSyncState {
 }
 model OutboundMessage {
   id String @id @default(uuid())
+  feedback TicketFeedback?
   dedupeKey String? @unique
   channel String @db.VarChar(16)
   payload Json
@@ -394,6 +399,33 @@ model ImapSyncRetry {
   lastError String @db.Text
   @@id([syncId, uid])
   @@index([syncId, nextAttemptAt])
+}
+model TicketFeedback {
+  id String @id @default(uuid())
+  conversationId String @unique
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  staffId String
+  staff User @relation("FeedbackStaff", fields: [staffId], references: [id], onDelete: Restrict)
+  staffName String
+  customerId String
+  customer User @relation("FeedbackCustomer", fields: [customerId], references: [id], onDelete: Restrict)
+  tokenHash String @unique @db.VarChar(64)
+  expiresAt DateTime
+  rating Int?
+  comment String? @db.Text
+  submittedAt DateTime?
+  deliveryJobId String? @unique
+  deliveryJob OutboundMessage? @relation(fields: [deliveryJobId], references: [id], onDelete: SetNull)
+  deliveryChannel String? @db.VarChar(16)
+  deliveryError String? @db.VarChar(500)
+  excludedAt DateTime?
+  excludedReason String? @db.VarChar(1000)
+  excludedById String?
+  excludedBy User? @relation("FeedbackExcludedBy", fields: [excludedById], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+  @@index([staffId, submittedAt])
+  @@index([customerId])
+  @@index([createdAt])
 }
 model ActivityLog {
   id String @id @default(uuid())

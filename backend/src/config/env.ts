@@ -11,6 +11,8 @@ export const env = z
     DATABASE_URL: z.string().min(1),
     JWT_ACCESS_SECRET: z.string().min(32),
     FRONTEND_URL: z.url().default("http://localhost:5173"),
+    WHATSAPP_FEEDBACK_TEMPLATE_NAME: z.string().trim().regex(/^[a-z0-9_]*$/).max(120).default(''),
+    WHATSAPP_FEEDBACK_TEMPLATE_LANGUAGE: z.string().regex(/^[a-z]{2,3}(?:_[A-Z]{2})?$/).default('tr'),
     TURNSTILE_ENABLED: z.enum(['true', 'false']).default('false').transform(value => value === 'true'),
     TURNSTILE_SITE_KEY: z.string().trim().default(''),
     TURNSTILE_SECRET_KEY: z.string().trim().default(''),

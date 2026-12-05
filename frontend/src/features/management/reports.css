@@ -233,6 +233,64 @@ html[data-theme="dark"] .reports-page .styled-dropdown:has(.styled-dropdown-labe
   padding: 24px;
   min-width: 0;
 }
+.report-team-page-size { width:120px; min-width:0; margin-left:auto; }
+.report-team-page-size > .styled-dropdown { min-width:0; width:100%; }
+.report-team-table-wrap + .management-pagination { margin-top:16px; }
+.report-team-toggle { display:none; }
+@media (max-width: 1000px) {
+  :root .app-shell .reports-page .report-team-person-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  :root .app-shell .reports-page .report-team-person-heading > .report-name-button { min-width:0; }
+  :root .app-shell .reports-page .report-team-toggle { display:inline-flex; align-items:center; gap:8px; flex:0 0 auto; min-height:40px; padding:6px 0; border:0; background:transparent; color:var(--report-muted); font:inherit; font-size:12px; cursor:pointer; }
+  :root .app-shell .reports-page .report-team-toggle:focus-visible { outline:2px solid var(--ui-accent); outline-offset:3px; border-radius:4px; }
+  :root .app-shell .reports-page .report-team-table tbody tr:not(.report-team-expanded) > td:not(:first-child) { display:none; }
+  :root .app-shell .reports-page .report-team-table tbody tr:not(.report-team-expanded) > td:first-child { padding-bottom:0; border-bottom:0; }
+  :root .app-shell .reports-page .report-team-table-wrap {
+    margin: 0;
+    width: 100%;
+    border: 0;
+    overflow: visible;
+    background: transparent;
+  }
+  :root .app-shell .reports-page .report-team-table tbody tr {
+    width: 100%;
+    margin: 0;
+    gap: 14px 12px;
+    padding: 14px;
+    background: var(--report-surface);
+  }
+  :root .app-shell .reports-page .report-team-table tbody td {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    text-align: left;
+  }
+  :root .app-shell .reports-page .report-team-table tbody tr:hover > td {
+    background: transparent;
+  }
+  :root .app-shell .reports-page .report-team-table tbody td:first-child {
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--report-border);
+  }
+  :root .app-shell .reports-page .report-team-table .report-name-button {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+.report-credit-mobile-unit { display: none; }
+@media (max-width: 640px) {
+  :root .app-shell .reports-page .report-credit-filters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  :root .app-shell .reports-page .report-credit-filters > .report-credit-search { grid-column:1 / -1; order:0; width:100%; margin:0; }
+  :root .app-shell .reports-page .report-credit-filters > .styled-dropdown { min-width:0; width:100%; order:1; }
+  :root .app-shell .reports-page .report-credit-filters > .button { grid-column:1 / -1; order:2; justify-self:end; }
+  :root .app-shell .reports-page .report-credit-table-wrap { margin:0; width:100%; overflow:visible; border:0; background:transparent; }
+  :root .app-shell .reports-page .report-credit-table tbody td { padding:0; border:0; background:transparent; text-align:left; }
+  :root .app-shell .reports-page .report-credit-table .responsive-summary[data-label='Tutar']::before { content:'Kullanılan Kredi'; }
+  .reports-page .report-credit-mobile-unit { display:inline; }
+  :root .app-shell .reports-page .report-credit-usage > .pagination { padding:14px 0 0; display:flex; flex-wrap:wrap; gap:10px; }
+  :root .app-shell .reports-page .report-credit-usage > .pagination > span { flex:1 1 100%; }
+  :root .app-shell .reports-page .report-credit-usage > .pagination > div { display:flex; gap:8px; margin-left:auto; }
+}
 .report-panel-heading {
   display: flex;
   align-items: center;

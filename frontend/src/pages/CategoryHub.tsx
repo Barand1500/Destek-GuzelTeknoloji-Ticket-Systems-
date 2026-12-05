@@ -11,7 +11,7 @@ export function CategoryHubPage({ section = "categories" }: { section?: "categor
   if (!user) return null;
   const active = section === "skills" ? "skills" : "categories";
   return (
-    <div className="guide-hub category-hub">
+    <div className="page guide-hub category-hub">
       <header className="guide-hub-header">
         <div>
           <h1>Kategoriler</h1>

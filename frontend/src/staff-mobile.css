@@ -3,7 +3,7 @@
 .staff-inbox-view-control, .staff-inbox-channel { display: none; }
 .staff-filter-search-row { display: contents; }
 .staff-filter-search-row > .management-search { margin-bottom: 0; flex: 1 1 240px; min-width: 180px; }
-.staff-filter-toggle, .staff-row-toggle-cell, .staff-mobile-sort, .staff-record-open { display: none; }
+.staff-filter-toggle, .staff-row-toggle-cell, .staff-mobile-sort, .staff-record-open, .currency-list-card .currency-refresh-action { display: none; }
 
 @media (max-width: 640px) {
   .staff-workspace .mobile-workspace-bar { min-height: 60px; padding: 8px 14px; }
@@ -251,7 +251,19 @@
  .app-shell.staff-workspace .staff-responsive-table .responsive-record-compact .responsive-command :is(.management-actions,.roles-row-actions) { justify-content:flex-end !important; width:100%; flex-wrap:wrap; }
  .app-shell.staff-workspace .staff-responsive-table .responsive-record-compact .responsive-summary[data-label='Durum'] { display:flex; align-items:center; gap:8px; }
  .app-shell.staff-workspace .staff-responsive-table .responsive-record-compact .responsive-summary[data-label='Durum']::before { content:none; }
- .app-shell.staff-workspace .department-table.staff-responsive-table > tbody > .responsive-record-compact:not(.responsive-record-open) > .responsive-summary[data-label='Durum'] { display:none; }
+ .app-shell.staff-workspace .currency-list-card .staff-responsive-table > tbody > .responsive-record-compact { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+ .app-shell.staff-workspace .currency-list-card .staff-responsive-table > tbody > .responsive-record-compact::after { display:none; }
+ .app-shell.staff-workspace .currency-list-card .staff-responsive-table > tbody > .responsive-record-compact > .responsive-primary { grid-column:1; grid-row:1; width:auto; }
+ .app-shell.staff-workspace .currency-list-card .staff-responsive-table > tbody > .responsive-record-compact > .responsive-toggle-cell { grid-column:2; grid-row:1; }
+ .app-shell.staff-workspace .currency-list-card .staff-responsive-table > tbody > .responsive-record-compact > .responsive-summary[data-label='Durum'] { grid-column:1; grid-row:2; margin:0; align-self:center; }
+ .app-shell.staff-workspace .currency-list-card .staff-responsive-table > tbody > .responsive-record-compact > .responsive-summary[data-label='Kur (TL)'] { grid-column:2; grid-row:2; margin:0; }
+ .app-shell.staff-workspace .currency-list-card .staff-responsive-table > tbody > .responsive-record-compact > .responsive-detail { width:auto; max-width:100%; margin-top:0; }
+ .app-shell.staff-workspace .currency-list-card .staff-responsive-table > tbody > .responsive-record-compact > [data-label='Kısa Adı'] { grid-column:1; grid-row:3; }
+ .app-shell.staff-workspace .currency-list-card .staff-responsive-table > tbody > .responsive-record-compact > [data-label='Kur Tipi'] { grid-column:2; grid-row:3; text-align:right; }
+ .app-shell.staff-workspace .currency-list-card .staff-responsive-table > tbody > .responsive-record-compact > [data-label='Oto Güncelleme'] { grid-column:1; grid-row:4; }
+ .app-shell.staff-workspace .currency-list-card .staff-responsive-table > tbody > .responsive-record-compact > .responsive-command { grid-column:2; grid-row:4; align-self:end; justify-self:end; width:max-content; max-width:none; }
+ .app-shell.staff-workspace .currency-list-card .currency-refresh-inline { display:none; }
+ .app-shell.staff-workspace .currency-list-card .currency-refresh-action { display:inline-flex; }
  .app-shell.staff-workspace .department-table.staff-responsive-table > tbody > .responsive-record-compact.responsive-record-open > .responsive-summary[data-label='Durum'] { flex:1 1 auto; width:auto; order:3; align-self:center; }
  .app-shell.staff-workspace .department-table.staff-responsive-table > tbody > .responsive-record-compact.responsive-record-open > .responsive-command { margin-top:8px; align-self:center; }
  .staff-workspace .staff-responsive-table .responsive-summary[data-label='Durum'] small { margin:0; }

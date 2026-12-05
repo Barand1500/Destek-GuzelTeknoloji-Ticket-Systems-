@@ -1,4 +1,5 @@
 import { conversationHistoryPage } from './conversation-history.js';
+import { createFeedbackOnResolution } from './feedback.service.js';
 import { issueFormLink } from './form-access.service.js';
 import { debitResolution, returnResolutionCredit } from './agreements.service.js';
 import { whatsappWindow } from './whatsapp-window.js';
@@ -570,6 +571,7 @@ export async function updateConversation(
     if(JSON.stringify(nextIds)!==JSON.stringify(previousIds))changesText.push(updated.assignees.length ? `Atanan personeller: ${updated.assignees.map(item => item.user.name).join(', ')}` : 'Personel atamaları kaldırıldı');
     if(updated.websiteId!==conversation.websiteId)changesText.push(updated.website ? `Web sitesi: ${updated.website.name}` : 'Web sitesi kaldırıldı');
     if(changesText.length)await tx.conversationMessage.create({data:{conversationId:id,authorId:actor.id,type:'SYSTEM',body:changesText.join(' · ')}});
+    await createFeedbackOnResolution(tx, actor, conversation.status, updated);
     return updated;
   });
   publishChange(id);

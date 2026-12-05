@@ -1,6 +1,7 @@
+import { FeedbackReport, useFeedbackAggregate, feedbackLabel } from '../feedback/FeedbackReport';
 import { StaffCreditReport } from './StaffCreditReport';
 import { displayEmail } from "../../utils/email";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   BarChart3,
@@ -17,7 +18,8 @@ import { api } from "../../services/api";
 import { useAuth } from '../auth/Auth';
 import { hasPermission } from '../auth/permissions';
 import { statuses, priorities } from "../../types";
-import { Heading, ListState } from "./shared";
+import { Heading, ListState, Pagination } from "./shared";
+import { usePageSize } from '../../components/usePageSize';
 import { DropdownSelect } from "../../components/DropdownSelect";
 import "./reports.css";
 
@@ -51,11 +53,12 @@ type Report = {
   firstResponseMinutes: number | null;
   resolutionMinutes: number | null;
 };
-type Tab = "general" | "person" | "department";
+type Tab = "general" | "person" | "department" | "feedback";
 const tabs = [
   { id: "general", label: "Genel Rapor", icon: BarChart3 },
   { id: "person", label: "Kişi Raporu", icon: UserRound },
   { id: "department", label: "Departman Raporu", icon: Building2 },
+  { id: "feedback", label: "Değerlendirmeler", icon: Medal },
 ] as const;
 const percent = (done: number, total: number) =>
   total ? Math.round((done * 100) / total) : 0;
@@ -447,6 +450,14 @@ export function ReportsPage() {
   const [personId, setPersonId] = useState("");
   const [departmentId, setDepartmentId] = useState("");
   const [days, setDays] = useState(30);
+  const feedback = useFeedbackAggregate(days);
+  const staffFeedbackLabel = (id: string) => feedback.isPending ? 'Değerlendirmeler yükleniyor…' : feedback.isError ? 'Değerlendirmeler yüklenemedi' : feedbackLabel(feedback.data?.staff?.find(item => item.id === id));
+  const [feedbackStaffId, setFeedbackStaffId] = useState("");
+  const openFeedback = (id: string) => { setFeedbackStaffId(id); setTab("feedback"); };
+  const [expandedTeam, setExpandedTeam] = useState<Record<string, boolean>>({});
+  const [teamPage, setTeamPage] = useState(1);
+  const [teamLimit, setTeamLimit] = usePageSize('report-team-performance');
+  useEffect(() => { setTeamPage(1); setExpandedTeam({}); }, [days]);
   const base = useQuery({
     queryKey: ["/reports", "overview", days],
     queryFn: async () =>
@@ -472,6 +483,10 @@ export function ReportsPage() {
     (tab === "department" && !!departmentId);
   const query = needsFilter ? filtered : base;
   const data = query.data;
+  const teamTotal = data?.staff.length ?? 0;
+  const teamPages = Math.max(1, Math.ceil(teamTotal / teamLimit));
+  const currentTeamPage = Math.min(teamPage, teamPages);
+  const teamRows = data?.staff.slice((currentTeamPage - 1) * teamLimit, currentTeamPage * teamLimit) ?? [];
   const selected = base.data?.staff.find((person) => person.id === personId);
   const ready =
     !!data &&
@@ -492,7 +507,7 @@ export function ReportsPage() {
         <button
           className="button secondary report-download"
           type="button"
-          disabled={!ready || !hasPermission(user, 'reports.export')}
+          disabled={tab === 'feedback' || !ready || !hasPermission(user, 'reports.export')}
           onClick={() =>
             ready && hasPermission(user, 'reports.export') &&
             downloadReport(
@@ -530,8 +545,8 @@ export function ReportsPage() {
                     event.key === "Home"
                       ? 0
                       : event.key === "End"
-                        ? 2
-                        : (index + (event.key === "ArrowRight" ? 1 : 2)) % 3;
+                        ? tabs.length - 1
+                        : (index + (event.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length;
                   setTab(tabs[next].id);
                   document
                     .getElementById(`report-tab-${tabs[next].id}`)
@@ -590,7 +605,7 @@ export function ReportsPage() {
           />
         )}
       </div>
-      <div
+      {tab === "feedback" ? <div id="report-content" role="tabpanel" aria-labelledby="report-tab-feedback"><FeedbackReport key={feedbackStaffId} days={days} initialStaffId={feedbackStaffId} staffOptions={base.data?.staff ?? []} /></div> : <div
         id="report-content"
         role="tabpanel"
         aria-labelledby={`report-tab-${tab}`}
@@ -634,6 +649,7 @@ export function ReportsPage() {
                   <div>
                     <h2>{selected.name}</h2>
                     <p>{selected.email || "E-Posta kayıtlı değil"}</p>
+                    <button type="button" className="report-credit-person" onClick={() => openFeedback(selected.id)}>{staffFeedbackLabel(selected.id)} · Dağılım ve yorumlar</button>
                     <small>
                       {base.data?.departments
                         .filter((department) =>
@@ -829,8 +845,8 @@ export function ReportsPage() {
               )}
               {tab !== "general" && <Details data={data} />}
               {tab === "general" && (
-                <Panel title="Ekip Performansı">
-                  <div className="management-table-wrap">
+                <Panel title="Ekip Performansı" extra={<div className="report-team-page-size"><DropdownSelect label="Kayıt sayısı" ariaLabel="Ekip performansı kayıt sayısı" value={String(teamLimit)} options={[10, 15, 20, 50].map(value => ({ value: String(value), label: String(value) }))} onChange={value => { setTeamLimit(Number(value)); setTeamPage(1); setExpandedTeam({}); }} /></div>}>
+                  <div className="management-table-wrap report-team-table-wrap">
                     <table className="management-table report-team-table">
                       <thead>
                         <tr>
@@ -839,12 +855,14 @@ export function ReportsPage() {
                           <th>Tamamlanan</th>
                           <th>Tamamlanma</th>
                           <th>Ortalama İlk Yanıt</th>
+                          <th>Müşteri Değerlendirmesi</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {data.staff.map((person) => (
-                          <tr key={person.id}>
+                        {teamRows.map((person) => (
+                          <tr key={person.id} className={expandedTeam[person.id] ? 'report-team-expanded' : undefined}>
                             <td data-label="Çalışan">
+                              <div className="report-team-person-heading">
                               <button
                                 type="button"
                                 className="report-name-button"
@@ -852,6 +870,10 @@ export function ReportsPage() {
                               >
                                 {person.name}
                               </button>
+                              <button type="button" className="report-team-toggle" aria-label={person.name + ' performans detayları'} aria-expanded={Boolean(expandedTeam[person.id])} onClick={() => setExpandedTeam(current => ({ ...current, [person.id]: !current[person.id] }))}>
+                                {expandedTeam[person.id] ? 'Gizle' : 'Detayları Gör'} <span aria-hidden="true">{expandedTeam[person.id] ? '−' : '+'}</span>
+                              </button>
+                              </div>
                               <small>{displayEmail(person.email)}</small>
                             </td>
                             <td data-label="Atanan Talep">{person.assigned}</td>
@@ -860,6 +882,7 @@ export function ReportsPage() {
                               %{percent(person.resolved, person.assigned)}
                             </td>
                             <td data-label="Ortalama İlk Yanıt">{duration(person.firstResponseMinutes)}</td>
+                            <td data-label="Müşteri Değerlendirmesi"><button type="button" className="report-credit-person" onClick={() => openFeedback(person.id)}>{staffFeedbackLabel(person.id)}</button></td>
                           </tr>
                         ))}
                       </tbody>
@@ -868,12 +891,13 @@ export function ReportsPage() {
                   {!data.staff.length && (
                     <p className="report-note">Çalışan bulunamadı.</p>
                   )}
+                  {teamTotal > 0 && <Pagination pagination={{ page: currentTeamPage, limit: teamLimit, total: teamTotal, totalPages: teamPages }} onChange={page => { setTeamPage(page); setExpandedTeam({}); }} alwaysVisible />}
                 </Panel>
               )}
             </>
           )}
-      </div>
-      {(tab !== 'person' || Boolean(personId)) && <StaffCreditReport key={[days, tab, personId, departmentId].join(':')} days={days} onPersonSelect={id => { showPerson(id); requestAnimationFrame(() => document.querySelector('.reports-page')?.scrollIntoView({block:'start',behavior:'smooth'})); }} agentId={tab === 'person' ? personId || undefined : undefined} departmentId={tab === 'department' ? departmentId || undefined : undefined} />}
+      </div>}
+      {tab !== "feedback" && (tab !== 'person' || Boolean(personId)) && <StaffCreditReport key={[days, tab, personId, departmentId].join(':')} days={days} onPersonSelect={id => { showPerson(id); requestAnimationFrame(() => document.querySelector('.reports-page')?.scrollIntoView({block:'start',behavior:'smooth'})); }} agentId={tab === 'person' ? personId || undefined : undefined} departmentId={tab === 'department' ? departmentId || undefined : undefined} />}
     </main>
   );
 }

@@ -1,4 +1,5 @@
 import { creditStoreRouter } from './credit-store.js';
+import { feedbackRouter, publicFeedbackRouter } from './feedback.js';
 import { paymentPublicRouter, paymentRouter } from './payments.js';
 import { formsRouter } from './forms.js';
 import { searchQuery } from '../validators/management.js';
@@ -193,6 +194,7 @@ router.post('/webhooks/whatsapp', async (req, res) => {
 });
 router.use('/public/form', formsRouter);
 router.use(paymentPublicRouter);
+router.use('/public/feedback', publicFeedbackRouter);
 router.use(authenticate);
 router.get('/communication-channels', async (req, res) => {
   const settings = await db.integrationSettings.findUnique({ where: { id: 'default' }, select: { imapDepartmentId: true, smsEnabled: true, whatsappEnabled: true, smtpEnabled: true, smtpHost: true, smtpFromAddress: true, smtpUser: true, smtpPassword: true } });
@@ -213,6 +215,7 @@ router.use((req, _res, next) => {
 });
 router.use((req,res,next)=>{if(req.method!=='GET')res.on('finish',()=>{if(res.statusCode<400&&!req.path.startsWith('/conversations'))publishChange();});next();});
 router.use(enforceRolePermissions);
+router.use('/feedback', feedbackRouter);
 // Minimal active project directory for the customer ticket form.
 router.get('/conversations/project-options', async (_req, res) => {
   res.json({ success: true, data: await db.website.findMany({ where: { isActive: true }, select: { id: true, name: true }, orderBy: [{ name: 'asc' }, { id: 'asc' }] }) });

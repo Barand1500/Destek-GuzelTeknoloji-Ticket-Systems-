@@ -223,7 +223,7 @@ export function CurrenciesPage() {
                         </span>
                         {editable && row.code !== 'TRY' && (
                           <button
-                            className="icon-button"
+                            className="icon-button currency-refresh-inline"
                             type="button"
                             disabled={busy}
                             title={`${row.code} kurunu API'den şimdi güncelle`}
@@ -247,6 +247,14 @@ export function CurrenciesPage() {
                     {editable && (
                       <td style={{ textAlign: 'right' }}>
                         <div className="management-actions" style={{ justifyContent: 'flex-end' }}>
+                          {row.code !== 'TRY' && <button
+                            className="icon-button currency-refresh-action"
+                            type="button"
+                            disabled={busy}
+                            title={`${row.code} kurunu API'den şimdi güncelle`}
+                            aria-label={`${row.code} kurunu güncelle`}
+                            onClick={() => refreshRate.mutate(row.code)}
+                          ><RefreshCw size={14} aria-hidden="true" /></button>}
                           <button
                             className="icon-button"
                             type="button"

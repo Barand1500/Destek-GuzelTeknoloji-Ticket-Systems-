@@ -146,6 +146,20 @@ html[data-theme="dark"] .guide-hub-header {
   border-bottom-color: #415765;
   background: #1c262d;
 }
+.app-shell .category-hub > .guide-hub-header {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.app-shell .category-hub > .guide-hub-header > div h1 {
+  margin-top: 0;
+}
+.app-shell .category-hub .guide-hub-tabs {
+  border-bottom: 1px solid var(--border);
+}
+.app-shell .category-hub > .guide-hub-content > .page {
+  padding: 20px 0 0;
+}
 html[data-theme="dark"] .guide-hub-header > div h1 {
   color: #e5eaee;
 }

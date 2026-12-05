@@ -10,6 +10,7 @@ export const enforceRolePermissions: RequestHandler = (req, _res, next) => {
   if (/^\/(credit-sales|my\/credit-store)(\/|$)/.test(path)) { next(); return; } // Catalog service checks exact permissions and customer ownership.
   if (path.startsWith('/agreement-types')) { next(); return; }
   if (path.startsWith('/my/agreements')) { next(); return; }
+  if (/^\/feedback(\/|$)/.test(path)) { next(); return; } // Feedback service checks exact ownership, report permission and scope.
   if (/^\/customers\/[^/]+\/(agreements|parent|relations|credit-sharing|relation-candidates)(\/|$)/.test(path)) { next(); return; } // Service enforces the specific customer permissions.
   const allow = (key: string) => { if (!can(req.actor, key)) throw new AppError(403, 'FORBIDDEN', 'Rolünüz bu işlem için yetkili değil.'); };
   if (/^\/(auth\/me|profile|notifications|presence)(\/|$)/.test(path)) { next(); return; }

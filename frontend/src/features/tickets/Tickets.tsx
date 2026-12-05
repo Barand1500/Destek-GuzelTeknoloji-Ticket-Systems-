@@ -45,6 +45,7 @@ import { SearchableDropdown } from '../../components/SearchableDropdown';
 import { AttachmentLinks,CompactFilePicker,ComposerFiles,FilePicker,SavedReplyPicker,TagEditor,FormDropdown } from './TicketExtras';
 import './extras.css';
 import { useAuth } from "../auth/Auth";
+import { CustomerTicketFeedback } from '../feedback/TicketFeedback';
 import { hasPermission } from '../auth/permissions';
 import {
   channels,
@@ -868,6 +869,7 @@ export function TicketDetail() {
           {t.creditCharge && <span>Kullanılan kredi: <strong>{new Intl.NumberFormat('tr-TR').format(t.creditCharge.credits)}</strong></span>}
         </div>
       </section>
+      {user?.role === 'CUSTOMER' && t.customerId === user.id && ['RESOLVED', 'CLOSED'].includes(t.status) && <CustomerTicketFeedback key={t.id} conversationId={t.id} />}
       <div className="detail-grid">
         <section className="conversation">
           <div className="section-heading">

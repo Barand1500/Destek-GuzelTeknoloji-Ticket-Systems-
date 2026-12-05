@@ -306,6 +306,13 @@
   padding: 22px;
   margin-bottom: 24px;
 }
+.credit-admin-plans .credit-plan-details-toggle { display:none; }
+@media (max-width:640px) {
+  .app-shell.staff-workspace .credit-admin-plans .credit-plan-details-toggle { display:flex; grid-column:2 / -1; grid-row:2; justify-self:end; margin:0; }
+  .app-shell.staff-workspace .credit-admin-plans article > .credit-plan-state { grid-column:1 / 3; }
+  .app-shell.staff-workspace .credit-admin-plans article:not(.credit-plan-expanded) > :is(.button, .credit-plan-delete) { display:none; }
+  .app-shell.staff-workspace .credit-admin-plans article > :is(.button, .credit-plan-delete) { height:40px; min-height:40px; box-sizing:border-box; }
+}
 .credit-admin-plans {
   display: grid;
   gap: 10px;

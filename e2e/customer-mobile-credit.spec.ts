@@ -269,6 +269,7 @@ for (const theme of ['light', 'dark']) test(`expanded customer ticket filters al
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
   await expect(page.getByRole('searchbox', { name: 'Taleplerde Ara', exact: true })).toBeVisible();
+  expect((await page.locator('.customer-filter-search-row > .management-search').boundingBox())!.width).toBeCloseTo(380, 0);
   await expect(page.getByRole('button', { name: 'Duruma Göre Filtrele', exact: true })).toBeVisible();
   await fits(page);
 });

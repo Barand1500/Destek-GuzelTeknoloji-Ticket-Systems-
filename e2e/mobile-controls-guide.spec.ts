@@ -1,5 +1,316 @@
 import { test, expect, type Page } from '@playwright/test';
 
+for (const theme of ['dark', 'light']) test('team performance pages follow record count and reset on period changes in ' + theme, async ({ page }) => {
+  await workspace(page, theme);
+  let staffCount = 31;
+  await page.route('**/api/v1/reports?**', route => route.fulfill({ json: { data: {
+    period: { from: '2026-11-01', to: '2026-12-01' }, total: 31,
+    statuses: { OPEN: 31 }, priorities: {}, departments: [], daily: [], firstResponseMinutes: null, resolutionMinutes: null,
+    staff: Array.from({ length: staffCount }, (_, index) => ({ id: 'person-' + index, name: 'Personel ' + String(index + 1).padStart(2, '0'), email: `person${index}@example.test`, assigned: 1, resolved: 0, departmentIds: [], statuses: { OPEN: 1 }, firstResponseMinutes: null })),
+  } } }));
+  for (const width of [390, 1440]) {
+    staffCount = 31;
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto('/admin/reports');
+    const panel = page.locator('.report-team-table').locator('xpath=../..');
+    const rows = panel.locator('tbody tr');
+    const size = page.getByRole('button', { name: 'Ekip performansı kayıt sayısı', exact: true });
+    await size.click();
+    await page.getByRole('option', { name: '15', exact: true }).click();
+    await expect(rows).toHaveCount(15);
+    await expect(rows.first()).toContainText('Personel 01');
+    await expect(panel.getByText('31 kayıt · Sayfa 1 / 3')).toBeVisible();
+    if (width === 1440) {
+      const heading = (await panel.getByRole('heading', { name: 'Ekip Performansı', exact: true }).boundingBox())!;
+      const sizeBox = (await size.boundingBox())!;
+      expect(sizeBox.x).toBeGreaterThan(heading.x + heading.width);
+      expect(Math.max(heading.y, sizeBox.y)).toBeLessThan(Math.min(heading.y + heading.height, sizeBox.y + sizeBox.height));
+    }
+    await panel.getByRole('button', { name: 'Sonraki', exact: true }).click();
+    await expect(rows.first()).toContainText('Personel 16');
+    await panel.getByRole('button', { name: 'Sonraki', exact: true }).click();
+    await expect(rows).toHaveCount(1);
+    await expect(rows.first()).toContainText('Personel 31');
+    await expect(panel.getByRole('button', { name: 'Sonraki', exact: true })).toBeDisabled();
+    await size.click();
+    await page.getByRole('option', { name: '10', exact: true }).click();
+    await expect(rows).toHaveCount(10);
+    await expect(rows.first()).toContainText('Personel 01');
+    await panel.getByRole('button', { name: 'Sonraki', exact: true }).click();
+    await expect(rows.first()).toContainText('Personel 11');
+    await page.getByRole('button', { name: 'Trend ve Süre Dönemi', exact: true }).click();
+    await page.getByRole('option', { name: 'Son 7 Gün', exact: true }).click();
+    await expect(rows.first()).toContainText('Personel 01');
+    await expect(rows).toHaveCount(10);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    await panel.screenshot({ path: `.local/team-pagination-${theme}-${width}.png` });
+    staffCount = 0;
+    await page.getByRole('button', { name: 'Trend ve Süre Dönemi', exact: true }).click();
+    await page.getByRole('option', { name: 'Son 90 Gün', exact: true }).click();
+    await expect(panel.getByText('Çalışan bulunamadı.', { exact: true })).toBeVisible();
+    await expect(panel.locator('.management-pagination')).toHaveCount(0);
+  }
+});
+
+for (const theme of ['dark', 'light']) test('subscription plan actions expand only on phones in ' + theme, async ({ page }) => {
+  await workspace(page, theme);
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/admin/credit-sales');
+    const card = page.locator('.credit-admin-plans article').first();
+    const edit = card.getByRole('button', { name: 'Düzenle', exact: true });
+    const remove = card.locator('.credit-plan-delete');
+    const toggle = card.locator('.credit-plan-details-toggle');
+    await expect(card.locator('strong')).toBeVisible();
+    await expect(card.locator('.credit-plan-state')).toBeVisible();
+    if (width <= 390) {
+      await expect(edit).toBeHidden();
+      await expect(remove).toBeHidden();
+      await toggle.focus();
+      await page.keyboard.press('Space');
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      await expect(edit).toBeVisible();
+      await expect(remove).toBeVisible();
+      const editBox = (await edit.boundingBox())!;
+      const deleteBox = (await remove.boundingBox())!;
+      expect(editBox.y).toBeCloseTo(deleteBox.y, 0);
+      expect(editBox.y).toBeGreaterThanOrEqual((await toggle.boundingBox())!.y + (await toggle.boundingBox())!.height);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+      if (width === 390) await card.screenshot({ path: `.local/mobile-plan-details-${theme}.png` });
+      await toggle.click();
+      await expect(edit).toBeHidden();
+      await expect(remove).toBeHidden();
+    } else {
+      await expect(toggle).toBeHidden();
+      await expect(edit).toBeVisible();
+      await expect(remove).toBeVisible();
+    }
+  }
+});
+
+for (const theme of ['dark', 'light']) test('category heading shares the page background in ' + theme, async ({ page }) => {
+  await workspace(page, theme);
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/admin/integrations/channels');
+    const reference = (await page.locator('.integrations-page > .page-heading').boundingBox())!;
+    for (const route of ['/admin/tags', '/admin/tags/skills']) {
+      await page.goto(route);
+      const header = page.locator('.category-hub > .guide-hub-header');
+      await expect(header).toBeVisible();
+      await expect(header).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await expect(header).toHaveCSS('border-bottom-width', '0px');
+      const box = (await header.boundingBox())!;
+      expect(box.x).toBeCloseTo(reference.x, 0);
+      expect(box.width).toBeCloseTo(reference.width, 0);
+      const tabs = (await page.locator('.category-hub .guide-hub-tabs').boundingBox())!;
+      const content = (await page.locator('.category-hub .guide-hub-content > .page').boundingBox())!;
+      expect(tabs.x).toBeCloseTo(content.x, 0);
+      expect(tabs.width).toBeCloseTo(content.width, 0);
+    }
+  }
+});
+
+test('dark agreement actions and inbox fields match shared controls', async ({ page }) => {
+  await workspace(page, 'dark');
+  await page.route('**/api/v1/customers/customer/agreements', route => route.fulfill({ json: { data: {
+    customer: { id: 'customer', name: 'Örnek Müşteri' }, children: [], parent: null, availableCredits: 10,
+    agreements: [{ id: 'agreement', name: 'Destek Paketi', customerId: 'customer', customer: { name: 'Örnek Müşteri' }, state: 'ACTIVE', type: 'MONTHLY', startsOn: '2026-12-01', endsOn: '2027-01-01', credits: 10, usedCredits: 0, remainingCredits: 10 }],
+  } } }));
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/admin/conversations');
+    if (width === 390) await page.getByRole('button', { name: 'Gelen Kutusu Filtreleri', exact: true }).click();
+    const count = page.getByRole('button', { name: 'Kayıt Sayısı', exact: true });
+    const color = await count.evaluate(el => getComputedStyle(el).color);
+    for (const name of ['Kaynak Siteye Göre Filtrele', 'Duruma Göre Filtrele', 'Önceliğe Göre Filtrele']) {
+      const field = page.getByRole('button', { name, exact: true });
+      await expect(field).toHaveCSS('color', color);
+      await expect(field).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    }
+    await page.screenshot({ path: `.local/dark-inbox-controls-${width}.png`, fullPage: true });
+    await page.goto('/admin/customers/customer?section=agreements');
+    const edit = page.locator('.agreement-edit-button');
+    const remove = page.locator('.agreement-delete-button');
+    await expect(edit).toHaveCSS('border-top-width', '1px');
+    await expect(edit).toHaveCSS('background-color', 'rgb(34, 45, 52)');
+    await expect(remove).toHaveCSS('border-top-width', '1px');
+    await expect(remove).toHaveCSS('background-color', 'rgb(56, 39, 37)');
+    await page.screenshot({ path: `.local/dark-agreement-controls-${width}.png`, fullPage: true });
+  }
+});
+
+test('light theme inbox and customer actions use neutral controls', async ({ page }) => {
+  await workspace(page, 'light');
+  const neutral = 'rgb(32, 54, 71)';
+  await page.route('**/api/v1/customers/customer/agreements', route => route.fulfill({ json: { data: {
+    customer: { id: 'customer', name: 'Örnek Müşteri' }, children: [], parent: null, availableCredits: 10,
+    agreements: [{ id: 'agreement', name: 'Destek Paketi', customerId: 'customer', customer: { name: 'Örnek Müşteri' }, state: 'ACTIVE', type: 'MONTHLY', startsOn: '2026-12-01', endsOn: '2027-01-01', credits: 10, usedCredits: 0, remainingCredits: 10 }],
+  } } }));
+  await page.route('**/api/v1/customers/customer/agreements/credit-history?**', route => route.fulfill({ json: {
+    data: [], people: [], agreements: [], summary: { net: 0, spent: 0, returned: 0, tickets: 0 }, pagination: { page: 1, total: 0, totalPages: 1 },
+  } }));
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/admin/conversations');
+    if (width === 390) await page.getByRole('button', { name: 'Gelen Kutusu Filtreleri', exact: true }).click();
+    for (const control of await page.locator('.ticket-panel .filters .styled-dropdown-trigger').all()) await expect(control).toHaveCSS('color', neutral);
+    await expect(page.getByRole('button', { name: 'Talepleri Sil', exact: true })).toHaveCSS('color', neutral);
+    await page.goto('/admin/customers');
+    if (width === 390) await page.getByRole('button', { name: 'Filtreler', exact: true }).click();
+    await expect(page.locator('.customer-bulk-delete-button')).toHaveCSS('color', neutral);
+    await page.goto('/admin/customers/customer?section=agreements');
+    const edit = page.locator('.agreement-edit-button');
+    await expect(edit).toBeVisible();
+    await expect(edit).toHaveCSS('border-top-style', 'solid');
+    await expect(edit).toHaveCSS('border-top-width', '1px');
+    await expect(edit).toHaveCSS('color', neutral);
+    await expect(page.locator('.agreement-delete-button')).toHaveCSS('background-color', 'rgb(255, 245, 242)');
+    await page.goto('/admin/customers/customer?section=history');
+    if (width === 390) await page.getByRole('button', { name: 'Kredi Hareketi Filtreleri', exact: true }).click();
+    for (const name of ['Excel indir', 'Filtreleri temizle']) {
+      const button = page.getByRole('button', { name, exact: true });
+      await expect(button).toBeVisible();
+      await expect(button).toHaveCSS('color', neutral);
+      await expect(button).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    }
+    await page.screenshot({ path: `.local/light-customer-actions-${width}.png`, fullPage: true });
+  }
+});
+
+test('project status stays visible outside mobile details', async ({ page }) => {
+  await workspace(page);
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/admin/websites');
+    const row = page.locator('.projects-table tbody tr').first();
+    const status = row.locator('td[data-label="Durum"]');
+    if (width <= 390) {
+      await expect(status).toBeVisible();
+      await expect(row.locator('.responsive-primary')).toBeVisible();
+      const toggle = row.locator('.staff-row-toggle');
+      await toggle.click();
+      await expect(status).toBeVisible();
+      await toggle.click();
+      await expect(status).toBeVisible();
+    } else await expect(status).toBeVisible();
+  }
+});
+
+test('currency status stays beside the rate outside mobile details', async ({ page }) => {
+  await workspace(page);
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/admin/settings/currencies');
+    const row = page.locator('.currency-list-card tbody tr').last();
+    const status = row.getByRole('switch');
+    if (width <= 390) {
+      await expect(status).toBeVisible();
+      const statusBox = (await row.locator('[data-label="Durum"]').boundingBox())!;
+      const rateBox = (await row.locator('[data-label="Kur (TL)"]').boundingBox())!;
+      expect(Math.abs(statusBox.y + statusBox.height / 2 - rateBox.y - rateBox.height / 2)).toBeLessThan(2);
+      expect(statusBox.x + statusBox.width).toBeLessThanOrEqual(rateBox.x);
+      await expect(row.locator('[data-label="Kur (TL)"]')).toBeVisible();
+      const toggle = row.locator('.staff-row-toggle');
+      await toggle.click();
+      await expect(status).toBeVisible();
+      const code = (await row.locator('[data-label="Kısa Adı"]').boundingBox())!;
+      const rateType = (await row.locator('[data-label="Kur Tipi"]').boundingBox())!;
+      expect(code.y).toBeCloseTo(rateType.y, 0);
+      expect(code.x + code.width).toBeLessThanOrEqual(rateType.x);
+      const automatic = (await row.locator('[data-label="Oto Güncelleme"]').boundingBox())!;
+      const actions = (await row.locator('.responsive-command').boundingBox())!;
+      await expect(row.locator('.currency-refresh-inline')).toBeHidden();
+      const refresh = row.locator('.responsive-command .currency-refresh-action');
+      await expect(refresh).toBeVisible();
+      const edit = row.getByRole('button', { name: 'Euro düzenle', exact: true });
+      expect((await refresh.boundingBox())!.y).toBeCloseTo((await edit.boundingBox())!.y, 0);
+      expect((await refresh.boundingBox())!.y).toBeCloseTo((await row.getByRole('button', { name: 'Euro sil', exact: true }).boundingBox())!.y, 0);
+      expect(Math.max(automatic.y, actions.y)).toBeLessThan(Math.min(automatic.y + automatic.height, actions.y + actions.height));
+      expect((await row.boundingBox())!.height).toBeLessThan(300);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+      if (width === 390) await row.screenshot({ path: '.local/currency-mobile-compact-details.png' });
+      await toggle.click();
+      await expect(status).toBeVisible();
+    } else await expect(status).toBeVisible();
+  }
+});
+
+for (const theme of ['dark', 'light']) test('staff credit usage has expandable mobile cards in ' + theme, async ({ page }) => {
+  await workspace(page, theme);
+  await page.route('**/api/v1/reports/credit-usage?**', route => route.fulfill({ json: {
+    totalCredits: 101, staff: [], pagination: { page: 1, total: 1, totalPages: 1 },
+    data: [{ id: 'usage', credits: 101, createdAt: '2026-12-01T10:00:00Z', actor: { id: 'person', name: 'Uzun İsimli Destek Personeli' }, agreement: { name: 'Yıllık Teknik Destek Anlaşması' }, conversation: { id: 'ticket', number: 136, subject: 'Uzun açıklamalı destek talebi', customer: { name: 'Uzun İsimli Örnek Müşteri' }, department: { name: 'Teknik Destek' } } }],
+  } }));
+  for (const width of [320, 390, 640, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/admin/reports');
+    const panel = page.locator('.report-credit-usage');
+    const row = panel.locator('tbody tr').first();
+    await expect(row.getByRole('link', { name: '#TK-00136', exact: true })).toBeVisible();
+    if (width <= 640) {
+      await expect(row.locator('.responsive-detail').first()).toBeHidden();
+      await expect(row.locator('.report-credit-amount')).toBeVisible();
+      await row.locator('.staff-row-toggle').click();
+      await expect(row.getByRole('button', { name: /kişi raporunu aç/ })).toBeVisible();
+      await expect(row.getByText('Yıllık Teknik Destek Anlaşması', { exact: true })).toBeVisible();
+      const usage = (await panel.getByRole('button', { name: 'Kredi Kullanımı Filtresi', exact: true }).boundingBox())!;
+      const count = (await panel.getByRole('button', { name: 'Kredi Kayıt Sayısı', exact: true }).boundingBox())!;
+      expect(usage.y).toBeCloseTo(count.y, 0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+      expect(await panel.locator('.report-credit-table-wrap').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+      if (width === 390) await panel.screenshot({ path: `.local/staff-credit-mobile-${theme}.png` });
+    } else {
+      await expect(panel.locator('thead')).toBeVisible();
+      await expect(row.locator('.staff-row-toggle')).toBeHidden();
+    }
+  }
+});
+
+for (const theme of ['dark', 'light']) test('team performance cards fit their panel in ' + theme, async ({ page }) => {
+  await workspace(page, theme);
+  await page.route('**/api/v1/reports?**', route => route.fulfill({ json: { data: {
+    period: { from: '2026-11-01', to: '2026-12-01' }, total: 3,
+    statuses: { OPEN: 2, RESOLVED: 1 }, priorities: {}, departments: [], daily: [],
+    firstResponseMinutes: 20, resolutionMinutes: null,
+    staff: [{ id: 'person', name: 'Uzun İsimli Destek Personeli', email: 'uzun.personel.adresi@example.test', assigned: 3, resolved: 1, departmentIds: [], statuses: { OPEN: 2, RESOLVED: 1 }, firstResponseMinutes: 20 }],
+  } } }));
+  for (const width of [320, 390, 640, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/admin/reports');
+    const table = page.locator('.report-team-table');
+    const row = table.locator('tbody tr').first();
+    await expect(row).toBeVisible();
+    if (width <= 640) {
+      const toggle = row.locator('.report-team-toggle');
+      await expect(row.locator('td').nth(1)).toBeHidden();
+      await toggle.focus();
+      await page.keyboard.press('Space');
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      await expect(row.locator('td').nth(1)).toBeVisible();
+      const panel = (await table.locator('xpath=../..').boundingBox())!;
+      const box = (await row.boundingBox())!;
+      expect(box.x - panel.x).toBeGreaterThanOrEqual(17);
+      expect(panel.x + panel.width - box.x - box.width).toBeGreaterThanOrEqual(17);
+      const cells = row.locator('td');
+      await row.hover();
+      for (const cell of await cells.all()) await expect(cell).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      for (const cell of await cells.all()) await expect(cell).toHaveCSS('padding-left', '0px');
+      const assigned = (await cells.nth(1).boundingBox())!;
+      const resolved = (await cells.nth(2).boundingBox())!;
+      expect(assigned.y).toBeCloseTo(resolved.y, 0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+      if (width === 390) await table.locator('xpath=../..').screenshot({ path: `.local/team-performance-${theme}.png` });
+      await toggle.click();
+      await expect(row.locator('td').nth(1)).toBeHidden();
+    } else {
+      await expect(table.locator('thead')).toBeVisible();
+      await expect(row.locator('.report-team-toggle')).toBeHidden();
+      await expect(row.locator('td').nth(1)).toBeVisible();
+    }
+  }
+});
+
 test('department actions share the status row on phones', async ({ page }) => {
   await workspace(page);
   for (const width of [320, 390]) {
@@ -9,7 +320,7 @@ test('department actions share the status row on phones', async ({ page }) => {
     const actions = row.locator('.responsive-command');
     await expect(actions).toBeHidden();
     const toggle = (await row.locator('.staff-row-toggle').boundingBox())!;
-    await expect(row.locator('.responsive-summary[data-label="Durum"]')).toBeHidden();
+    await expect(row.locator('.responsive-summary[data-label="Durum"]')).toBeVisible();
     await row.locator('.staff-row-toggle').click();
     await expect(actions).toBeVisible();
     const status = (await row.locator('.responsive-summary[data-label="Durum"]').boundingBox())!;
@@ -20,7 +331,7 @@ test('department actions share the status row on phones', async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
     if (width === 390) await row.screenshot({ path: '.local/department-mobile-inline-actions.png' });
     await row.locator('.staff-row-toggle').click();
-    await expect(row.locator('.responsive-summary[data-label="Durum"]')).toBeHidden();
+    await expect(row.locator('.responsive-summary[data-label="Durum"]')).toBeVisible();
     await expect(actions).toBeHidden();
   }
 });

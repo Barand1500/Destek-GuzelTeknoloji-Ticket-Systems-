@@ -1,4 +1,59 @@
 /* Shared palette, loaded after component and responsive styles. */
+html:not([data-theme="dark"]) .app-shell .ticket-panel .filters :is(.styled-dropdown-trigger, .styled-dropdown-menu button, .notification-delete-trigger),
+html:not([data-theme="dark"]) .app-shell .customer-search-row .customer-bulk-delete-button {
+  color: var(--ui-text-primary);
+}
+html:not([data-theme="dark"]) .app-shell .company-credit-actions > .button {
+  color: var(--ui-text-primary);
+  background: var(--surface);
+  border-color: var(--ui-border);
+  border-radius: var(--control-radius, 6px);
+}
+html .app-shell .agreement-summary-actions > :is(.agreement-edit-button, .agreement-delete-button) {
+  width: 36px;
+  height: 36px;
+  box-sizing: border-box;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--control-radius, 6px);
+  background: var(--surface);
+  color: var(--ui-text-primary);
+}
+html:not([data-theme="dark"]) .app-shell .agreement-summary-actions > .agreement-delete-button {
+  background: #fff5f2;
+  border-color: #f0d4cf;
+  color: #b34a40;
+}
+html:not([data-theme="dark"]) .app-shell .agreement-summary-actions > .agreement-edit-button:hover,
+html:not([data-theme="dark"]) .app-shell .company-credit-actions > .button:hover:not(:disabled) {
+  background: var(--surface-soft, #f3f6f8);
+}
+html:not([data-theme="dark"]) .app-shell .agreement-summary-actions > .agreement-delete-button:hover {
+  background: #ffe9e4;
+}
+html[data-theme="dark"] .app-shell .agreement-summary-actions > .agreement-edit-button {
+  background: #222d34;
+  border-color: #415765;
+  color: #d7dfe5;
+}
+html[data-theme="dark"] .app-shell .agreement-summary-actions > .agreement-delete-button {
+  background: #382725;
+  border-color: #744b45;
+  color: #ffb5ad;
+}
+html[data-theme="dark"] .app-shell .agreement-summary-actions > .agreement-edit-button:hover:not(:disabled) {
+  background: #2b3d49;
+  border-color: #6c94ae;
+  color: #f2f7fa;
+}
+html[data-theme="dark"] .app-shell .agreement-summary-actions > .agreement-delete-button:hover:not(:disabled) {
+  background: #51302b;
+  border-color: #bd7067;
+  color: #ffd8d3;
+}
+html[data-theme="dark"] .app-shell .ticket-panel .filters .styled-dropdown-trigger {
+  color: var(--ui-text-secondary);
+  background: transparent;
+}
 html { --credit-color: #b45309; }
 html[data-theme="dark"] { --credit-color: #fb923c; }
 :root .app-shell .field-warning-icon {

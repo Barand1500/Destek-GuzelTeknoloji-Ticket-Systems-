@@ -26,6 +26,8 @@ import { Dashboard } from "./pages/Dashboard";
 import { GuideHubPage } from "./pages/GuideHub";
 import { IntegrationsHubPage } from "./pages/IntegrationsHub";
 import { SurveysPage } from "./pages/Surveys";
+import { TicketRatingPreview } from './features/feedback/TicketRatingPreview';
+import { PublicTicketFeedback } from './features/feedback/TicketFeedback';
 import { Realtime } from "./components/Realtime";
 import { LicenseGate } from "./components/LicenseGate";
 import { RequireRole } from "./components/RequireRole";
@@ -95,6 +97,8 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
           <Route path="/" element={<Navigate to="/auth" replace />} />
           <Route path="/form/destek" element={<FormPortal />} /><Route path="/form/talep" element={<FormPortal />} /><Route path="/form/hesap/*" element={<FormPortal />} />
           <Route path="/auth" element={<AuthPage />} />
+          {import.meta.env.DEV && <Route path="/degerlendir/onizleme" element={<TicketRatingPreview />} />}
+          <Route path="/degerlendir/:token" element={<PublicTicketFeedback />} />
           <Route path="/register" element={<Navigate to="/auth" replace />} />
           <Route element={<Layout />}>
             <Route element={<RequireRole roles={["CUSTOMER"]} />}>

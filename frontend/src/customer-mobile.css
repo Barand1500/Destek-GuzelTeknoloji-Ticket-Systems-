@@ -5,7 +5,7 @@
 .customer-tab-short,
 .customer-filter-toggle { display: none; }
 .customer-filter-search-row { display: contents; }
-.customer-filter-search-row > .management-search { margin-bottom: 0; }
+.customer-filter-search-row > .management-search { margin-bottom: 0; flex: 1 1 240px; min-width: 180px; }
 
 @media (max-width: 640px) {
   .customer-workspace .mobile-workspace-bar { min-height: 60px; padding: 8px 14px; }

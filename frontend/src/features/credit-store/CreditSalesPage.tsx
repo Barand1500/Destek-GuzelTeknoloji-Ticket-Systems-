@@ -41,6 +41,7 @@ const emptyPlan = {
   currency: "TRY" as Currency,
 };
 export function CreditSalesPage() {
+  const [expandedPlans, setExpandedPlans] = useState<Record<string, boolean>>({});
   const [params, setParams] = useSearchParams();
   const ordersVisible = params.get("view") === "orders";
   const subscriptionsVisible = params.get("view") === "subscriptions";
@@ -443,7 +444,7 @@ export function CreditSalesPage() {
           {deleteTarget && <DeleteModal title="Abonelik Planını Sil" pending={removePlan.isPending} onClose={() => setDeleteTarget(null)} onConfirm={() => removePlan.mutate(deleteTarget.id)} error={<ErrorMessage error={removePlan.error} />}><p><strong>{deleteTarget.name}</strong> silinecek. Mevcut siparişler, abonelikler ve alınmış krediler korunur.</p></DeleteModal>}
           <div className="credit-admin-plans">
             {query.data?.plans.map((item) => (
-              <article key={item.id}>
+              <article key={item.id} className={expandedPlans[item.id] ? 'credit-plan-expanded' : undefined}>
                 <Coins size={20} />
                 <div>
                   <strong>{item.name}</strong>
@@ -459,6 +460,13 @@ export function CreditSalesPage() {
                 >
                   {item.active ? "Görünür" : "Gizli"}
                 </span>
+                {editable && <button
+                  type="button"
+                  className="staff-row-toggle credit-plan-details-toggle"
+                  aria-label={item.name + ' plan detayları'}
+                  aria-expanded={Boolean(expandedPlans[item.id])}
+                  onClick={() => setExpandedPlans(current => ({ ...current, [item.id]: !current[item.id] }))}
+                >Detaylar <span aria-hidden="true">{expandedPlans[item.id] ? '−' : '+'}</span></button>}
                 {editable && (
                   <button
                     className="button secondary"
