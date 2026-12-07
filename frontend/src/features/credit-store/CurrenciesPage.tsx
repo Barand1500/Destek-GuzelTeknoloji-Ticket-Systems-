@@ -42,7 +42,7 @@ const defaultNameFor = (code: Currency) => {
 
 export function CurrenciesPage() {
   const { user } = useAuth();
-  const editable = hasPermission(user, 'integrations.update');
+  const editable = hasPermission(user, 'currencies.update');
   const client = useQueryClient();
   const [search, setSearch] = useState('');
   const [modalMode, setModalMode] = useState<'create' | 'edit' | null>(null);

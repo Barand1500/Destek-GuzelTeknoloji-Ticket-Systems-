@@ -27,7 +27,7 @@ function loadVisible(): string[] {
 
 export function PaymentSettingsPage() {
   const { user } = useAuth();
-  const editable = hasPermission(user, 'integrations.update');
+  const editable = hasPermission(user, 'payments.update');
   const [visibleIds, setVisibleIds] = useState<string[]>(loadVisible);
   const [selectedId, setSelectedId] = useState('');
   const [toast, setToast] = useState('');

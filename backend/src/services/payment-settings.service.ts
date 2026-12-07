@@ -15,7 +15,7 @@ export const paymentSettingsInput = z.object({
   apiKey: z.string().trim().max(512).optional(), secretKey: z.string().trim().max(512).optional(),
 }).strict();
 export function paymentStaff(actor: Actor, edit = false) {
-  if (actor.role === 'CUSTOMER' || !can(actor, edit ? 'integrations.update' : 'integrations.view'))
+  if (actor.role === 'CUSTOMER' || !can(actor, edit ? 'payments.update' : 'payments.view'))
     throw new AppError(403, 'FORBIDDEN', 'Ödeme ayarları için yetkiniz yok.');
 }
 export async function paymentAvailability() {

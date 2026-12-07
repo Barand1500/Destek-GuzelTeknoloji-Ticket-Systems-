@@ -7,7 +7,7 @@ import { publishChange } from "./events.service.js";
 function allowed(actor: Actor, write = false) {
   if (
     actor.role === "CUSTOMER" ||
-    !can(actor, write ? "integrations.update" : "integrations.view")
+    !can(actor, write ? "creditSales.update" : "creditSales.view")
   )
     throw new AppError(403, "FORBIDDEN", "Paket dönemleri için yetkiniz yok.");
 }

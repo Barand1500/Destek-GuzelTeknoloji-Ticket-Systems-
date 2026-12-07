@@ -150,7 +150,7 @@ test('cancellation does not expose other accounts or mutate paid orders; staff n
  await assert.rejects(cancelCreditOrder(actor, 'other-order'), { code: 'ORDER_NOT_FOUND' });
  row = { ...row, customerId: actor.id, status: 'PAID' };
  await assert.rejects(cancelCreditOrder(actor, 'other-order'), { code: 'ORDER_NOT_PENDING' });
- const viewer = { ...actor, role: 'AGENT' as const, rolePermissions: ['integrations.view'] };
+ const viewer = { ...actor, role: 'AGENT' as const, rolePermissions: ['creditSales.view'] };
  await assert.rejects(cancelCreditOrder(viewer, 'other-order', true), { code: 'FORBIDDEN' });
  await assert.rejects(listCreditOrders({ ...viewer, rolePermissions: [] }, { page: 1, limit: 20 }, true), { code: 'FORBIDDEN' });
 });

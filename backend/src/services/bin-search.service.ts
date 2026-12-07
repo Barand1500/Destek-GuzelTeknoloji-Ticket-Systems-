@@ -20,7 +20,7 @@ const brandFor = (issuer: string) => {
 };
 
 export async function searchBinRecords(actor: Actor, raw: unknown) {
-  if (actor.role === 'CUSTOMER' || !can(actor, 'integrations.view'))
+  if (actor.role === 'CUSTOMER' || !can(actor, 'payments.view'))
     throw new AppError(403, 'FORBIDDEN', 'BIN kayıtları için yetkiniz yok.');
   const { search } = binSearchInput.parse(raw);
   const digits = /^\d{2,8}$/.test(search);

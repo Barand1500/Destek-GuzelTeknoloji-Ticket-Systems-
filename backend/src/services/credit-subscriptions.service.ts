@@ -21,7 +21,7 @@ export const subscriptionListInput = paginationSchema.extend({
   status: z.enum(['AWAITING_CONSENT', 'AWAITING_PAYMENT', 'ACTIVE', 'PAST_DUE', 'STOPPED']).optional(),
 });
 function staff(actor: Actor, edit = false) {
-  if (actor.role === 'CUSTOMER' || !can(actor, edit ? 'integrations.update' : 'integrations.view'))
+  if (actor.role === 'CUSTOMER' || !can(actor, edit ? 'creditSales.update' : 'creditSales.view'))
     throw new AppError(403, 'FORBIDDEN', 'Abonelikleri yönetme yetkiniz yok.');
 }
 const safeFields = {

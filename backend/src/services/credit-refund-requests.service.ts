@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { db } from '../config/db.js';
 import type { Actor } from '../types/express.js';
 import { AppError } from '../utils/errors.js';
-import { paymentStaff } from './payment-settings.service.js';
+import { creditSalesStaff } from './credit-sales-permissions.js';
 import { publishChange } from './events.service.js';
 
 const reasonInput = z.object({ reason: z.string().trim().min(3).max(500) }).strict();
@@ -12,7 +12,7 @@ export async function requestCreditRefund(_actor: Actor, _orderId: string, _raw:
  throw new AppError(403, 'CUSTOMER_REFUND_REQUEST_DISABLED', 'Müşteri panelinden iade talebi oluşturulamaz.');
 }
 export async function rejectCreditRefundRequest(actor: Actor, orderId: string, raw: unknown) {
- paymentStaff(actor, true);
+ creditSalesStaff(actor, true);
  const input = reasonInput.parse(raw);
  await db.$transaction(async tx => {
   const order = await tx.creditOrder.findUnique({ where: { id: orderId } });

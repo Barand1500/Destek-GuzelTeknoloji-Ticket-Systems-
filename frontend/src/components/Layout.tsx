@@ -349,7 +349,7 @@ function WorkspaceLayout() {
         : "Destek çalışma alanı";
   const showSettings = user.role !== "CUSTOMER" && (
     (user.role === "ADMIN" && !user.accessRole) ||
-    ["websites.view", "tags.view", "reports.view", "integrations.view", "response.view", "guide.view", "surveys.view", "skills.view"].some(permission => hasPermission(user, permission))
+    ["websites.view", "tags.view", "reports.view", "integrations.view", "creditSales.view", "payments.view", "currencies.view", "response.view", "guide.view", "surveys.view", "skills.view"].some(permission => hasPermission(user, permission))
   );
   return (
     <div className={`app-shell ${user.role === 'CUSTOMER' ? 'customer-workspace' : 'staff-workspace'}${mobileMenuOpen ? ' mobile-menu-open' : ''}`}>

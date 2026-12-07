@@ -2,21 +2,21 @@ import { z } from 'zod';
 import { db } from '../config/db.js';
 import type { Actor } from '../types/express.js';
 import { AppError } from '../utils/errors.js';
-import { paymentStaff } from './payment-settings.service.js';
+import { creditSalesStaff } from './credit-sales-permissions.js';
 import { reconcileIyzicoSession } from './iyzico-payments.service.js';
 import { reconcileAkbankSession } from './akbank-payments.service.js';
 import { reconcileNestpaySession } from './nestpay-payments.service.js';
 import { allPaymentProviderIds, isNestpayProvider } from './payment-gateways.catalog.js';
 
 export async function pendingPaymentReviews(actor: Actor, orderId?: string) {
-  paymentStaff(actor);
+  creditSalesStaff(actor);
   const where = { provider: { in: allPaymentProviderIds }, status: 'PENDING', ...(orderId ? { orderId } : { createdAt: { lte: new Date(Date.now() - 15 * 60_000) } }) };
   const [total, data] = await Promise.all([db.creditPaymentAttempt.count({ where }), db.creditPaymentAttempt.findMany({ where, take: 50, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     select: { id: true, createdAt: true, failureCode: true, order: { select: { number: true, name: true, total: true, currency: true } } } })]);
   return { total, data: data.map(v => ({ ...v, order: { ...v.order, total: v.order.total.toFixed(2) } })) };
 }
 export async function checkPaymentReview(actor: Actor, id: string) {
-  paymentStaff(actor, true);
+  creditSalesStaff(actor, true);
   const session = await db.paymentCheckoutSession.findUnique({ where: { attemptId: id } });
   const attempt = await db.creditPaymentAttempt.findUnique({ where: { id } });
   if (!attempt) throw new AppError(404, 'PAYMENT_NOT_FOUND', 'Ödeme kaydı bulunamadı.');
@@ -40,7 +40,7 @@ export async function checkPaymentReview(actor: Actor, id: string) {
 
 /** Explicit operator recovery for an ambiguous transport/crash, after external merchant confirmation. */
 export async function closeUnchargedPayment(actor: Actor, id: string, raw: unknown) {
-  paymentStaff(actor, true);
+  creditSalesStaff(actor, true);
   const input = z.object({ confirmedNoCharge: z.literal(true), providerReference: z.string().trim().min(10).max(500) }).strict().parse(raw);
   try { await checkPaymentReview(actor, id); }
   catch (error) { if (!(error instanceof AppError) || !['PAYMENT_UNCERTAIN', 'PAYMENT_KEY_UNAVAILABLE'].includes(error.code)) throw error; }

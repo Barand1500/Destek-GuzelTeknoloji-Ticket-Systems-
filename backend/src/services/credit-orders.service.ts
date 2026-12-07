@@ -68,7 +68,7 @@ const json = <
 function staff(actor: Actor, edit = false) {
   if (
     actor.role === "CUSTOMER" ||
-    !can(actor, edit ? "integrations.update" : "integrations.view")
+    !can(actor, edit ? "creditSales.update" : "creditSales.view")
   )
     throw new AppError(403, "FORBIDDEN", "Siparişler için yetkiniz yok.");
 }

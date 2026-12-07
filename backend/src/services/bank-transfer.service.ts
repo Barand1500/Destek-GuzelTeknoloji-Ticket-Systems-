@@ -6,7 +6,7 @@ import { AppError } from '../utils/errors.js';
 import { creditStoreOwner } from './credit-store.service.js';
 import { billingToday } from './credit-billing.js';
 import { refreshPackageStart } from './credit-package-schedule.js';
-import { paymentStaff } from './payment-settings.service.js';
+import { creditSalesStaff } from './credit-sales-permissions.js';
 import { settleVerifiedCreditPayment } from './credit-subscriptions.service.js';
 import { publishChange } from './events.service.js';
 
@@ -56,7 +56,7 @@ export async function requestBankTransfer(actor: Actor, orderId: string, raw: un
 }
 
 export async function approveBankTransfer(actor: Actor, orderId: string) {
-  paymentStaff(actor, true);
+  creditSalesStaff(actor, true);
   const attempt = await db.creditPaymentAttempt.findFirst({
     where: { orderId, provider: 'bank_transfer', status: 'PENDING' },
     include: { order: true },
@@ -86,7 +86,7 @@ export async function approveBankTransfer(actor: Actor, orderId: string) {
 }
 
 export async function rejectBankTransfer(actor: Actor, orderId: string, raw: unknown) {
-  paymentStaff(actor, true);
+  creditSalesStaff(actor, true);
   const input = rejectSchema.parse(raw ?? {});
   const attempt = await db.creditPaymentAttempt.findFirst({
     where: { orderId, provider: 'bank_transfer', status: 'PENDING' },

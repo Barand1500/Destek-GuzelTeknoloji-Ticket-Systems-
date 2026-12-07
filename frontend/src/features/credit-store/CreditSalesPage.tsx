@@ -48,7 +48,7 @@ export function CreditSalesPage() {
   const { user } = useAuth(),
     client = useQueryClient();
   const periodWrites = useIsMutating({ mutationKey: ["credit-sales-periods"] });
-  const editable = hasPermission(user, "integrations.update");
+  const editable = hasPermission(user, "creditSales.update");
   const query = useQuery({
     queryKey: ["credit-sales"],
     queryFn: async () =>

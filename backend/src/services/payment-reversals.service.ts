@@ -4,7 +4,7 @@ import { requestAkbankInstructionStop } from './akbank-recurring-state.js';
 import { Prisma } from '../generated/prisma/client.js';
 import type { Actor } from '../types/express.js';
 import { AppError } from '../utils/errors.js';
-import { paymentStaff } from './payment-settings.service.js';
+import { creditSalesStaff } from './credit-sales-permissions.js';
 import { openPayment } from './payment-secrets.js';
 import type { AkbankConfig } from './akbank-client.js';
 import { dispatchAkbankReversal, reconcileAkbankReversal } from './akbank-reversals.js';
@@ -34,7 +34,7 @@ export function refundValue(total: string, originalCredits: number, previousCred
 }
 
 export async function reversalSummary(actor: Actor, orderId: string, admin = true) {
-  if (admin) paymentStaff(actor);
+  if (admin) creditSalesStaff(actor);
   const order = await db.creditOrder.findUnique({ where: { id: orderId }, include: { grantedAgreement: true, refundRequest: true } });
   if (!order || (!admin && (actor.role !== 'CUSTOMER' || actor.id !== order.customerId))) throw new AppError(404, 'ORDER_NOT_FOUND', 'Sipariş bulunamadı.');
   const data = await db.paymentReversal.findMany({ where: { orderId }, select: safeSelect, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 100 });
@@ -51,7 +51,7 @@ export async function reversalSummary(actor: Actor, orderId: string, admin = tru
 
 export async function startPaymentReversal(actor: Actor, orderId: string, raw: unknown, admin = true) {
   if (!admin) throw new AppError(403, 'CUSTOMER_REVERSAL_DISABLED', 'İptal ve iade işlemlerini yalnızca yönetici yapabilir.');
-  if (admin) paymentStaff(actor, true);
+  if (admin) creditSalesStaff(actor, true);
   const input = admin ? inputSchema.parse(raw) : { ...customerInputSchema.parse(raw), kind: 'REFUND' as 'REFUND' | 'CANCEL', credits: 0 };
   const prepared = await db.$transaction(async tx => {
     const initial = await tx.creditOrder.findUnique({ where: { id: orderId } });
@@ -167,7 +167,7 @@ async function finishPaymentReversal(id: string, success: boolean, reference: st
 }
 
 export async function closeUnrefundedReversal(actor: Actor, id: string, raw: unknown) {
-  paymentStaff(actor, true);
+  creditSalesStaff(actor, true);
   const input = z.object({ confirmedNoRefund: z.literal(true), providerReference: z.string().trim().min(10).max(500) }).strict().parse(raw);
   try { await reconcilePaymentReversal(id); }
   catch (error) { if (!(error instanceof AppError) || !['PAYMENT_UNCERTAIN', 'PAYMENT_KEY_UNAVAILABLE'].includes(error.code)) throw error; }

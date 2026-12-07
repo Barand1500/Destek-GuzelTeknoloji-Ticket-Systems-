@@ -3,7 +3,8 @@ import { db } from '../config/db.js';
 import { Prisma } from '../generated/prisma/client.js';
 import type { Actor } from '../types/express.js';
 import { AppError } from '../utils/errors.js';
-import { paymentStaff } from './payment-settings.service.js';
+import { can } from './permissions.js';
+
 import {
   assertSafeRateUrl,
   DEFAULT_TCMB_URL,
@@ -15,6 +16,12 @@ import {
   type RateType,
   type SupportedCurrency,
 } from './tcmb-rates.service.js';
+
+function currencyStaff(actor: Actor, edit = false) {
+  if (actor.role === 'CUSTOMER' || !can(actor, edit ? 'currencies.update' : 'currencies.view')) {
+    throw new AppError(403, 'FORBIDDEN', 'Para birimleri için yetkiniz yok.');
+  }
+}
 
 export type CurrencyRecord = {
   code: SupportedCurrency;
@@ -90,7 +97,7 @@ export async function getCurrencyOverride(code: string): Promise<RateOverride | 
 }
 
 export async function listCurrencies(actor: Actor) {
-  paymentStaff(actor);
+  currencyStaff(actor);
   const rows = await loadStored();
   // Populate live display rate for auto-updating rows that have not been refreshed yet.
   const needsLive = rows.some(r => r.code !== 'TRY' && r.autoUpdate);
@@ -108,7 +115,7 @@ export async function listCurrencies(actor: Actor) {
 }
 
 export async function saveCurrency(actor: Actor, raw: unknown) {
-  paymentStaff(actor, true);
+  currencyStaff(actor, true);
   const input = currencySchema.parse(raw);
   const isTry = input.code === 'TRY';
   const normalizedRate = isTry
@@ -147,7 +154,7 @@ export async function saveCurrency(actor: Actor, raw: unknown) {
 }
 
 export async function refreshCurrencyRate(actor: Actor, code: string) {
-  paymentStaff(actor, true);
+  currencyStaff(actor, true);
   const rows = await loadStored();
   const targets = code === 'ALL' ? rows.filter(r => r.code !== 'TRY') : rows.filter(r => r.code === code && r.code !== 'TRY');
   if (!targets.length) throw new AppError(404, 'CURRENCY_NOT_FOUND', 'Güncellenecek para birimi bulunamadı.');
@@ -164,7 +171,7 @@ export async function refreshCurrencyRate(actor: Actor, code: string) {
 }
 
 export async function deleteCurrency(actor: Actor, code: string) {
-  paymentStaff(actor, true);
+  currencyStaff(actor, true);
   if (code === 'TRY') throw new AppError(400, 'CANNOT_DELETE_TRY', 'Türk Lirası (TRY) silinemez.');
   const rows = await loadStored();
   const next = rows.filter(item => item.code !== code);
