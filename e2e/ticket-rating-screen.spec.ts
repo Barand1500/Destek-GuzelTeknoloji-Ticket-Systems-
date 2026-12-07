@@ -95,6 +95,17 @@ for (const theme of ['light', 'dark']) {
         expect(box.height).toBeGreaterThanOrEqual(44);
       }
       await page.screenshot({ path: `.local/ticket-rating-${theme}-${width}.png`, fullPage: true });
+      await page.getByRole('radio', { name: '4 yıldız · Memnun kaldım', exact: true }).check();
+      await page.getByRole('button', { name: 'Değerlendirmeyi Gönder', exact: true }).click();
+      await expect(page.getByText('4 / 5 yıldız', { exact: true })).toBeVisible();
+      const stars = page.locator('.ticket-rating-result-stars > svg');
+      await expect(stars).toHaveCount(5);
+      const boxes = await Promise.all((await stars.all()).map(star => star.boundingBox()));
+      for (let index = 1; index < boxes.length; index++) {
+        expect(Math.abs(boxes[index]!.y - boxes[0]!.y)).toBeLessThan(1);
+        expect(boxes[index]!.x).toBeGreaterThan(boxes[index - 1]!.x);
+      }
+      await page.screenshot({ path: `.local/ticket-rating-result-${theme}-${width}.png`, fullPage: true });
     }
   });
 }

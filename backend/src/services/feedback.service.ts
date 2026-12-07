@@ -9,8 +9,9 @@ import { can, permissionScope } from './permissions.js';
 import { visibility } from './conversations.service.js';
 import { enqueueOutbound } from './outbound-queue.store.js';
 import { publishChange } from './events.service.js';
-import { feedbackAnswerSchema, feedbackLifetimeMs, feedbackRecipient, feedbackState, feedbackTokenHash, feedbackTokenSchema } from './feedback-policy.js';
+import { feedbackAnswerSchema, feedbackConversationChannel, feedbackLifetimeMs, feedbackRecipient, feedbackState, feedbackTokenHash, feedbackTokenSchema } from './feedback-policy.js';
 import { sealFeedbackInvitation } from './feedback-delivery.js';
+import { ticketNumberSearch } from './conversation-search.js';
 
 const feedbackInclude = {
   conversation: { select: { id: true, number: true, subject: true, status: true, deletedAt: true } },
@@ -41,6 +42,11 @@ export async function createFeedbackOnResolution(tx: Prisma.TransactionClient, a
     conversationId: conversation.id, staffId: conversation.assignedAgentId, staffName: staff.name,
     customerId: conversation.customerId, tokenHash: feedbackTokenHash(token), expiresAt: new Date(Date.now() + feedbackLifetimeMs),
   } });
+  const conversationChannel = feedbackConversationChannel(conversation.channel, conversation.source);
+  if (conversationChannel) {
+    await tx.ticketFeedback.update({ where: { id: created.id }, data: { deliveryChannel: conversationChannel } });
+    return;
+  }
   const form = conversation.channel === 'FORM' ? await tx.formRequest.findUnique({ where: { conversationId: conversation.id } }) : null;
   // Use the actual inbound sender when recorded, including alternate contact addresses.
   const inbound = ['EMAIL', 'SMS', 'WHATSAPP'].includes(conversation.channel) ? await tx.activityLog.findFirst({
@@ -133,7 +139,12 @@ export async function feedbackReports(actor: Actor, q: ReportQuery) {
     scope === 'OWN' ? { staffId: actor.id } : scope === 'DEPARTMENT' ? { staff: { departments: { some: { departmentId: { in: actor.departmentIds } } } } } : {},
     { OR: [{ submittedAt: { gte: from, lte: to } }, { submittedAt: null, createdAt: { gte: from, lte: to } }] },
     ...(q.staffId ? [{ staffId: q.staffId }] : []), ...(q.rating ? [{ rating: q.rating }] : []),
-    ...(q.search ? [{ customer: { is: { OR: [{ name: { contains: q.search } }, { company: { contains: q.search } }] } } }] : []),
+    ...(q.search ? [{ OR: [
+      { customer: { is: { OR: [{ name: { contains: q.search } }, { company: { contains: q.search } }] } } },
+      { staffName: { contains: q.search } },
+      { staff: { is: { name: { contains: q.search } } } },
+      ...ticketNumberSearch(q.search).map(condition => ({ conversation: { is: condition } })),
+    ] }] : []),
   ] };
   return db.$transaction(async tx => {
     const total = await tx.ticketFeedback.count({ where });
@@ -162,7 +173,7 @@ export async function feedbackReports(actor: Actor, q: ReportQuery) {
       data: { rows: rows.map(row => ({ id: row.id, createdAt: row.createdAt, submittedAt: row.submittedAt, expiresAt: row.expiresAt,
         rating: row.rating, comment: row.comment, excludedAt: row.excludedAt, excludedReason: row.excludedReason,
         staff: { id: row.staffId, name: row.staffName }, customer: row.customer, conversation: row.conversation,
-        delivery: { channel: row.deliveryJob?.channel ?? row.deliveryChannel, status: row.deliveryJob?.status ?? 'NOT_AVAILABLE',
+        delivery: { channel: row.deliveryJob?.channel ?? row.deliveryChannel, status: row.deliveryJob?.status ?? (['FORM', 'PANEL'].includes(row.deliveryChannel ?? '') ? 'IN_APP' : 'NOT_AVAILABLE'),
           lastError: (row.deliveryJob?.lastError ?? row.deliveryError)?.replace(/https?:\/\/\S+/g, '[bağlantı gizlendi]') ?? null },
       })), staff, summary: { count, average: count ? sum / count : null } },
       pagination: { page, limit: q.limit, total, totalPages },

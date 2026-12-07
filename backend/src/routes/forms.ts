@@ -15,6 +15,7 @@ import { withStoredUploads, uploadRoot } from '../services/uploads.service.js';
 import { addMessage } from '../services/conversations.service.js';
 import { requestFormLogin, verifyFormLogin } from '../services/form-login.service.js';
 import { FORM_UPLOAD_BYTES, formUploadStorage } from '../services/form-uploads.js';
+import { customerFeedback, submitCustomerFeedback } from '../services/feedback.service.js';
 
 export const formsRouter = Router();
 // Shared by messages, pagination cursors and attachment downloads.
@@ -91,7 +92,14 @@ formsRouter.get('/conversation', async (req, res) => {
   const order = after ? 'asc' : 'desc';
   const messages = await db.conversationMessage.findMany({ where: { conversationId: conversation.id, ...visibility, ...(cursor ? { OR: [{ createdAt: after ? { gt: cursor.createdAt } : { lt: cursor.createdAt } }, { createdAt: cursor.createdAt, id: after ? { gt: cursor.id } : { lt: cursor.id } }] } : {}) }, select: { id: true, body: true, type: true, createdAt: true, author: { select: { name: true } }, attachments: { select: { id: true, originalName: true, size: true, mimeType: true } } }, orderBy: [{ createdAt: order }, { id: order }], take: 51 });
   const status = await db.statusOption.findUnique({ where: { code: conversation.status }, select: { name: true } });
-  res.json({ success: true, data: { number: conversation.number, subject: conversation.subject, status: status?.name ?? conversation.status, closed: conversation.status === 'CLOSED', messages: after ? messages.slice(0, 50) : messages.slice(0, 50).reverse(), hasMore: messages.length > 50, direction: after ? 'after' : before ? 'before' : 'latest' } });
+  const feedbackAvailable = ['RESOLVED', 'CLOSED'].includes(conversation.status) && Boolean(await db.ticketFeedback.findUnique({ where: { conversationId: conversation.id }, select: { id: true } }));
+  res.json({ success: true, data: { number: conversation.number, subject: conversation.subject, status: status?.name ?? conversation.status, closed: conversation.status === 'CLOSED', feedbackAvailable, messages: after ? messages.slice(0, 50) : messages.slice(0, 50).reverse(), hasMore: messages.length > 50, direction: after ? 'after' : before ? 'before' : 'latest' } });
+});
+formsRouter.get('/conversation/feedback', async (req, res) => {
+  res.json({ success: true, data: await customerFeedback(req.actor, res.locals.formConversation.id) });
+});
+formsRouter.post('/conversation/feedback', writes, async (req, res) => {
+  res.json({ success: true, data: await submitCustomerFeedback(req.actor, res.locals.formConversation.id, req.body) });
 });
 formsRouter.post('/conversation/messages', replies, attachments, async (req, res) => {
   const input = z.object({ body: z.string().trim().max(10000) }).strict().parse(req.body);

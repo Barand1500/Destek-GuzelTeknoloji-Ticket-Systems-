@@ -1,6 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { feedbackRecipient, feedbackState, feedbackAnswerSchema, feedbackTokenHash } from '../src/services/feedback-policy.js';
+import { feedbackConversationChannel, feedbackRecipient, feedbackState, feedbackAnswerSchema, feedbackTokenHash } from '../src/services/feedback-policy.js';
+
+test('only form and panel use conversation feedback; phone and external channels keep outbound delivery', () => {
+  assert.equal(feedbackConversationChannel('FORM', 'FORM'), 'FORM');
+  assert.equal(feedbackConversationChannel('TICKET', 'TICKET'), 'PANEL');
+  for (const source of ['PHONE', 'PHONE_SUPPORT']) assert.equal(feedbackConversationChannel('TICKET', source), null);
+  for (const channel of ['EMAIL', 'SMS', 'WHATSAPP']) assert.equal(feedbackConversationChannel(channel, channel), null);
+});
 
 test('phone selects a mobile number, falls back only when mobile is missing', () => {
   assert.deepEqual(feedbackRecipient('TICKET', 'PHONE', { phone: '05321234567', email: 'customer@example.test' }), { channel: 'SMS', recipient: { phone: '05321234567' } });

@@ -61,11 +61,13 @@ test('WhatsApp logs distinguish provider acceptance from delivery and show deliv
   assert.equal(activityActionLabel('conversation.whatsapp_read'), 'WhatsApp mesajı okundu');
   const accepted = richDescriptionFor({ ...base, action: 'conversation.channel_reply_sent', metadata: { channel: 'WHATSAPP', providerMessageId: 'wamid.test', recipient: '905551234567' } });
   assert.match(accepted, /henüz doğrulanmadı/);
-  assert.match(accepted, /wamid.test/);
-  const failed = richDescriptionFor({ ...base, action: 'conversation.whatsapp_failed', metadata: { channel: 'WHATSAPP', reason: 'Kod: 131047 · Use template', number: 12 } });
+  assert.doesNotMatch(accepted, /wamid\.test|Sağlayıcı mesaj no/);
+  const failed = richDescriptionFor({ ...base, action: 'conversation.whatsapp_failed', metadata: { channel: 'WHATSAPP', providerMessageId: 'wamid.test', reason: 'Kod: 131047 · Use template', number: 12 } });
   assert.match(failed, /teslim edilemedi.*131047.*Use template.*TK-00012/);
+  assert.doesNotMatch(failed, /wamid\.test|Sağlayıcı mesaj no/);
   const delivered = richDescriptionFor({ ...base, action: 'conversation.whatsapp_delivered', metadata: { channel: 'WHATSAPP', providerMessageId: 'wamid.test', number: 12 } });
-  assert.match(delivered, /teslim edildi.*wamid.test.*TK-00012/);
+  assert.match(delivered, /teslim edildi.*TK-00012/);
+  assert.doesNotMatch(delivered, /wamid\.test|Sağlayıcı mesaj no/);
 });
 
 test('payment and credit system actions have readable labels and descriptions', () => {

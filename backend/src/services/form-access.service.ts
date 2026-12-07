@@ -5,6 +5,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { AppError } from '../utils/errors.js';
 import { canonicalPhone } from './inbound-phone-matching.js';
 import { canonicalEmail } from '../utils/email.js';
+import { formPhoneConversationIds } from './form-phone-search.js';
 import { conversationChannelFilter } from './reply-channels.js';
 
 export const formTokenHash = (token: string) => createHash('sha256').update(token).digest('hex');
@@ -26,9 +27,10 @@ const ticketsForEmail = (email: string) => ({
 });
 const samePhone = (left?: string | null, right?: string | null) => Boolean(left && right && canonicalPhone(left) === canonicalPhone(right));
 export async function listFormTickets(session: { email: string | null; phone: string | null; deliveryChannel: string }) {
+  const phoneIds = session.deliveryChannel !== 'EMAIL' && session.phone ? await formPhoneConversationIds(session.phone) : [];
   const tickets = session.deliveryChannel === 'EMAIL' && session.email
     ? await db.conversation.findMany({ where: ticketsForEmail(session.email), select: { id: true, number: true, subject: true, status: true, channel: true, createdAt: true, updatedAt: true }, orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }] })
-    : session.phone ? (await db.conversation.findMany({ where: { deletedAt: null, customer: { deletedAt: null, isActive: true } }, include: { formRequest: { select: { phone: true } }, customer: { select: { phone: true } } }, orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }] }))
+    : phoneIds.length ? (await db.conversation.findMany({ where: { id: { in: phoneIds }, deletedAt: null, customer: { deletedAt: null, isActive: true } }, select: { id: true, number: true, subject: true, status: true, channel: true, createdAt: true, updatedAt: true, formRequest: { select: { phone: true } }, customer: { select: { phone: true } } }, orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }] }))
       .filter(ticket => samePhone(ticket.formRequest?.phone, session.phone) || samePhone(ticket.customer.phone, session.phone))
       .map(({ formRequest: _formRequest, customer: _customer, ...ticket }) => ticket)
     : [];

@@ -7,6 +7,7 @@ export const feedbackAnswerSchema = z.object({ rating: z.number().int().min(1).m
 export const feedbackTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 export const feedbackTokenHash = (token: string) => createHash('sha256').update(token).digest('hex');
 type Contact = { email?: string | null; phone?: string | null };
+export const feedbackConversationChannel = (channel: string, source: string) => channel === 'FORM' ? 'FORM' : channel === 'TICKET' && !['PHONE_SUPPORT', 'PHONE'].includes(source) ? 'PANEL' : null;
 export function feedbackRecipient(channel: string, source: string, customer: Contact, form?: Contact | null) {
   const contact = channel === 'FORM' && form ? form : customer;
   const phone = contact.phone?.trim();

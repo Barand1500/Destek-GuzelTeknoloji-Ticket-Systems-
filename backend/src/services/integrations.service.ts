@@ -173,7 +173,8 @@ export async function persistInboundMessage(input: InboundMessage) {
         await tx.conversationMessage.create({ data: { conversationId: target.id, authorId: customer.id, body: input.body.slice(0, 10_000), type: "CUSTOMER_MESSAGE", attachments: { create: (input.attachments ?? []).map(file => ({ ...file, uploaderId: customer.id })) } } });
         await tx.externalMessage.create({ data: { provider: input.provider, externalId: input.externalId, channel: input.channel as ConversationChannel, conversationId: target.id, ...(input.receivedAt ? { createdAt: input.receivedAt } : {}) } });
         const actor = { id: customer.id, name: customer.name, email: customer.email ?? "", role: "CUSTOMER" as const, departmentIds: [], sessionId: input.provider };
-        await returnResolutionCredit(tx, actor, target);
+        // WhatsApp follow-ups keep the original debit, even when the ticket reopens.
+        if (input.channel !== 'WHATSAPP') await returnResolutionCredit(tx, actor, target);
         await tx.conversation.update({ where: { id: target.id }, data: {
           status: "OPEN", closedAt: null, resolvedAt: null,
           ...(input.channel === "WHATSAPP" && target.channel === 'TICKET' && target.replyChannels == null ? { channel: "WHATSAPP" } : {}),

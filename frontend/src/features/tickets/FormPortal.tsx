@@ -9,11 +9,12 @@ import { errorText } from '../../services/api';
 import { Paperclip, Send, X } from 'lucide-react';
 import { DropdownSelect } from '../../components/DropdownSelect';
 import './form.css';
+import { FormTicketFeedback } from '../feedback/TicketFeedback';
 
 // Guest credentials must never replace staff credentials or trigger staff-session refresh.
 const guest = axios.create({ baseURL: '/api/v1/public/form', withCredentials: false });
 type Message = { id: string; body: string; type: string; createdAt: string; author: { name: string }; attachments: { id: string; originalName: string; size: number; mimeType: string }[] };
-type Thread = { number: number; subject: string; status: string; closed: boolean; messages: Message[]; hasMore: boolean; direction: 'latest' | 'after' | 'before' };
+type Thread = { number: number; subject: string; status: string; closed: boolean; feedbackAvailable?: boolean; messages: Message[]; hasMore: boolean; direction: 'latest' | 'after' | 'before' };
 type FormAccountTicket = { id: string; number: number; subject: string; status: string; channel: string; createdAt: string; updatedAt: string };
 type FormFieldId = 'company' | 'name' | 'phone' | 'email' | 'subject' | 'message' | 'files';
 const defaultFieldOrder: FormFieldId[] = ['company', 'name', 'phone', 'email', 'subject', 'message', 'files'];
@@ -185,6 +186,7 @@ function FormThread({ token, maxSize, newRequestHref, conversationId, backHref }
     <section className="form-thread" aria-label="Konuşma" ref={timeline} onScroll={event => { const el = event.currentTarget; pin.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80; if (el.scrollTop < 40 && hasMore && !older) void previous(); }}>
       {hasMore && <button className="button secondary" type="button" disabled={older} onClick={() => void previous()}>{older ? 'Yükleniyor…' : 'Önceki Mesajları Göster'}</button>}
       {messages.map(message => <article key={message.id} className={`form-message ${message.type === 'AGENT_REPLY' ? 'staff' : ''}`}><header><strong>{message.author.name}</strong><time>{new Date(message.createdAt).toLocaleString('tr-TR')}</time></header><p>{message.body}</p>{message.attachments.map(file => <button className="button secondary" key={file.id} type="button" disabled={openingFile === file.id} onClick={() => void openAttachment(file)}>{openingFile === file.id ? "Açılıyor…" : file.originalName}</button>)}</article>)}
+      {thread.feedbackAvailable && <FormTicketFeedback token={token} conversationId={conversationId} />}
     </section>
     {thread.closed ? <p>Bu talep kapatıldı. <Link to="/form/destek">Yeni talep açabilirsiniz.</Link></p> : <form ref={composerFocus.formRef} className="form-thread-reply" onSubmit={send}>
       {selectedFiles.length > 0 && <ul className="form-selected-files" aria-label="Gönderilecek dosyalar">{selectedFiles.map((file, index) => <li key={`${file.name}-${file.size}-${file.lastModified}`}><Paperclip size={16} aria-hidden="true"/><span title={file.name}>{file.name}<small>{file.size < 1024 * 1024 ? `${Math.ceil(file.size / 1024)} KB` : `${(file.size / 1024 / 1024).toFixed(1)} MB`}</small></span><button type="button" disabled={pending} aria-label={`${file.name} dosyasını kaldır`} title="Dosyayı kaldır" onClick={() => setSelectedFiles(current => current.filter((_, position) => position !== index))}><X size={16} aria-hidden="true"/></button></li>)}</ul>}

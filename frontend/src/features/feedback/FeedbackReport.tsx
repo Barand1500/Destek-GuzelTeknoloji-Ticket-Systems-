@@ -45,13 +45,23 @@ export function FeedbackReport({ days, initialStaffId = '', staffOptions = [] }:
   useEffect(() => { setPage(1); }, [days]);
   const query = useQuery({ queryKey: ['feedback-reports', days, staffId, rating, search, page, limit], queryFn: async ({ signal }) => (await api.get<Result>('/feedback/reports', { signal, params: { days, staffId: staffId || undefined, rating: rating || undefined, search: search || undefined, page, limit } })).data });
   const rows = Array.isArray(query.data?.data?.rows) ? query.data.data.rows : [];
-  const summary = query.data?.data?.summary;
   const staff = [...new Map([...staffOptions, ...(Array.isArray(query.data?.data?.staff) ? query.data.data.staff : [])].map(person => [person.id, person])).values()];
   const aggregates = Array.isArray(query.data?.data?.staff) ? query.data.data.staff : [];
+  const distribution = [5, 4, 3, 2, 1].map(score => ({
+    score,
+    count: aggregates.reduce((count, person) => count + (person.distribution?.[String(score)] ?? 0), 0),
+  }));
+  const totalScore = distribution.reduce((total, item) => total + item.score * item.count, 0);
+  const evaluationCount = distribution.reduce((total, item) => total + item.count, 0);
+  const averageScore = evaluationCount ? (totalScore / evaluationCount).toLocaleString('tr-TR', { maximumFractionDigits: 2 }) : '—';
   return <section className="report-panel feedback-report" aria-label="Personel Değerlendirmeleri">
-    <div className="report-panel-heading"><h2>Değerlendirmeler</h2><span>{query.isPending ? 'Yükleniyor…' : query.isError ? 'Veri alınamadı' : summary?.count ? `${summary.average?.toLocaleString('tr-TR', { maximumFractionDigits: 2 }) ?? '—'} / 5 · ${summary.count} değerlendirme${summary.count < 5 ? ' · Sınırlı veri' : ''}` : 'Henüz değerlendirme yok'}</span></div>
-    <p className="report-note">Son {days} gün · Puan, talep çözüldüğünde birincil olarak atanan personele aittir. Hariç tutulan puanlar ortalamaya dahil edilmez.</p>
-    {aggregates.some(person => person.count > 0) && <div className="feedback-distribution" aria-label="Puan dağılımı">{[5,4,3,2,1].map(score => <span key={score}>{score} yıldız: <strong>{aggregates.reduce((count, person) => count + (person.distribution?.[String(score)] ?? 0), 0)}</strong></span>)}</div>}
+    <div className="report-panel-heading"><h2>Değerlendirmeler</h2>
+      {!query.isPending && !query.isError && <div className="feedback-distribution" aria-label="Puan dağılımı">
+        {distribution.map(({ score, count }) => <span key={score} aria-label={`${score} yıldız: ${count}`}>{score}: <strong>{count}</strong></span>)}
+        <span className="feedback-total-score" aria-label={`Ortalama puan: ${averageScore} / 5`} title="5 üzerinden ortalama puan">Toplam: <strong>{averageScore} / 5</strong></span>
+        <span aria-label={`Toplam değerlendirme: ${evaluationCount}`}>Değerlendirme: <strong>{evaluationCount}</strong></span>
+      </div>}
+    </div>
     <div className="feedback-report-filters">
       <label className="feedback-search management-search"><span className="field-label">Ara</span><input type="search" value={search} maxLength={100} onChange={event => { setSearch(event.target.value); setPage(1); }} /></label>
       <DropdownSelect label="Personel" ariaLabel="Değerlendirme Personeli" value={staffId} onChange={value => { setStaffId(value); setPage(1); }} options={[{ value: '', label: 'Tüm Personel' }, ...staff.map(person => ({ value: person.id, label: person.name }))]} />
@@ -65,7 +75,7 @@ export function FeedbackReport({ days, initialStaffId = '', staffOptions = [] }:
         <td data-label="Tarih">{new Date(row.submittedAt ?? row.createdAt).toLocaleString('tr-TR')}</td>
         <td data-label="Talep / Müşteri">{hasPermission(user, 'conversations.view') ? <Link to={conversationPath(user!.role, row.conversation.id)}>#TK-{String(row.conversation.number).padStart(5, '0')}</Link> : <strong>#TK-{String(row.conversation.number).padStart(5, '0')}</strong>}<small>{row.conversation.subject}</small><small>{row.customer.name}</small></td>
         <td data-label="Personel">{row.staff.name}</td><td data-label="Puan">{row.rating === null ? 'Yanıt bekleniyor' : `${row.rating} / 5`}</td><td data-label="Yorum">{row.comment || '—'}</td>
-        <td data-label="Gönderim">{row.delivery.channel || 'Kanal yok'} · {({ SENT: 'Gönderildi', DELIVERED: 'Teslim edildi', FAILED: 'Gönderilemedi', PENDING: 'Bekliyor', PROCESSING: 'Gönderiliyor', CANCELLED: 'İptal edildi', NOT_AVAILABLE: 'Gönderim yok', UNAVAILABLE: 'Gönderim yok' } as Record<string, string>)[row.delivery.status] ?? row.delivery.status}{row.delivery.lastError && <small>{row.delivery.lastError}</small>}</td>
+        <td data-label="Gönderim">{row.delivery.channel || 'Kanal yok'}{!['SENT', 'DELIVERED', 'IN_APP'].includes(row.delivery.status) && <> · {({ FAILED: 'Gönderilemedi', PENDING: 'Bekliyor', PROCESSING: 'Gönderiliyor', CANCELLED: 'İptal edildi', NOT_AVAILABLE: 'Gönderim yok', UNAVAILABLE: 'Gönderim yok' } as Record<string, string>)[row.delivery.status] ?? row.delivery.status}</>}{row.delivery.lastError && <small>{row.delivery.lastError}</small>}</td>
         <td data-label="Durum">{row.excludedAt ? <><strong>Hariç tutuldu</strong><small>{row.excludedReason}</small></> : <>{row.rating === null ? 'Bekliyor' : 'Dahil'}{user?.role === 'ADMIN' && row.rating !== null && <button className="button secondary" type="button" onClick={() => setExclude(row)}>Hariç Tut</button>}</>}</td>
       </tr>)}</tbody></ResponsiveTable></div>
       {!rows.length && <p className="report-note">Filtrelere uygun değerlendirme bulunmuyor.</p>}

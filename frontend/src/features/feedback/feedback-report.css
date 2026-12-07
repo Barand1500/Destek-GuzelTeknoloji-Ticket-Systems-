@@ -14,10 +14,13 @@
 .feedback-report-table td small { display:block; margin-top:5px; color:var(--ui-text-secondary); }
 .feedback-report-table td[data-label="Durum"] .button { margin-left:8px; }
 :root .app-shell .feedback-report-table tbody tr:hover > td { background:var(--bg); }
-.feedback-exclude-dialog { color:var(--ui-text-primary); background:var(--surface); border:1px solid var(--ui-border); max-width:min(480px,calc(100vw - 32px)); }
+.feedback-exclude-dialog.confirm-modal { position:fixed; inset:0; margin:auto; width:min(480px,calc(100vw - 32px)); max-width:none; max-height:calc(100dvh - 32px); box-sizing:border-box; overflow:auto; color:var(--ui-text-primary); background:var(--surface); border:1px solid var(--ui-border); }
 .feedback-exclude-dialog::backdrop { background:#0008; }
 .feedback-exclude-dialog textarea { margin-top:8px; min-height:110px; }
-.feedback-distribution { display:flex; flex-wrap:wrap; gap:12px; padding:12px; background:var(--bg); border:1px solid var(--ui-border); border-radius:8px; font-size:13px; }
+.feedback-report > .report-panel-heading { gap:12px; flex-wrap:wrap; }
+.feedback-distribution { display:flex; flex-wrap:wrap; gap:8px 12px; margin-left:auto; padding:10px 12px; box-sizing:border-box; background:color-mix(in srgb,var(--ui-accent,#0879ad) 12%,var(--surface)); border:1px solid color-mix(in srgb,var(--ui-accent,#0879ad) 30%,var(--ui-border)); border-radius:8px; font-size:13px; font-variant-numeric:tabular-nums; }
+.feedback-distribution > span { white-space:nowrap; }
+.feedback-total-score { padding-left:12px; border-left:1px solid var(--ui-border); }
 @media(max-width:1100px) {
   .feedback-report-filters { display:grid; grid-template-columns:minmax(0,1fr) 140px 130px; }
   .feedback-report-filters > .feedback-search { grid-column:1/-1; width:100%; max-width:none; margin:0; }
@@ -26,6 +29,7 @@
   .feedback-report-filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .feedback-report-filters > .styled-dropdown:first-of-type { grid-column:1/-1; }
   .feedback-report .report-panel-heading { flex-wrap:wrap; gap:10px; }
+  .feedback-distribution { width:100%; margin-left:0; }
 }
 @media(max-width:650px) {
   :root .app-shell main.reports-page .report-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); overflow:visible; }

@@ -869,7 +869,6 @@ export function TicketDetail() {
           {t.creditCharge && <span>Kullanılan kredi: <strong>{new Intl.NumberFormat('tr-TR').format(t.creditCharge.credits)}</strong></span>}
         </div>
       </section>
-      {user?.role === 'CUSTOMER' && t.customerId === user.id && ['RESOLVED', 'CLOSED'].includes(t.status) && <CustomerTicketFeedback key={t.id} conversationId={t.id} />}
       <div className="detail-grid">
         <section className="conversation">
           <div className="section-heading">
@@ -923,6 +922,7 @@ export function TicketDetail() {
               </article>
               );
             })}
+            {user?.role === 'CUSTOMER' && t.customerId === user.id && ['RESOLVED', 'CLOSED'].includes(t.status) && <CustomerTicketFeedback key={t.id} conversationId={t.id} />}
           </div>
           <form
             ref={composerFocus.formRef}

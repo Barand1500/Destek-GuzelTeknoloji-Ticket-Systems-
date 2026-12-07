@@ -8,7 +8,30 @@
 .ticket-rating-inline { margin:20px 0; min-width:0; }
 .ticket-rating-inline .ticket-rating-shell { width:100%; max-width:600px; }
 .ticket-rating-inline .ticket-rating-footer { display:none; }
+.ticket-rating-inline { flex:none; width:100%; max-width:440px; margin:12px 0; align-self:flex-start; box-sizing:border-box; }
+.ticket-rating-inline .ticket-rating-card { padding:14px; }
+.ticket-rating-inline .ticket-rating-heading h1,.ticket-rating-inline .ticket-rating-notice h1 { font-size:16px; margin:0 0 8px; }
+.ticket-rating-inline .ticket-rating-context { margin:0 0 12px; padding:0; border:0; background:transparent; }
+.ticket-rating-inline .ticket-rating-person { margin:0; padding:0; border:0; font-size:11px; }
+.ticket-rating-inline .ticket-rating-person strong { display:inline; margin:0 0 0 6px; font-size:12px; }
+.ticket-rating-inline .ticket-rating-scores { margin-bottom:12px; }
+.ticket-rating-inline .ticket-rating-scores legend,.ticket-rating-inline .ticket-rating-comment { font-size:12px; }
+.ticket-rating-inline .ticket-rating-stars { margin-top:8px; gap:6px; justify-content:flex-start; }
+.ticket-rating-inline .ticket-rating-star { width:44px; height:44px; box-sizing:border-box; }
+.ticket-rating-inline .ticket-rating-star svg { width:24px; height:24px; }
+.ticket-rating-inline .ticket-rating-scores p { text-align:left; margin-top:6px; min-height:0; font-size:11px; }
+.ticket-rating-inline .ticket-rating-card textarea { min-height:56px; padding:8px; font-size:12px; }
+.ticket-rating-inline .ticket-rating-comment { margin-bottom:6px; }
+.ticket-rating-inline .ticket-rating-comment-hint { margin-top:4px; font-size:10px; }
+.ticket-rating-inline .ticket-rating-submit { margin-top:10px; min-height:36px; padding:8px 12px; font-size:12px; }
+.ticket-rating-inline .ticket-rating-note { margin-top:8px; gap:5px; font-size:10px; line-height:1.4; }
+.ticket-rating-inline .ticket-rating-notice { padding:0; }
+.ticket-rating-inline .ticket-rating-notice-icon { padding:6px; margin-bottom:8px; }
+.ticket-rating-inline .ticket-rating-notice p { font-size:12px; }
+.ticket-rating-inline .ticket-rating-result { padding:10px; margin-top:10px; font-size:12px; }
 .ticket-rating-result { padding:16px; margin-top:18px; background:var(--bg); border-radius:8px; white-space:pre-wrap; }
+.ticket-rating-result-stars { display:flex; flex-direction:row; flex-wrap:nowrap; justify-content:center; align-items:center; gap:4px; margin-bottom:8px; }
+.ticket-rating-result-stars > svg { flex:none; }
 .ticket-rating-brand { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 28px; font-size: 30px; font-weight: 750; letter-spacing: -1px; }
 .ticket-rating-brand img { object-fit: contain; }
 .ticket-rating-card { padding: 32px; border: 1px solid var(--ui-border); border-radius: 14px; background: var(--surface); overflow-wrap: anywhere; }

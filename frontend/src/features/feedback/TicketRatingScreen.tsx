@@ -78,13 +78,13 @@ export function TicketRatingScreen({ state, context, onSubmit, onRetry, answer, 
       <section className="ticket-rating-card" aria-labelledby="ticket-rating-title" aria-busy={pending || state === 'loading'}>
         {ready ? <>
           <header className="ticket-rating-heading">
-            <span className="ticket-rating-eyebrow">DESTEK DENEYİMİNİZ</span>
+            {!inline && <span className="ticket-rating-eyebrow">DESTEK DENEYİMİNİZ</span>}
             <h1 id="ticket-rating-title">Desteğimizi değerlendirin</h1>
-            <p>Personelimizin desteğini nasıl değerlendirirsiniz?</p>
+            {!inline && <p>Personelimizin desteğini nasıl değerlendirirsiniz?</p>}
           </header>
           <div className="ticket-rating-context">
-            <span className="ticket-rating-number">{context.ticketNumber}</span>
-            <strong>{context.subject}</strong>
+            {!inline && <><span className="ticket-rating-number">{context.ticketNumber}</span>
+            <strong>{context.subject}</strong></>}
             <div className="ticket-rating-person"><UserRound size={18} aria-hidden="true" /><span>Değerlendirilen personel<strong>{context.staffName}</strong></span></div>
           </div>
           <form onSubmit={submit}>
@@ -101,7 +101,7 @@ export function TicketRatingScreen({ state, context, onSubmit, onRetry, answer, 
             </fieldset>
             <label className="ticket-rating-comment" htmlFor="ticket-rating-comment">Yorumunuz (isteğe bağlı)</label>
             <textarea id="ticket-rating-comment" value={comment} onChange={event => setComment(event.target.value)}
-              maxLength={2000} rows={4} disabled={pending} placeholder="Destek deneyiminizi paylaşabilirsiniz."
+              maxLength={2000} rows={inline ? 2 : 4} disabled={pending} placeholder="Destek deneyiminizi paylaşabilirsiniz."
               aria-describedby="ticket-rating-comment-hint" />
             <div id="ticket-rating-comment-hint" className="ticket-rating-comment-hint"><span>Yorumunuza şifre veya özel bilgi eklemeyin.</span><span>{comment.length} / 2000</span></div>
             {error && <p className="ticket-rating-error" role="alert">{error}</p>}
@@ -109,14 +109,14 @@ export function TicketRatingScreen({ state, context, onSubmit, onRetry, answer, 
               {pending ? 'Gönderiliyor…' : 'Değerlendirmeyi Gönder'}
             </button>
             <p className="ticket-rating-note"><ShieldCheck size={17} aria-hidden="true" /><span>Bu talep için yalnızca bir değerlendirme yapabilirsiniz. Gönderdikten sonra değiştirilemez.</span></p>
-            {expiryLabel && <p className="ticket-rating-expiry">Son değerlendirme tarihi: {expiryLabel}</p>}
+            {!inline && expiryLabel && <p className="ticket-rating-expiry">Son değerlendirme tarihi: {expiryLabel}</p>}
           </form>
         </> : <div className="ticket-rating-notice" role="status">
           <span className="ticket-rating-notice-icon"><NoticeIcon size={28} aria-hidden="true" /></span>
           <h1 id="ticket-rating-title" ref={successHeading} tabIndex={-1}>{title}</h1>
           <p>{description}</p>
           {(state === 'submitted' || sent) && <div className="ticket-rating-result">
-            {(answer?.rating ?? rating) > 0 && <div aria-hidden="true">{[1,2,3,4,5].map(score => <Star key={score} size={20} fill={score <= (answer?.rating ?? rating) ? 'currentColor' : 'none'} />)}</div>}
+            {(answer?.rating ?? rating) > 0 && <div className="ticket-rating-result-stars" aria-hidden="true">{[1,2,3,4,5].map(score => <Star key={score} size={20} fill={score <= (answer?.rating ?? rating) ? 'currentColor' : 'none'} />)}</div>}
             <strong>{(answer?.rating ?? rating) ? `${answer?.rating ?? rating} / 5 yıldız` : ''}</strong>
             {(answer?.comment ?? comment) && <p>{answer?.comment ?? comment}</p>}
           </div>}

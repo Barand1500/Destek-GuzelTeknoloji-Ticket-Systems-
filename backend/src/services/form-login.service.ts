@@ -4,6 +4,7 @@ import { env } from '../config/env.js';
 import { AppError } from '../utils/errors.js';
 import { canonicalEmail } from '../utils/email.js';
 import { canonicalPhone } from './inbound-phone-matching.js';
+import { formPhoneConversationIds } from './form-phone-search.js';
 import { issueFormEmailSession } from './form-access.service.js';
 import { queueSupportEmail } from './mailer.service.js';
 import { sendFormLoginSmsCode, sendWhatsappAuthenticationCode } from './integrations.service.js';
@@ -19,15 +20,17 @@ export async function requestFormLogin(rawEmail: string | undefined, rawPhone: s
   const phone = rawPhone ? canonicalPhone(rawPhone) : null;
   if (deliveryChannel === 'EMAIL' && !email) throw new AppError(400, 'EMAIL_REQUIRED', 'Geçerli bir e-posta adresi girin.');
   if (deliveryChannel !== 'EMAIL' && (!phone || !/^\d{10,15}$/.test(phone))) throw new AppError(400, 'INVALID_PHONE', 'Seçtiğiniz doğrulama yöntemi için geçerli bir telefon numarası girin.');
-  const candidates = await db.conversation.findMany({
-    where: { deletedAt: null, customer: { deletedAt: null, isActive: true }, ...(email ? { OR: [{ formRequest: { is: { email } } }, { customer: { email } }] } : {}) },
+  const phoneIds = deliveryChannel !== 'EMAIL' ? await formPhoneConversationIds(phone!, true) : null;
+  if (phoneIds && !phoneIds.length) return { found: false as const };
+  const lookup = {
+    where: { deletedAt: null, customer: { deletedAt: null, isActive: true }, ...(phoneIds ? { id: { in: phoneIds } } : { OR: [{ formRequest: { is: { email: email! } } }, { customer: { email: email! } }] }) },
     include: { formRequest: true, customer: { select: { id: true, email: true, phone: true } } },
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-  });
-  const conversation = candidates.find(item => deliveryChannel === 'EMAIL'
-    ? [item.formRequest?.email, item.customer.email].some(value => value && canonicalEmail(value) === email)
-    : samePhone(item.formRequest?.phone, phone) || samePhone(item.customer.phone, phone));
-  if (!conversation) return { found: false as const };
+  } as const;
+  const conversation = deliveryChannel === 'EMAIL'
+    ? (await db.conversation.findMany({ ...lookup, orderBy: [...lookup.orderBy] })).find(item => [item.formRequest?.email, item.customer.email].some(value => value && canonicalEmail(value) === email))
+    : await db.conversation.findFirst({ ...lookup, orderBy: [...lookup.orderBy] });
+  if (!conversation || (deliveryChannel !== 'EMAIL' && !samePhone(conversation.formRequest?.phone, phone) && !samePhone(conversation.customer.phone, phone))) return { found: false as const };
   const challengeId = randomUUID(), code = String(randomInt(100000, 1000000));
   await db.$transaction(async tx => {
     await tx.$queryRaw`SELECT id FROM Conversation WHERE id = ${conversation.id} FOR UPDATE`;

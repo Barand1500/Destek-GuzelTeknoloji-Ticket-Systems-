@@ -94,16 +94,46 @@ test('late responses from an old public link cannot replace the current ticket a
   await expect(page.getByRole('radio')).toHaveCount(0);
 });
 
-for (const eligibility of ['owner', 'other', 'open', 'staff']) test(`authenticated panel eligibility: ${eligibility}`, async ({ page }) => {
+for (const eligibility of ['owner', 'missing', 'other', 'open', 'staff']) test(`authenticated panel eligibility: ${eligibility}`, async ({ page }) => {
   const user = { id: 'customer', name: 'Müşteri', role: eligibility === 'staff' ? 'ADMIN' : 'CUSTOMER', email: 'test@example.test' };
   await defaults(page, user);
   let requests = 0;
   await page.route('**/api/v1/conversations/ticket', route => route.fulfill({ json: { success: true, data: { id: 'ticket', number: 142, subject: 'Bağlantı desteği', customerId: eligibility === 'other' ? 'other' : user.id, customer: { id: 'customer', name: 'Müşteri' }, department: { id: 'dep', name: 'Destek' }, channel: 'TICKET', status: eligibility === 'open' ? 'OPEN' : 'RESOLVED', priority: 'NORMAL', tags: [], assignees: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() } } }));
-  await page.route('**/api/v1/feedback/conversations/ticket', route => { requests++; return route.fulfill({ json: { success: true, data: { state: 'submitted', context, answer: { rating: 4, comment: 'Hızlı destek' } } } }); });
+  await page.route('**/api/v1/feedback/conversations/ticket', route => { requests++; return route.fulfill({ json: { success: true, data: eligibility === 'missing' ? { state: 'unavailable' } : { state: 'submitted', context, answer: { rating: 4, comment: 'Hızlı destek' } } } }); });
   await page.goto(eligibility === 'staff' ? '/admin/conversations/ticket' : '/customer/tickets/ticket');
   await expect(page.getByRole('heading', { name: 'Bağlantı desteği' })).toBeVisible();
-  if (eligibility === 'owner') { await expect(page.getByText('4 / 5 yıldız')).toBeVisible(); await expect(page.getByText('Hızlı destek')).toBeVisible(); expect(requests).toBe(1); }
+  if (eligibility === 'owner') { await expect(page.locator('.message-list .ticket-rating-inline').getByText('4 / 5 yıldız')).toBeVisible(); await expect(page.getByText('Hızlı destek')).toBeVisible(); expect(requests).toBe(1); }
+  else if (eligibility === 'missing') { await expect.poll(() => requests).toBe(1); await expect(page.locator('.ticket-rating-inline')).toHaveCount(0); await expect(page.getByText('Değerlendirme bağlantısı kullanılamıyor.')).toHaveCount(0); }
   else { await expect(page.locator('.ticket-rating-inline')).toHaveCount(0); expect(requests).toBe(0); }
+});
+
+test('form tracking shows one rating inside the conversation without staff credentials', async ({ page }) => {
+  await defaults(page);
+  const token = 'a'.repeat(64);
+  let state = 'ready', posts = 0;
+  await page.route('**/api/v1/public/form/conversation?*', route => route.fulfill({ json: { success: true, data: { number: 142, subject: 'Form desteği', status: 'Çözüldü', closed: false, feedbackAvailable: true, messages: [], hasMore: false, direction: 'latest' } } }));
+  await page.route('**/api/v1/public/form/conversation', route => route.fulfill({ json: { success: true, data: { number: 142, subject: 'Form desteği', status: 'Çözüldü', closed: false, feedbackAvailable: true, messages: [], hasMore: false, direction: 'latest' } } }));
+  await page.route('**/api/v1/public/form/conversation/feedback', route => {
+    expect(route.request().headers()['x-form-token']).toBe(token);
+    expect(route.request().headers().authorization).toBeUndefined();
+    if (route.request().method() === 'POST') { posts++; state = 'submitted'; }
+    return route.fulfill({ json: { success: true, data: { state, context, ...(state === 'submitted' ? { answer: { rating: 4, comment: '' } } : {}) } } });
+  });
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(`/form/talep#${token}`);
+  const rating = page.locator('.form-thread .ticket-rating-inline');
+  await expect(rating.getByRole('radio')).toHaveCount(5);
+  const ratingBox = (await rating.boundingBox())!;
+  expect(ratingBox.height).toBeLessThan(460);
+  expect(ratingBox.width).toBeLessThanOrEqual(440);
+  await page.screenshot({ path: '.local/form-feedback-compact-mobile.png', fullPage: true });
+  await rating.getByRole('radio', { name: /4 yıldız/ }).check();
+  await rating.getByRole('button', { name: 'Değerlendirmeyi Gönder' }).click();
+  await expect(rating.getByText('4 / 5 yıldız')).toBeVisible();
+  await expect(rating.getByRole('radio')).toHaveCount(0);
+  expect(posts).toBe(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+  await page.screenshot({ path: '.local/form-feedback-mobile.png', fullPage: true });
 });
 
 test('feedback reports filter, paginate, exclude and fit mobile in both themes', async ({ page }) => {
@@ -117,15 +147,38 @@ test('feedback reports filter, paginate, exclude and fit mobile in both themes',
     if (route.request().method() === 'PATCH') { expect(route.request().postDataJSON().reason).toBe('Yanlış kayıt için hariç tutuldu'); excluded = true; return route.fulfill({ json: { success: true } }); }
     const url = new URL(route.request().url()); requests.push(url);
     const limit = Number(url.searchParams.get('limit') ?? 15);
-    return route.fulfill({ json: { success: true, data: { rows: [{ id: 'vote', createdAt: '2026-12-01T12:00:00Z', submittedAt: '2026-12-01T12:00:00Z', expiresAt: context.expiresAt, rating: 5, comment: 'Çok iyi destek', excludedAt: excluded ? '2026-12-02' : null, excludedReason: excluded ? 'Yanlış kayıt için hariç tutuldu' : null, staff: staff[0], customer: { id: 'customer', name: 'Örnek Müşteri' }, conversation: { id: 'ticket', number: 142, subject: context.subject }, delivery: { channel: 'EMAIL', status: deliveryStatus, lastError: 'SMTP yapılandırılmamış [bağlantı gizlendi]' } }], staff: [{ ...staff[0], count: 1, average: 5, distribution: { '5': 1 } }], summary: { count: 1, average: 5 } }, pagination: { page: Number(url.searchParams.get('page') ?? 1), total: 31, totalPages: Math.ceil(31 / limit), limit } } });
+    return route.fulfill({ json: { success: true, data: { rows: [{ id: 'vote', createdAt: '2026-12-01T12:00:00Z', submittedAt: '2026-12-01T12:00:00Z', expiresAt: context.expiresAt, rating: 5, comment: 'Çok iyi destek', excludedAt: excluded ? '2026-12-02' : null, excludedReason: excluded ? 'Yanlış kayıt için hariç tutuldu' : null, staff: staff[0], customer: { id: 'customer', name: 'Örnek Müşteri' }, conversation: { id: 'ticket', number: 142, subject: context.subject }, delivery: { channel: 'EMAIL', status: deliveryStatus, lastError: 'SMTP yapılandırılmamış [bağlantı gizlendi]' } }], staff: [{ ...staff[0], count: 5, average: 4.2, distribution: { '5': 2, '4': 2, '3': 1 } }], summary: { count: 1, average: 5 } }, pagination: { page: Number(url.searchParams.get('page') ?? 1), total: 31, totalPages: Math.ceil(31 / limit), limit } } });
   });
   await page.goto('/admin/reports');
   await page.getByRole('tab', { name: 'Değerlendirmeler' }).click();
   const panel = page.getByRole('region', { name: 'Personel Değerlendirmeleri' });
   await expect(panel.getByText('Çok iyi destek')).toBeVisible();
+  const distribution = panel.getByLabel('Puan dağılımı');
+  await expect(distribution.getByLabel('5 yıldız: 2', { exact: true })).toBeVisible();
+  await expect(distribution.getByLabel('Ortalama puan: 4,2 / 5', { exact: true })).toHaveText('Toplam: 4,2 / 5');
+  await expect(distribution.getByLabel('Toplam değerlendirme: 5', { exact: true })).toHaveText('Değerlendirme: 5');
+  await expect(panel.getByText(/Puan, talep çözüldüğünde/)).toHaveCount(0);
+  await expect(panel.getByText(/Sınırlı veri/)).toHaveCount(0);
+  const headingBox = (await panel.getByRole('heading', { name: 'Değerlendirmeler', exact: true }).boundingBox())!;
+  const distributionBox = (await distribution.boundingBox())!;
+  expect(distributionBox.x).toBeGreaterThan(headingBox.x + headingBox.width);
+  expect(Math.abs(distributionBox.y - headingBox.y)).toBeLessThan(10);
   await expect(panel.getByRole('link', { name: '#TK-00142' })).toHaveAttribute('href', '/admin/conversations/ticket');
   await expect(panel.getByText('SMTP yapılandırılmamış [bağlantı gizlendi]')).toBeVisible();
   await expect(panel.locator('td[data-label="Gönderim"]')).toContainText('EMAIL · Gönderim yok');
+  for (const status of ['SENT', 'DELIVERED', 'FAILED']) {
+    deliveryStatus = status;
+    await page.getByRole('tab', { name: 'Değerlendirmeler' }).click();
+    await page.reload();
+    await page.getByRole('tab', { name: 'Değerlendirmeler' }).click();
+    const delivery = panel.locator('td[data-label="Gönderim"]');
+    if (status === 'FAILED') await expect(delivery).toContainText('EMAIL · Gönderilemedi');
+    else {
+      await expect(delivery).toContainText('EMAIL');
+      await expect(delivery).not.toContainText('Gönderildi');
+      await expect(delivery).not.toContainText('Teslim edildi');
+    }
+  }
   const filters = panel.locator('.feedback-report-filters');
   const searchBox = (await filters.locator('.feedback-search').boundingBox())!;
   await expect(panel.getByRole('searchbox', { name: 'Ara', exact: true })).toBeVisible();
@@ -161,6 +214,14 @@ test('feedback reports filter, paginate, exclude and fit mobile in both themes',
   await page.getByRole('option', { name: '20', exact: true }).click();
   await expect.poll(() => requests.at(-1)?.searchParams.get('limit')).toBe('20');
   await panel.getByRole('button', { name: 'Hariç Tut', exact: true }).click();
+  for (const viewport of [{ width: 1440, height: 1000 }, { width: 375, height: 812 }]) {
+    await page.setViewportSize(viewport);
+    const dialogBox = (await page.getByRole('dialog').boundingBox())!;
+    expect(Math.abs(dialogBox.x + dialogBox.width / 2 - viewport.width / 2)).toBeLessThan(2);
+    expect(Math.abs(dialogBox.y + dialogBox.height / 2 - viewport.height / 2)).toBeLessThan(2);
+    expect(dialogBox.width).toBeLessThanOrEqual(viewport.width - 32);
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await page.getByLabel('Gerekçe (en az 10 karakter)').fill('Yanlış kayıt için hariç tutuldu');
   await page.getByRole('dialog').getByRole('button', { name: 'Hariç Tut', exact: true }).click();
   await expect(panel.getByText('Hariç tutuldu', { exact: true })).toBeVisible();

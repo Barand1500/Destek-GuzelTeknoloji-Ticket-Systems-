@@ -289,7 +289,6 @@ export function richDescriptionFor(log: ActivityLog) {
       metadata?.number && `Talep no: #TK-${String(metadata.number).padStart(5, "0")}`,
       metadata?.recipient && `Alıcı: ${metadata.recipient}`,
       metadata?.originalName && `Dosya: ${metadata.originalName}`,
-      metadata?.providerMessageId && `Sağlayıcı mesaj no: ${metadata.providerMessageId}`,
       metadata?.providerTimestamp && `WhatsApp bildirim zamanı: ${new Date(metadata.providerTimestamp).toLocaleString('tr-TR')}`,
     ].filter(Boolean).join(" · ");
     const reason = metadata?.reason?.trim();
@@ -298,7 +297,6 @@ export function richDescriptionFor(log: ActivityLog) {
   const details = [
     log.action === "conversation.channel_reply_sent" && "Gönderim isteği sağlayıcı tarafından kabul edildi. Alıcıya teslim edildiği henüz doğrulanmadı.",
     log.action.startsWith('conversation.whatsapp_') && log.action !== 'conversation.whatsapp_received' && activityActionLabel(log.action),
-    metadata?.providerMessageId && `Sağlayıcı mesaj no: ${metadata.providerMessageId}`,
     metadata?.providerTimestamp && `WhatsApp bildirim zamanı: ${new Date(metadata.providerTimestamp).toLocaleString('tr-TR')}`,
     metadata?.details?.join(" · "),
     metadata?.name && `Ad: ${metadata.name}`,

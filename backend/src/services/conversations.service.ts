@@ -26,18 +26,19 @@ import type {
   messageSchema,
   updateConversationSchema,
 } from "../validators/index.js";
-const person = { id: true, name: true, email: true, phone: true, company: true, staffNote: true, extraPhones: true, extraEmails: true, role: true } as const;
+// Private person fields are selected only for staff, never sent to customer clients.
+const person = (actor: Actor) => ({ id: true, name: true, email: true, phone: true, company: true, staffNote: actor.role !== 'CUSTOMER', extraPhones: actor.role !== 'CUSTOMER', extraEmails: actor.role !== 'CUSTOMER', role: true } as const);
 import { assignedTo, unassigned as unassignedFilter, assignmentIds, setAssignees, validateAssignees } from './conversation-assignees.js';
-const conversationInclude = {
-  customer: { select: {...person, parentCustomer: {select:{id:true,name:true,company:true}}} },
+const conversationInclude = (actor: Actor) => ({
+  customer: { select: {...person(actor), parentCustomer: {select:{id:true,name:true,company:true}}} },
   formRequest: true,
   creditCharge: { select: { credits: true, agreementId: true } },
-  assignedAgent: { select: person },
-  assignees: { include: { user: { select: person } }, orderBy: { createdAt: "asc" } },
+  assignedAgent: { select: person(actor) },
+  assignees: { include: { user: { select: person(actor) } }, orderBy: { createdAt: "asc" } },
   department: true,
   tags: {include:{tag:true}},
   website: true,
-} as const;
+} as const);
 const normalizeSearch = (value: string) =>
   value.normalize("NFKC").toLocaleLowerCase("tr-TR");
 async function supportContact(userId: string, client: Prisma.TransactionClient = db) {
@@ -93,7 +94,7 @@ export function mutationVisibility(actor: Actor): Prisma.ConversationWhereInput 
 export async function getConversation(actor: Actor, id: string) {
   const conversation = await db.conversation.findFirst({
     where: { AND: [visibility(actor), { id }] },
-    include: conversationInclude,
+    include: conversationInclude(actor),
   });
   if (!conversation)
     throw new AppError(
@@ -105,7 +106,7 @@ export async function getConversation(actor: Actor, id: string) {
   const creation = await db.activityLog.findFirst({
     where: { entityId: id, entityType: "Conversation", action: "conversation.created" },
     orderBy: { createdAt: "asc" },
-    include: { user: { select: person } },
+    include: { user: { select: person(actor) } },
   });
   let whatsappServiceWindow;
   if (actor.role !== 'CUSTOMER' && selectedReplyChannels(conversation.replyChannels, conversation.channel).includes('WHATSAPP')) {
@@ -168,7 +169,7 @@ export async function listConversations(actor: Actor, q: z.infer<typeof listSche
       const responseIds = q.sortBy === 'responseTime' ? await responseTimePage(tx, where, q.sortDirection ?? 'asc', q.page, q.limit) : null;
       const data = await tx.conversation.findMany({
         where: responseIds ? { AND: [where, { id: { in: responseIds } }] } : where,
-        include: { ...conversationInclude, messages: { where: { type: { in: ['CUSTOMER_MESSAGE', 'AGENT_REPLY'] } }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], take: 1, select: { body: true } } },
+        include: { ...conversationInclude(actor), messages: { where: { type: { in: ['CUSTOMER_MESSAGE', 'AGENT_REPLY'] } }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], take: 1, select: { body: true } } },
         orderBy: conversationListOrder(q.sortBy === 'responseTime' ? undefined : q.sortBy, q.sortDirection),
         skip: responseIds ? 0 : (q.page - 1) * q.limit,
         take: q.limit,
@@ -313,7 +314,7 @@ export async function createConversation(
         ...(input.tagIds ? { tags: { create: input.tagIds.map(tagId => ({ tagId })) } } : {}),
         messages: { create: { id: initialMessageId, authorId: customerInitiatedMessage ? customerId : actor.id, body: input.message,type: customerInitiatedMessage ? 'CUSTOMER_MESSAGE' : 'AGENT_REPLY',visibleInForm: !customerInitiatedMessage && creationChannels.includes('FORM'),attachments:{create:files.map(file=>({...file,uploaderId:actor.id}))} } },
       },
-      include: conversationInclude,
+      include: conversationInclude(actor),
     });
     await tx.activityLog.create({
       data: { userId: actor.id, action: "conversation.created", entityId: conversation.id, metadata: { subject: conversation.subject, number: conversation.number, channel: conversation.channel }, ipAddress:actor.ipAddress },
@@ -341,7 +342,7 @@ export async function messages(
     async (tx) => {
       const data = await tx.conversationMessage.findMany({
         where,
-        include: { author: { select: person },attachments:{select:{id:true,originalName:true,mimeType:true,size:true}},mentions:{select:{user:{select:{id:true,name:true}}}} },
+        include: { author: { select: person(actor) },attachments:{select:{id:true,originalName:true,mimeType:true,size:true}},mentions:{select:{user:{select:{id:true,name:true}}}} },
         orderBy: [{ createdAt: "asc" }, { id: "asc" }],
         skip: (page - 1) * limit,
         take: limit,
@@ -446,7 +447,7 @@ export async function addMessage(
       throw new AppError(400, "INVALID_MENTIONS", "Etiketlenen personel bu talebin departmanında aktif olarak görev yapmalıdır.");
     const message = await tx.conversationMessage.create({
       data: { conversationId: id, authorId: actor.id, body:input.body,type,visibleInForm: type === 'AGENT_REPLY' && deliveryChannels.includes('FORM'),attachments:{create:files.map(file=>({...file,uploaderId:actor.id}))},mentions:{create:mentionedUsers.map(user=>({userId:user.id}))} },
-      include: { author: { select: person },attachments:{select:{id:true,originalName:true,mimeType:true,size:true}},mentions:{select:{user:{select:{id:true,name:true}}}} },
+      include: { author: { select: person(actor) },attachments:{select:{id:true,originalName:true,mimeType:true,size:true}},mentions:{select:{user:{select:{id:true,name:true}}}} },
     });
     if (mentionedUsers.length) {
       await tx.conversationParticipant.createMany({ data: mentionedUsers.map(user => ({ conversationId: id, userId: user.id })), skipDuplicates: true });
@@ -548,7 +549,7 @@ export async function updateConversation(
           ? { closedAt: input.status === "CLOSED" ? conversation.closedAt??new Date() : null,resolvedAt:['RESOLVED','CLOSED'].includes(input.status)?conversation.resolvedAt??new Date():null }
           : {}),
       },
-      include: conversationInclude,
+      include: conversationInclude(actor),
     });
     if (updated.departmentId !== conversation.departmentId) {
       const validParticipants = await tx.user.findMany({ where: { conversationParticipants: { some: { conversationId: id } }, departments: { some: { departmentId: updated.departmentId } } }, select: { id: true } });
@@ -584,7 +585,7 @@ export async function assignToMe(actor:Actor,id:string){
     const claimed=await tx.conversation.updateMany({where:{id,deletedAt:null,...unassignedFilter(),departmentId:{in:actor.departmentIds},status:{not:'CLOSED'}},data:{assignedAgentId:actor.id}});
     if(claimed.count!==1)throw new AppError(409,'CONVERSATION_UNAVAILABLE','Görüşme başka bir temsilciye atanmış veya kapalı.');
     await setAssignees(tx, id, [actor.id]);
-    const conversation=await tx.conversation.findUniqueOrThrow({where:{id},include:conversationInclude});
+    const conversation=await tx.conversation.findUniqueOrThrow({where:{id},include:conversationInclude(actor)});
     await tx.conversationMessage.create({data:{conversationId:id,authorId:actor.id,type:'SYSTEM',body:`Atanan temsilci: ${conversation.assignedAgent!.name}`}});
     await tx.activityLog.create({data:{userId:actor.id,action:'conversation.claimed',entityId:id,ipAddress:actor.ipAddress}});
     await notifyConversation(tx,actor,conversation,'ASSIGNED','Görüşme bir temsilciye atandı');

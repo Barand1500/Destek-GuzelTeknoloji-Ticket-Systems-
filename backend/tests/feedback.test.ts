@@ -42,7 +42,7 @@ test('personnel feedback persists once, checks ownership and scope, and audits e
     async function conversation(customerId = customer.id, options: { channel?: 'TICKET' | 'SMS' | 'WHATSAPP' | 'EMAIL' | 'FORM'; assignedAgentId?: string | null; status?: string } = {}) {
       const row = await db.conversation.create({ data: { subject: prefix, searchSubject: prefix.toLowerCase(), customerId, departmentId: dept.id,
         assignedAgentId: options.assignedAgentId === undefined ? staff.id : options.assignedAgentId,
-        channel: options.channel ?? 'TICKET', source: 'TICKET', status: options.status ?? 'OPEN', replyChannels: [],
+        channel: options.channel ?? 'EMAIL', source: 'TICKET', status: options.status ?? 'OPEN', replyChannels: [],
       } });
       conversations.push(row.id);
       return row;
@@ -54,6 +54,18 @@ test('personnel feedback persists once, checks ownership and scope, and audits e
       const token = text.match(/\/degerlendir\/([A-Za-z0-9_-]{43})/)![1];
       return { row, token };
     }
+    await t.test('form and customer panel feedback stays in the conversation without outbound mail', async () => {
+      for (const channel of ['FORM', 'TICKET'] as const) {
+        const ticket = await conversation(customer.id, { channel });
+        await resolve(ticket.id);
+        const row = await db.ticketFeedback.findUniqueOrThrow({ where: { conversationId: ticket.id } });
+        assert.equal(row.deliveryJobId, null);
+        assert.equal(row.deliveryError, null);
+        assert.equal(row.deliveryChannel, channel === 'FORM' ? 'FORM' : 'PANEL');
+        assert.equal(await db.outboundMessage.count({ where: { dedupeKey: `feedback:${row.id}` } }), 0);
+        assert.equal((await feedback.customerFeedback({ ...admin, id: customer.id, role: 'CUSTOMER' }, ticket.id)).state, 'ready');
+      }
+    });
     const base = await conversation();
     await db.conversationAssignee.createMany({ data: [{ conversationId: base.id, userId: staff.id }, { conversationId: base.id, userId: second.id }] });
     await resolve(base.id);
@@ -111,6 +123,21 @@ test('personnel feedback persists once, checks ownership and scope, and audits e
       assert.equal((await feedback.feedbackReports({ ...staff, rolePermissions: ['reports.view'], roleScope: 'DEPARTMENT', departmentIds: [otherDept.id] }, q)).pagination.total, 0);
       await assert.rejects(feedback.feedbackReports(staff, q), { code: 'FORBIDDEN' });
       await assert.rejects(feedback.feedbackReports(customer, q), { code: 'FORBIDDEN' });
+    });
+    await t.test('report search matches ticket formats, customer and rated staff names', async () => {
+      for (const search of [String(base.number), String(base.number).padStart(5, '0'), `TK-${String(base.number).padStart(5, '0')}`, `#TK-${String(base.number).padStart(5, '0')}`]) {
+        const report = await feedback.feedbackReports(admin, feedback.feedbackReportQuery.parse({ search }));
+        assert.equal(report.pagination.total, 1, search);
+        assert.equal(report.data.rows[0].id, first.id, search);
+      }
+      for (const search of [customer.name, staff.name]) {
+        const report = await feedback.feedbackReports(admin, feedback.feedbackReportQuery.parse({ search, limit: 100 }));
+        assert.ok(report.data.rows.some(row => row.id === first.id), search);
+      }
+      const prefixReport = await feedback.feedbackReports(admin, feedback.feedbackReportQuery.parse({ search: 'TK', limit: 100 }));
+      assert.ok(prefixReport.data.rows.some(row => row.id === first.id));
+      const forbidden = await feedback.feedbackReports({ ...staff, rolePermissions: ['reports.view'], roleScope: 'OWN', id: second.id }, feedback.feedbackReportQuery.parse({ search: `#TK-${base.number}` }));
+      assert.equal(forbidden.pagination.total, 0);
     });
     await t.test('admin exclusion keeps the original vote and audit while removing aggregates', async () => {
       const before = await db.ticketFeedback.findUniqueOrThrow({ where: { id: first.id } });
