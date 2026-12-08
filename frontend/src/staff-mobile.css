@@ -248,6 +248,12 @@
  .app-shell.staff-workspace .staff-responsive-table > tbody > .responsive-record-compact > .responsive-detail { flex:1 1 auto; width:max-content; max-width:100%; order:3; }
  .app-shell.staff-workspace .staff-responsive-table > tbody > .responsive-record-compact > .responsive-command { flex:0 0 auto; width:auto; margin-left:auto; align-self:flex-start; order:3; }
  .app-shell.staff-workspace .staff-responsive-table > tbody > .responsive-record-compact > .responsive-command::before { content:none; }
+ .app-shell.staff-workspace .notification-table > tbody > .responsive-record-compact > .responsive-command { flex:1 1 100%; width:100%; margin:12px 0 0; }
+ .app-shell.staff-workspace .notification-table .notification-conversation-actions { display:flex; gap:8px; width:100%; min-width:0; height:auto; }
+ .app-shell.staff-workspace .notification-table .notification-conversation-actions .button { flex:1 1 auto; width:auto; height:44px; min-height:44px; padding:8px 12px; border-radius:7px; font-size:12px; white-space:normal; }
+ .app-shell.staff-workspace .notification-table .notification-conversation-link { flex:0 0 44px; width:44px; min-width:44px; height:44px; border:1px solid var(--border); border-radius:7px; }
+ .app-shell.staff-workspace .notification-table .notification-conversation-link.standalone { flex:1 1 auto; width:auto; }
+ .app-shell.staff-workspace .notification-table .notification-mark-read { width:100%; min-height:44px; }
  .app-shell.staff-workspace .staff-responsive-table .responsive-record-compact .responsive-command :is(.management-actions,.roles-row-actions) { justify-content:flex-end !important; width:100%; flex-wrap:wrap; }
  .app-shell.staff-workspace .staff-responsive-table .responsive-record-compact .responsive-summary[data-label='Durum'] { display:flex; align-items:center; gap:8px; }
  .app-shell.staff-workspace .staff-responsive-table .responsive-record-compact .responsive-summary[data-label='Durum']::before { content:none; }

@@ -330,6 +330,7 @@ html[data-theme="dark"] .management-sort-reset:hover { background: #30404b; }
   color: var(--ui-text-secondary);
   margin-top: 4px;
 }
+.management-table .switch { vertical-align: middle; }
 .management-table .button {
   padding: 7px 10px;
 }

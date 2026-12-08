@@ -578,8 +578,12 @@ export async function deleteCustomer(actor: Actor, id: string) {
     });
     const data = await tx.user.update({
       where: { id },
-      data: { isActive: false, deletedAt },
+      data: { isActive: false, deletedAt, loginEmail: null },
       select: person,
+    });
+    await tx.session.updateMany({
+      where: { userId: id, revokedAt: null },
+      data: { revokedAt: deletedAt },
     });
     await audit(tx, actor, "customer.deleted", "User", id, {
       name: current.name,

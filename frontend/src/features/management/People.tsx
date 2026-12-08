@@ -410,7 +410,7 @@ export function UsersPage({ defaultRole }: { defaultRole?: Role }) {
                         </small>
                       </td>
                       {canUpdateUsers && <td data-label="Durum">
-                        {(person.role !== "ADMIN" || Boolean(person.accessRoleId)) && <div className="status-toggle"><label className="switch"><input type="checkbox" role="switch" aria-label={`${person.name} aktif`} checked={person.isActive} disabled={changeStatus.isPending || person.id === user?.id} onChange={() => changeStatus.mutate({ id: person.id, data: { isActive: !person.isActive } })} /><span /></label><span>{person.isActive ? 'Aktif' : 'Pasif'}</span></div>}
+                        {(person.role !== "ADMIN" || Boolean(person.accessRoleId)) && <div className="status-toggle"><label className="switch"><input type="checkbox" role="switch" aria-label={`${person.name} aktif`} checked={person.isActive} disabled={changeStatus.isPending || person.id === user?.id} onChange={() => changeStatus.mutate({ id: person.id, data: { isActive: !person.isActive } })} /><span /></label></div>}
                       </td>}
                       {(canUpdateUsers || canDeleteUsers) && <td data-label="İşlemler">
                         <div className="management-actions">
@@ -657,7 +657,7 @@ export function CustomersPage() {
                     </td>
                     <td data-label="İletişim" className="customer-contact-cell"><strong>{customer.name}</strong><ContactLine kind="phone" value={formatPhone(customer.phone ?? '') || 'Telefon yok'} extras={customer.extraPhones} /><ContactLine kind="email" value={displayEmail(customer.email) || 'E-Posta yok'} extras={customer.extraEmails} /></td>
                     <td data-label="Kredi" className="customer-credit-cell"><strong>{(customer.availableCredits ?? 0).toLocaleString('tr-TR')}</strong></td>
-                    <td data-label="Durum"><label className="switch"><input type="checkbox" checked={customer.isActive} disabled={!canUpdateCustomers || save.isPending} onChange={(event) => save.mutate({ id: customer.id, data: { isActive: event.target.checked } })} /><span /></label><small>{customer.isActive ? "Aktif" : "Pasif"}</small></td>
+                    <td data-label="Durum"><label className="switch"><input type="checkbox" role="switch" aria-label={`${customer.name} aktif`} checked={customer.isActive} disabled={!canUpdateCustomers || save.isPending} onChange={(event) => save.mutate({ id: customer.id, data: { isActive: event.target.checked } })} /><span /></label></td>
                     <td data-label="İşlemler">
                       <div className="management-actions customer-table-actions">
                       {canDeleteCustomers && <button className="icon-button danger-icon" type="button" aria-label={`${customer.name} sil`} title="Sil" onClick={() => { remove.reset(); setDeleteTarget(customer); }}><Trash2 size={15} aria-hidden="true" /></button>}

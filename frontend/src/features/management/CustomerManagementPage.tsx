@@ -163,7 +163,17 @@ function CustomerFiles({ customer }: { customer: Customer }) {
       await client.invalidateQueries({ queryKey: ['/customers', customer.id, 'files'] });
     },
   });
-  const remove = useMutation({ mutationFn: (fileId: string) => api.delete(`/customers/${customer.id}/files/${fileId}`), onSuccess: async (_, fileId) => { if (opened?.id === fileId) setOpened(null); if (editingId === fileId) setEditingId(null); await client.invalidateQueries({ queryKey: ['/customers'] }); } });
+  const remove = useMutation({
+    mutationFn: (fileId: string) => api.delete(`/customers/${customer.id}/files/${fileId}`),
+    onSuccess: async (_, fileId) => {
+      const queryKey = ['/customers', customer.id, 'files'];
+      await client.cancelQueries({ queryKey, exact: true });
+      if (opened?.id === fileId) setOpened(null);
+      if (editingId === fileId) setEditingId(null);
+      client.setQueryData<CustomerFile[]>(queryKey, current => current?.filter(file => file.id !== fileId));
+      void client.invalidateQueries({ queryKey, exact: true });
+    },
+  });
   const download = useMutation({ mutationFn: async (file: CustomerFile) => { const response = await api.get(`/customers/${customer.id}/files/${file.id}/download`, { responseType: 'blob' }); const url = URL.createObjectURL(response.data); const link = document.createElement('a'); link.href = url; link.download = file.originalName; document.body.appendChild(link); link.click(); link.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1000); } });
   const startRename = (file: CustomerFile) => {
     if (!canEdit || rename.isPending) return;

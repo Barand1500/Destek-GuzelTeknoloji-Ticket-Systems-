@@ -55,10 +55,10 @@ type Report = {
 };
 type Tab = "general" | "person" | "department" | "feedback";
 const tabs = [
-  { id: "general", label: "Genel Rapor", icon: BarChart3 },
-  { id: "person", label: "Kişi Raporu", icon: UserRound },
-  { id: "department", label: "Departman Raporu", icon: Building2 },
-  { id: "feedback", label: "Değerlendirmeler", icon: Medal },
+  { id: "general", label: "Genel Rapor", shortLabel: "Genel", icon: BarChart3 },
+  { id: "person", label: "Kişi Raporu", shortLabel: "Kişi", icon: UserRound },
+  { id: "department", label: "Departman Raporu", shortLabel: "Departman", icon: Building2 },
+  { id: "feedback", label: "Değerlendirmeler", shortLabel: "Puanlar", icon: Medal },
 ] as const;
 const percent = (done: number, total: number) =>
   total ? Math.round((done * 100) / total) : 0;
@@ -525,12 +525,13 @@ export function ReportsPage() {
       </Heading>
       <div className="report-tab-row">
         <div className="report-tabs" role="tablist" aria-label="Rapor Türü">
-          {tabs.map(({ id, label, icon: Icon }) => (
+          {tabs.map(({ id, label, shortLabel, icon: Icon }) => (
             <button
               key={id}
               id={`report-tab-${id}`}
               type="button"
               role="tab"
+              aria-label={label}
               aria-selected={tab === id}
               aria-controls="report-content"
               tabIndex={tab === id ? 0 : -1}
@@ -554,8 +555,9 @@ export function ReportsPage() {
                 }
               }}
             >
-              <Icon size={17} />
-              {label}
+              <Icon size={17} aria-hidden="true" />
+              <span className="report-tab-full-label">{label}</span>
+              <span className="report-tab-short-label" aria-hidden="true">{shortLabel}</span>
             </button>
           ))}
         </div>

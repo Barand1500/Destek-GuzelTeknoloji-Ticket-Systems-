@@ -351,7 +351,7 @@ export function TicketList() {
       <section className="ticket-panel">
         {user?.role !== 'CUSTOMER' && <div className="staff-inbox-view-control">
           <DropdownSelect label="Görünüm" ariaLabel="Gelen Kutusu Görünümü" value={inboxViews.find(([value]) => isSelectedView(value))?.[0] ?? 'all'} onChange={selectView} options={inboxViews.map(([value, label]) => ({ value, label }))} />
-          <button type="button" className="icon-button" aria-label="Gelen Kutusu Görünümlerini Düzenle" onClick={() => setTabsModalOpen(true)}><Pencil size={15} /></button>
+          <button type="button" className="icon-button field-control-action" aria-label="Gelen Kutusu Görünümlerini Düzenle" onClick={() => setTabsModalOpen(true)}><Pencil size={15} /></button>
         </div>}
         <div className="tabs">
           {inboxViews.map(([value, label]) => (

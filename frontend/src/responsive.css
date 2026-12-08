@@ -414,3 +414,11 @@ html[data-theme=dark] .whatsapp-window-warning{background:#3c3219;border-color:#
   .app-shell main .form-actions > .button { flex: 1 1 auto; justify-content: center; white-space: normal; }
 
 }
+@media (max-width:640px) {
+ .app-shell:is(.customer-workspace,.staff-workspace) main.notifications-page .notification-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:16px 12px; }
+ .app-shell:is(.customer-workspace,.staff-workspace) main.notifications-page .notification-toolbar > .notification-search { flex:1 0 calc(100% - 84px); width:0; min-width:0; height:40px !important; min-height:40px !important; box-sizing:border-box; }
+ .app-shell:is(.customer-workspace,.staff-workspace) main.notifications-page .notification-toolbar > .management-filter-toggle { flex:0 0 72px; width:72px; height:40px; min-height:40px; box-sizing:border-box; padding:0 12px; }
+ .app-shell:is(.customer-workspace,.staff-workspace) main.notifications-page .notification-toolbar > .notification-limit { flex:0 0 110px; width:110px; min-width:0; }
+ .app-shell:is(.customer-workspace,.staff-workspace) main.notifications-page .notification-toolbar > .notification-toggle { flex:0 0 auto; width:auto; max-width:100%; min-width:0; margin:0; gap:8px; }
+ .app-shell:is(.customer-workspace,.staff-workspace) main.notifications-page .notification-toolbar > :is(.notification-limit,.notification-toggle) { box-sizing:border-box; }
+}

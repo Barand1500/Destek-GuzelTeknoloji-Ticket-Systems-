@@ -182,3 +182,11 @@ html[data-theme="dark"] .company-people-panel .management-actions>.danger-icon:h
 @media(max-width:600px){.company-credit-pagination{gap:20px}.company-credit-pagination .pagination{flex-wrap:wrap}.company-credit-pagination .pagination>span{width:100%}}
 .agreement-state-badge{display:inline-flex;align-items:center;padding:4px 8px;border:1px solid var(--border);border-radius:var(--badge-radius,5px);background:var(--surface);color:var(--muted);font-size:11px;font-weight:600;line-height:16px;white-space:nowrap}
 .agreement-state-active{color:var(--ui-text-navigation);border-color:var(--ui-border);background:var(--brand-primary-light)}
+@media(max-width:640px){
+ .app-shell.staff-workspace .agreement-card .agreement-summary-actions:has(button){display:grid;grid-template-columns:minmax(0,1fr) var(--mobile-action-size,36px) var(--mobile-action-size,36px);align-items:center;gap:8px;width:100%}
+ .staff-workspace .agreement-card .agreement-summary-actions>span{min-width:0;overflow-wrap:anywhere}
+ .app-shell.staff-workspace .agreement-card .agreement-summary-actions>:is(.agreement-edit-button,.agreement-delete-button){width:var(--mobile-action-size,36px);height:var(--mobile-action-size,36px)}
+ .staff-workspace .agreement-summary-actions>.agreement-edit-button{grid-column:2}
+ .staff-workspace .agreement-summary-actions>.agreement-delete-button{grid-column:3}
+}
+@media(max-width:380px){.staff-workspace .agreement-card .agreement-summary-actions:has(button)>span{grid-column:1/-1}}

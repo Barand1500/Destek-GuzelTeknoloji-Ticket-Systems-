@@ -241,7 +241,7 @@ export function CurrenciesPage() {
                           <input type="checkbox" role="switch" aria-label={`${row.name} aktif`} checked={row.isActive} disabled={!editable || busy || row.code === 'TRY'} onChange={() => save.mutate({ ...row, isActive: !row.isActive })} />
                           <span aria-hidden="true" />
                         </label>
-                        <span>{row.isActive ? 'Aktif' : 'Pasif'}</span>
+
                       </div>
                     </td>
                     {editable && (
@@ -389,7 +389,7 @@ export function CurrenciesPage() {
                         <i aria-hidden="true" />
                       </label>
                       <label className="integration-toggle">
-                        <span>Durum: {draft.isActive ? 'Aktif' : 'Pasif'}</span>
+                        <span>Durum</span>
                         <input
                           type="checkbox"
                           role="switch"
