@@ -372,7 +372,7 @@ label:has(> .field-label) > textarea:focus {
   color: var(--ui-text-secondary);
 }
 .password-toggle:hover {
-  background: #e8f7fd;
+  background: var(--brand-primary-light, #e8f7fd);
   color: var(--ui-text-navigation);
 }
 .integration-password-field {
@@ -5266,12 +5266,15 @@ html[data-theme="dark"] .searchable-dropdown-chevron {
   resize: none;
   overflow-y: auto;
 }
-.response-rules-form input[type="number"] {
+.response-rules-form input[type="number"],
+.integrations-page input[name="imapPollIntervalSeconds"] {
   appearance: textfield;
   -moz-appearance: textfield;
 }
 .response-rules-form input[type="number"]::-webkit-inner-spin-button,
-.response-rules-form input[type="number"]::-webkit-outer-spin-button {
+.response-rules-form input[type="number"]::-webkit-outer-spin-button,
+.integrations-page input[name="imapPollIntervalSeconds"]::-webkit-inner-spin-button,
+.integrations-page input[name="imapPollIntervalSeconds"]::-webkit-outer-spin-button {
   margin: 0;
   -webkit-appearance: none;
 }

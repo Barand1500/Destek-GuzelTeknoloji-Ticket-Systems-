@@ -49,7 +49,18 @@ export function ReplyChannelSelector({ conversation, editable }: { conversation:
   useEffect(()=>{if(!editable)setEditing(false);},[editable]);
   const open=()=>{if(!editable||save.isPending)return;setDraft(saved.filter(value=>options.some(option=>option.value===value)) as Channel[]);save.reset();setEditing(true);};
   return <div className="composer-channel-control" ref={root}>
-    <span className="management-pill composer-channel-pill" tabIndex={editable?0:undefined} aria-expanded={editable?editing:undefined} title={editable?'Çift tıklayarak yanıt kanallarını seçin':undefined} onDoubleClick={open} onKeyDown={event=>{if(event.key==='Escape')setEditing(false);if(editable&&(event.key==='Enter'||event.key==='F2')){event.preventDefault();open();}}}>{text}</span>
+    <span
+      className="management-pill composer-channel-pill"
+      role={editable?'button':undefined}
+      tabIndex={editable?0:undefined}
+      aria-haspopup={editable?'dialog':undefined}
+      aria-expanded={editable?editing:undefined}
+      title={editable?'Dokunarak veya çift tıklayarak yanıt kanallarını seçin':undefined}
+      onPointerUp={event=>{if(event.pointerType==='touch'||event.pointerType==='pen')open();}}
+      onClick={event=>{if(event.detail===0)open();}}
+      onDoubleClick={open}
+      onKeyDown={event=>{if(event.key==='Escape')setEditing(false);if(editable&&['Enter','F2',' '].includes(event.key)){event.preventDefault();open();}}}
+    >{text}</span>
     {editing&&createPortal(<div ref={popover} style={position} className="composer-channel-popover" role="dialog" aria-label="Yanıt Kanallarını Seçin" onKeyDown={event=>{if(event.key==='Escape'&&!save.isPending){event.stopPropagation();setEditing(false);}}}>
       {options.map(option=><label className="composer-channel-option" key={option.value}><input type="checkbox" checked={draft.includes(option.value)} disabled={save.isPending} onChange={()=>setDraft(current=>current.includes(option.value)?current.filter(value=>value!==option.value):[...current,option.value])}/><span>{option.label}</span></label>)}
       {!options.length&&<p className="muted">Kanal seçmek için müşteri bilgilerine telefon veya E-Posta ekleyin.</p>}

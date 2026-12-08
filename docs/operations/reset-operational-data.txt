@@ -1,0 +1,54 @@
+SUNUCUDA SECICI SIFIRLAMA
+
+Bu dosyalar uygulama kodunu degistirmez. SQL'i sunucudaki dogru veritabaninda calistir.
+
+KORUNUR:
+Personeller (ADMIN, SUPERVISOR, AGENT), sifreleri, rolleri, departman ve yetenek baglantilari.
+Projeler, departmanlar, rehber dosyalari, ortak dosyalar, kategoriler/yetenek tanimlari,
+durum/oncelik tanimlari, hazir yanitlar, form ayarlari/kaynaklari, entegrasyonlar,
+Cloudflare, odeme ayarlari, para birimleri, kredi paketleri/donemleri/anlasma turleri.
+Anket ve duyuru tanimlari/sablonlari ile personel katilim kayitlari da korunur.
+
+SILINIR:
+Tum musteri ve alt kisi hesaplari (silinmis/pasif olanlar dahil), musteri oturumlari,
+talepler, mesajlar, degerlendirmeler, bildirimler, loglar, gonderim kuyrugu,
+musteri/dosya eklerinin veritabani kayitlari, anlasmalar, abonelikler, krediler,
+siparisler, odeme denemeleri, kayitli odeme yontemleri, iade kayitlari,
+musterilerin anket ve duyuru katilim kayitlari, gecici form girisleri.
+
+ONEMLI:
+- Once reset-preview.sql ile dogru veritabanini ve banka/odeme durumunu kontrol et.
+- Gercek banka talimati varsa, SQL onu bankada iptal ETMEZ. Once saglayicida kapat.
+- Tum API/worker sureclerini durdur. PM2 uygulama adini pm2 status ile dogrula.
+  Destek projesinde daha once destek-api kullanilmisti. Baska siteleri durdurma.
+- Veritabanini ve upload dosyalarini yedekle. .env dosyasini ve sifreleme anahtarlarini koru.
+- reset-operational-data.sql dosyasini mysql istemcisinde toplu girdiyle calistir.
+  --force kullanma. Hata halinde devam etme veya uygulamayi acma.
+  mysql, --force olmadan ilk hatada durur; COMMIT oncesi hata baglanti kapaninca geri alinir.
+- Son iki ALTER islemi COMMIT sonrasidir. Bunlarda hata varsa silme tamamlanmis olabilir;
+  sayac degerlerini kontrol etmeden sistemi acma.
+- Talep/siparis AUTO_INCREMENT degeri 1 olur. Kisi tablosundaki gorunen No liste sirasidir.
+  User.id UUID'dir; personellerin veya korunacak kayitlarin kimlikleri degismez.
+- Gelen mesaj baslangic tarihi UTC olarak sifirlama anina alinir; eski mesajlar alinmaz.
+  IMAP tarama konumu korunur, eski retry kuyrugu temizlenir.
+- SQL fiziksel dosyalari silmez. uploads klasorunu topluca SILME: rehber/ortak dosyalar da orada olabilir.
+- Kod degismedigi icin build veya migration gerekmez. Basarili kontrolden sonra API'yi yeniden baslat.
+
+ORNEK KOMUTLAR (DB_KULLANICISI ve DB_ADI yerlerine .env DATABASE_URL bilgilerini yaz):
+
+pm2 status
+pm2 stop destek-api
+mysqldump --single-transaction --no-tablespaces -u DB_KULLANICISI -p DB_ADI > ~/destek-reset-oncesi.sql
+mysql -u DB_KULLANICISI -p DB_ADI < reset-preview.sql
+mysql -u DB_KULLANICISI -p DB_ADI < reset-operational-data.sql
+pm2 restart destek-api
+
+Her komutun sonucunu kontrol ederek sirayla calistir. Yedek dosyasini web kokunde tutma.
+Son iki SQL dosyasini bulunduklari dizinde calistir veya tam yollarini kullan.
+Sifirlamadan sonra yeni talep #TK-00001, yeni siparis 1 olur.
+Once yonetici girisi, ayarlar ve rehberi kontrol et. Ardindan bir musteri ve talep olustur.
+
+DOGRULAMA:
+Yerel, ayri test veritabaninda 65 tablolu guncel migration semasi ile denendi.
+32 silme hedefi, korunan 23 tablo, personel kayitlari, IMAP konumu ve iki sayac kontrol edildi.
+Sunucudaki semanin ayni oldugu veya gercek banka islemlerinin kapandigi dogrulanmadi.
