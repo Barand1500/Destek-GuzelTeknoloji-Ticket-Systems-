@@ -169,7 +169,7 @@ export function Search({
   return onLimitChange ? <div className={`management-list-toolbar${filtersOpen ? ' management-filters-open' : ''}`}>
     <div className="management-search-tools">{field}<button type="button" className="management-filter-toggle" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(open => !open)}>Filtreler</button></div>{afterSearch}
     <div className="management-page-size">
-      <DropdownSelect label="Kayıt sayısı" ariaLabel="Kayıt Sayısı" value={String(limit ?? 15)} onChange={value => onLimitChange(Number(value))} options={[10, 15, 20, 50].map(value => ({ value: String(value), label: String(value) }))} />
+      <DropdownSelect label="Kayıt Sayısı" ariaLabel="Kayıt Sayısı" value={String(limit ?? 15)} onChange={value => onLimitChange(Number(value))} options={[10, 15, 20, 50].map(value => ({ value: String(value), label: String(value) }))} />
     </div>
     <div className="management-mobile-sorting-slot" />
   </div> : field;

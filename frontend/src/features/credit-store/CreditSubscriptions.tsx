@@ -113,8 +113,8 @@ export function CreditSubscriptions({ admin = false }: { admin?: boolean }) {
         </label>
         {<button type="button" className="customer-filter-toggle" aria-label="Abonelik Filtreleri" aria-expanded={mobileFiltersOpen} onClick={() => setMobileFiltersOpen(open => !open)}>Filtreler{status ? ' (1)' : ''}</button>}
         </div>
-        <DropdownSelect label="Durum" ariaLabel="Abonelik durum filtresi" value={status} onChange={value => { setStatus(value); setPage(1); }} options={[{ value: "", label: "Tüm durumlar" }, ...Object.keys(statusClasses).map(label => ({ value: statusClasses[label], label }))]} />
-        <DropdownSelect label="Sayfa başına" ariaLabel="Abonelik sayfa başına kayıt sayısı" value={String(limit)} onChange={value => { setLimit(Number(value)); setPage(1); }} options={[10, 20, 50, 100].map(value => ({ value: String(value), label: String(value) }))} />
+        <DropdownSelect label="Durum" ariaLabel="Abonelik durum filtresi" value={status} onChange={value => { setStatus(value); setPage(1); }} options={[{ value: "", label: "Tüm Durumlar" }, ...Object.keys(statusClasses).map(label => ({ value: statusClasses[label], label }))]} />
+        <DropdownSelect label="Sayfa Başına" ariaLabel="Abonelik sayfa başına kayıt sayısı" value={String(limit)} onChange={value => { setLimit(Number(value)); setPage(1); }} options={[10, 20, 50, 100].map(value => ({ value: String(value), label: String(value) }))} />
       </div>
       <ErrorMessage error={query.error} />
       {query.isPending && <p role="status">Abonelikler yükleniyor…</p>}

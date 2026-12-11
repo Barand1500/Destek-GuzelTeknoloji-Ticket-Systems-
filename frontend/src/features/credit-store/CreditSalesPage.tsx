@@ -171,8 +171,8 @@ export function CreditSalesPage() {
             <div className="credit-sales-card-heading">
               <h2>Kredi Satışı</h2>
               <SalesToggle
-                label="Kredi satışını etkinleştir"
-                text={draft.enabled ? "Satış açık" : "Satış kapalı"}
+                label="Kredi Satışını Etkinleştir"
+                text={draft.enabled ? "Satış Açık" : "Satış Kapalı"}
                 checked={draft.enabled}
                 disabled={!editable || save.isPending}
                 onChange={(value) => editSetting("enabled", value)}
@@ -185,7 +185,7 @@ export function CreditSalesPage() {
               <div className="money-currency-row">
                 <label>
                   <span>
-                    1 kredi fiyatı (
+                    1 Kredi Fiyatı (
                     {draft.currency === "TRY" ? "TL" : draft.currency}) *
                   </span>
                   <MoneyInput
@@ -195,7 +195,7 @@ export function CreditSalesPage() {
                   />
                 </label>
                 <DropdownSelect
-                  label="Para birimi"
+                  label="Para Birimi"
                   ariaLabel="Kredi para birimi"
                   value={draft.currency}
                   onChange={(value) => editSetting("currency", value as Currency)}
@@ -203,7 +203,7 @@ export function CreditSalesPage() {
                 />
               </div>
               <label>
-                <span>Minimum kredi *</span>
+                <span>Minimum Kredi *</span>
                 <input
                   required
                   type="number"
@@ -217,7 +217,7 @@ export function CreditSalesPage() {
                 />
               </label>
               <label>
-                <span>Maksimum kredi *</span>
+                <span>Maksimum Kredi *</span>
                 <input
                   required
                   type="number"
@@ -231,7 +231,7 @@ export function CreditSalesPage() {
                 />
               </label>
               <label>
-                <span>Geçerlilik (gün) *</span>
+                <span>Geçerlilik (Gün) *</span>
                 <input
                   required
                   type="number"
@@ -249,7 +249,7 @@ export function CreditSalesPage() {
               <div className="credit-sales-card-heading">
                 <h3>Kredi Bildirimleri</h3>
                 <SalesToggle
-                  label="Kredi bildirimlerini etkinleştir"
+                  label="Kredi Bildirimlerini Etkinleştir"
                   text="Bildirimler"
                   checked={draft.alertsEnabled}
                   disabled={!editable || save.isPending}
@@ -263,7 +263,7 @@ export function CreditSalesPage() {
                 onChange={editSetting}
               >
                 <label>
-                  <span>Kalan kredi eşiği (%)</span>
+                  <span>Kalan Kredi Eşiği (%)</span>
                   <input
                     type="number"
                     min="1"
@@ -279,7 +279,7 @@ export function CreditSalesPage() {
                   />
                 </label>
                 <label>
-                  <span>Bitişten kaç gün önce</span>
+                  <span>Bitişten Kaç Gün Önce</span>
                   <input
                     type="number"
                     min="1"
@@ -351,7 +351,7 @@ export function CreditSalesPage() {
                 className="credit-fields"
               >
                 <label>
-                  <span>Plan adı *</span>
+                  <span>Plan Adı *</span>
                   <input
                     required
                     maxLength={100}
@@ -366,7 +366,7 @@ export function CreditSalesPage() {
                 <div className="money-currency-row">
                   <label>
                     <span>
-                      Dönem fiyatı (
+                      Dönem Fiyatı (
                       {plan.currency === "TRY" ? "TL" : plan.currency}) *
                     </span>
                     <MoneyInput
@@ -376,7 +376,7 @@ export function CreditSalesPage() {
                     />
                   </label>
                   <DropdownSelect
-                    label="Para birimi"
+                    label="Para Birimi"
                     ariaLabel="Plan para birimi"
                     value={plan.currency}
                     onChange={(value) =>
@@ -386,7 +386,7 @@ export function CreditSalesPage() {
                   />
                 </div>
                 <label>
-                  <span>Dönem boyunca toplam kredi *</span>
+                  <span>Dönem Boyunca Toplam Kredi *</span>
                   <input
                     required
                     type="number"
@@ -412,8 +412,8 @@ export function CreditSalesPage() {
                   />
                 </label>
                 <SalesToggle
-                  label="Müşterilere göster"
-                  text="Müşterilere göster"
+                  label="Müşterilere Göster"
+                  text="Müşterilere Göster"
                   checked={plan.active}
                   disabled={!editable || planPending}
                   onChange={(value) => setPlan({ ...plan, active: value })}

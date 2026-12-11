@@ -61,10 +61,10 @@ export function PaymentSettings({
     <ErrorMessage error={query.error} />
     {draft && <form onSubmit={submit} autoComplete="off">
       <fieldset className="payment-settings-fields" disabled={!editable || pending}>
-        <DropdownSelect label="Ortam" ariaLabel="iyzico ortamı" value={draft.mode} onChange={value => { setApiKey(''); setSecretKey(''); change({ mode: value as Settings['mode'], enabled: false, testedAt: null }); }} options={[{ value: 'production', label: 'Canlı ortam' }, { value: 'sandbox', label: 'Test ortamı' }]} />
-        <label className="payment-callback-url"><span className="field-label">Dış erişim adresi *</span><input type="url" required value={draft.publicUrl} onChange={e => change({ publicUrl: e.target.value })} placeholder="https://destek.sirketiniz.com" /></label>
-        <label><span className="field-label">API anahtarı</span><input type="password" autoComplete="new-password" required={changedMode || !draft.credentialsConfigured} value={apiKey} onChange={e => { setApiKey(e.target.value); change({ enabled: false, testedAt: null }); }} placeholder={draft.credentialsConfigured && !changedMode ? 'Kayıtlı · değiştirmek için girin' : 'API anahtarı'} /></label>
-        <label><span className="field-label">Gizli anahtar</span><input type="password" autoComplete="new-password" required={changedMode || !draft.credentialsConfigured} value={secretKey} onChange={e => { setSecretKey(e.target.value); change({ enabled: false, testedAt: null }); }} placeholder={draft.credentialsConfigured && !changedMode ? 'Kayıtlı · değiştirmek için girin' : 'Gizli anahtar'} /></label>
+        <DropdownSelect label="Ortam" ariaLabel="iyzico ortamı" value={draft.mode} onChange={value => { setApiKey(''); setSecretKey(''); change({ mode: value as Settings['mode'], enabled: false, testedAt: null }); }} options={[{ value: 'production', label: "Canlı Ortam" }, { value: 'sandbox', label: "Test Ortamı" }]} />
+        <label className="payment-callback-url"><span className="field-label">Dış Erişim Adresi *</span><input type="url" required value={draft.publicUrl} onChange={e => change({ publicUrl: e.target.value })} placeholder="https://destek.sirketiniz.com" /></label>
+        <label><span className="field-label">API Anahtarı</span><input type="password" autoComplete="new-password" required={changedMode || !draft.credentialsConfigured} value={apiKey} onChange={e => { setApiKey(e.target.value); change({ enabled: false, testedAt: null }); }} placeholder={draft.credentialsConfigured && !changedMode ? 'Kayıtlı · değiştirmek için girin' : 'API anahtarı'} /></label>
+        <label><span className="field-label">Gizli Anahtar</span><input type="password" autoComplete="new-password" required={changedMode || !draft.credentialsConfigured} value={secretKey} onChange={e => { setSecretKey(e.target.value); change({ enabled: false, testedAt: null }); }} placeholder={draft.credentialsConfigured && !changedMode ? 'Kayıtlı · değiştirmek için girin' : 'Gizli anahtar'} /></label>
       </fieldset>
       {draft.mode === 'sandbox' && <p className="credit-help">Sandbox hesabı ve test kartları kullanılır; gerçek para çekilmez.</p>}
       {changedMode && <p className="credit-help">Seçtiğiniz ortama ait API anahtarını ve gizli anahtarı yeniden girin.</p>}
@@ -104,7 +104,7 @@ export function PaymentReviews({ editable, orderId, onClose }: { editable: boole
         <label className="integration-toggle payment-no-charge-toggle"><span>Tahsilat yapılmadığını doğruladım</span><input type="checkbox" role="switch" checked={confirmed} disabled={action.isPending} onChange={e => setConfirmed(e.target.checked)} /><i aria-hidden="true" /></label>
       </div>
       <p>Bankanın panelinden veya destek ekibinden tahsilat yapılmadığını ve işlemin sonradan tamamlanmayacağını doğrulayın. Hatalı doğrulama mükerrer ödemeye neden olabilir.</p>
-      <label><span className="field-label">Sağlayıcı doğrulama referansı / açıklama *</span><input value={reference} disabled={action.isPending} maxLength={500} onChange={e => setReference(e.target.value)} /></label>
+      <label><span className="field-label">Sağlayıcı Doğrulama Referansı / Açıklama *</span><input value={reference} disabled={action.isPending} maxLength={500} onChange={e => setReference(e.target.value)} /></label>
       <div className="payment-settings-actions"><button className="button secondary" disabled={action.isPending} onClick={() => setTarget(null)}>Vazgeç</button><button className="button primary" disabled={action.isPending || !confirmed || reference.trim().length < 10} onClick={() => action.mutate({ id: target.id, close: true })}>Doğrulamayı Kaydet</button></div>
     </section>}
   </section>;

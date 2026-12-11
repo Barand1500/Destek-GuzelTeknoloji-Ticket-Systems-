@@ -376,7 +376,7 @@ export function UsersPage({ defaultRole }: { defaultRole?: Role }) {
             onLimitChange={list.setLimit}
           />
           <ErrorMessage error={changeStatus.error} />
-          <MobileListSort label="Personel sıralaması"><button type="button" onClick={() => list.toggleSort('name')}>Ad {list.sort?.sortBy === 'name' ? list.sort.sortDirection === 'asc' ? '↑' : '↓' : '↕'}</button><button type="button" onClick={() => list.toggleSort('roleDepartments')}>Rol {list.sort?.sortBy === 'roleDepartments' ? list.sort.sortDirection === 'asc' ? '↑' : '↓' : '↕'}</button></MobileListSort>
+          <MobileListSort label="Personel Sıralaması"><button type="button" onClick={() => list.toggleSort('name')}>Ad {list.sort?.sortBy === 'name' ? list.sort.sortDirection === 'asc' ? '↑' : '↓' : '↕'}</button><button type="button" onClick={() => list.toggleSort('roleDepartments')}>Rol {list.sort?.sortBy === 'roleDepartments' ? list.sort.sortDirection === 'asc' ? '↑' : '↓' : '↕'}</button></MobileListSort>
           <ErrorMessage error={prepareDelete.error} />
           <ListState
             loading={list.isPending}
@@ -615,7 +615,7 @@ export function CustomersPage() {
         description="Müşteri kayıtlarını yönetin, iletişim bilgilerini güncelleyin ve hızlıca yeni talep oluşturun."
       />
       <section className="management-panel">
-        <div className="customer-search-row"><Search afterSearch={canUpdateCustomers && canDeleteCustomers && <button className="button secondary customer-merge-trigger" type="button" title="Mükerrer Müşterileri Birleştir" aria-label="Mükerrer Müşterileri Birleştir" onClick={() => { setBulkSelectionMode(false); setSelectedCustomerIds([]); setMergeModalOpen(true); }}><UserRoundPlus size={19}/></button>} value={list.search} onChange={list.setSearch} label="Ad, Telefon veya E-Posta ile Ara" limit={list.limit} onLimitChange={list.setLimit} />{canDeleteCustomers && <button className={`button ${bulkSelectionMode ? "danger" : "secondary"} customer-bulk-delete-button`} type="button" onClick={() => { if (!bulkSelectionMode) { setBulkSelectionMode(true); return; } if (selectedCustomerIds.length) { setBulkDeleteConfirm(true); return; } setBulkSelectionMode(false); }} aria-label={bulkSelectionMode ? "Seçilen Müşterileri Sil" : "Toplu Sil"} title={bulkSelectionMode ? "Seçilen Müşterileri Sil" : "Toplu Sil"}><span className="styled-dropdown-label">Sil</span><Trash2 size={17} />{bulkSelectionMode && selectedCustomerIds.length > 0 && <span>{selectedCustomerIds.length}</span>}</button>}{canCreateCustomers && <button className="button primary customer-add-button" type="button" onClick={() => { save.reset(); setEditing(null); setCustomerModalOpen(true); }} aria-label="Yeni Müşteri Ekle">+</button>}</div>
+        <div className="customer-search-row"><Search afterSearch={canUpdateCustomers && canDeleteCustomers && <button className="button secondary customer-merge-trigger" type="button" title="Mükerrer Müşterileri Birleştir" aria-label="Mükerrer Müşterileri Birleştir" onClick={() => { setBulkSelectionMode(false); setSelectedCustomerIds([]); setMergeModalOpen(true); }}><UserRoundPlus size={19}/></button>} value={list.search} onChange={list.setSearch} label="Ad, Telefon Veya E-Posta İle Ara" limit={list.limit} onLimitChange={list.setLimit} />{canDeleteCustomers && <button className={`button ${bulkSelectionMode ? "danger" : "secondary"} customer-bulk-delete-button`} type="button" onClick={() => { if (!bulkSelectionMode) { setBulkSelectionMode(true); return; } if (selectedCustomerIds.length) { setBulkDeleteConfirm(true); return; } setBulkSelectionMode(false); }} aria-label={bulkSelectionMode ? "Seçilen Müşterileri Sil" : "Toplu Sil"} title={bulkSelectionMode ? "Seçilen Müşterileri Sil" : "Toplu Sil"}><span className="styled-dropdown-label">Sil</span><Trash2 size={17} />{bulkSelectionMode && selectedCustomerIds.length > 0 && <span>{selectedCustomerIds.length}</span>}</button>}{canCreateCustomers && <button className="button primary customer-add-button" type="button" onClick={() => { save.reset(); setEditing(null); setCustomerModalOpen(true); }} aria-label="Yeni Müşteri Ekle">+</button>}</div>
         <ListState
           loading={list.isPending}
           error={list.error}
@@ -623,7 +623,7 @@ export function CustomersPage() {
         />
         {!!list.data?.data.length && (
           <div className="management-table-wrap">
-            <MobileListSort label="Müşteri sıralaması"><button type="button" aria-label="Müşterileri Şirket Adına Göre Sırala" onClick={() => setCustomerSort(current => current === null ? 'asc' : current === 'asc' ? 'desc' : null)}>Şirket {customerSort === 'asc' ? '↑' : customerSort === 'desc' ? '↓' : '↕'}</button></MobileListSort>
+            <MobileListSort label="Müşteri Sıralaması"><button type="button" aria-label="Müşterileri Şirket Adına Göre Sırala" onClick={() => setCustomerSort(current => current === null ? 'asc' : current === 'asc' ? 'desc' : null)}>Şirket {customerSort === 'asc' ? '↑' : customerSort === 'desc' ? '↓' : '↕'}</button></MobileListSort>
             <table className="management-table customer-list-table">
               <thead>
                 <tr>

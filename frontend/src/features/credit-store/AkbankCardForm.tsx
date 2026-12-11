@@ -92,7 +92,7 @@ export function AkbankCardForm({
     >
       <fieldset className="credit-checkout-billing" disabled={locked}>
         <label className="akbank-card-wide">
-          <span className="field-label">Kart üzerindeki ad soyad *</span>
+          <span className="field-label">Kart Üzerindeki Ad Soyad *</span>
           <input
             required
             maxLength={100}
@@ -102,7 +102,7 @@ export function AkbankCardForm({
           />
         </label>
         <label className="akbank-card-wide">
-          <span className="field-label">Kart numarası *</span>
+          <span className="field-label">Kart Numarası *</span>
           <input
             required
             inputMode="numeric"
@@ -121,7 +121,7 @@ export function AkbankCardForm({
           />
         </label>
         <label>
-          <span className="field-label">Son kullanma tarihi *</span>
+          <span className="field-label">Son Kullanma Tarihi *</span>
           <input
             required
             inputMode="numeric"

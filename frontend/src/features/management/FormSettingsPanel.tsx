@@ -74,8 +74,8 @@ function FormSourcesPanel({ editable }: { editable: boolean }) {
     <p>Her siteye özel kodla gelen taleplerde kaynak site görünür. Kod başka bir sitede kullanılırsa aynı kaynakla kaydedilir.</p>
     <p className="muted">Site Ekle ve etkinlik değişiklikleri hemen kaydedilir. Alttaki Kaydet düğmesi genel form ayarlarını kaydeder.</p>
     {editable && <div className="form-source-create" onKeyDown={event => { if (event.key === 'Enter' && event.target instanceof HTMLInputElement) { event.preventDefault(); addSource(); } }}>
-      <label><span>Site Adı</span><input ref={nameInput} required pattern={'.*\\S.*'} maxLength={100} value={name} onChange={event => setName(event.target.value)} disabled={create.isPending} /></label>
-      <label><span>Site Adresi</span><input ref={urlInput} required type="url" placeholder="https://ornek.com" maxLength={500} value={url} onChange={event => setUrl(event.target.value)} disabled={create.isPending} /></label>
+      <label><span className="field-label">Site Adı</span><input ref={nameInput} required pattern={'.*\\S.*'} maxLength={100} value={name} onChange={event => setName(event.target.value)} disabled={create.isPending} /></label>
+      <label><span className="field-label">Site Adresi</span><input ref={urlInput} required type="url" placeholder="https://ornek.com" maxLength={500} value={url} onChange={event => setUrl(event.target.value)} disabled={create.isPending} /></label>
       <button type="button" className="button primary" disabled={create.isPending} onClick={addSource}>{create.isPending ? 'Ekleniyor…' : 'Site Ekle'}</button>
     </div>}
     {sources.isPending && <p role="status">Kaynak siteler yükleniyor…</p>}

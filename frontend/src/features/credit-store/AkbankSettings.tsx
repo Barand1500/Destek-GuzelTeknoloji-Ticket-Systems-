@@ -69,11 +69,11 @@ export function AkbankSettings({
     {query.isPending && <p role="status">Ayarlar yükleniyor…</p>}
     {query.data && <form onSubmit={submit} autoComplete="off">
       <fieldset className="payment-settings-fields" disabled={!editable || busy}>
-        <DropdownSelect label="Ortam" ariaLabel="Akbank ortamı" value={mode} onChange={value => { setMode(value as Settings['mode']); setKeys(emptyKeys); setEnabled(false); setDirty(true); setMessage(''); }} options={[{ value: 'production', label: 'Canlı ortam' }, { value: 'sandbox', label: 'Test ortamı' }]} />
-        {([{ key: 'merchantSafeId', label: 'İşyeri kimliği (Merchant Safe ID)' }, { key: 'terminalSafeId', label: 'Terminal Safe ID' }, { key: 'secretKey', label: 'Güvenlik anahtarı' }] as const).map(({ key, label }) => <label key={key}><span className="field-label">{label}{required ? ' *' : ''}</span>
+        <DropdownSelect label="Ortam" ariaLabel="Akbank ortamı" value={mode} onChange={value => { setMode(value as Settings['mode']); setKeys(emptyKeys); setEnabled(false); setDirty(true); setMessage(''); }} options={[{ value: 'production', label: "Canlı Ortam" }, { value: 'sandbox', label: "Test Ortamı" }]} />
+        {([{ key: 'merchantSafeId', label: 'İşyeri Kimliği (Merchant Safe ID)' }, { key: 'terminalSafeId', label: 'Terminal Safe ID' }, { key: 'secretKey', label: 'Güvenlik Anahtarı' }] as const).map(({ key, label }) => <label key={key}><span className="field-label">{label}{required ? ' *' : ''}</span>
           <input type="password" autoComplete="new-password" required={required} maxLength={key === 'secretKey' ? 512 : 128} value={keys[key]} placeholder={query.data.credentialsConfigured ? 'Kayıtlı · değiştirmek için girin' : label} onChange={event => { setKeys(value => ({ ...value, [key]: event.target.value })); setEnabled(false); setDirty(true); setMessage(''); }} />
         </label>)}
-        <label className="payment-callback-url"><span className="field-label">Dış erişim adresi *</span><input type="url" required value={publicUrl} onChange={event => { setPublicUrl(event.target.value); setDirty(true); }} placeholder="https://destek.sirketiniz.com" /></label>
+        <label className="payment-callback-url"><span className="field-label">Dış Erişim Adresi *</span><input type="url" required value={publicUrl} onChange={event => { setPublicUrl(event.target.value); setDirty(true); }} placeholder="https://destek.sirketiniz.com" /></label>
       </fieldset>
       {mode === 'sandbox' && <p className="credit-help">Test bankası ve test kartları kullanılır; gerçek para çekilmez. Canlı ortamın bilgileri burada kullanılamaz.</p>}
       {!query.data.testedAt && <p className="credit-help">Bilgileri kaydedin, bağlantıyı test edin ve online ödemeyi açın.</p>}

@@ -182,7 +182,7 @@ export function AgreementWorkspace({ customerId, modalControl, showAvailableBala
           <AgreementDateField label="Başlangıç Tarihi" name="startsOn" min="1000-01-01" max="9998-12-31" value={startsOn} onChange={setStartsOn} />
           <AgreementDateField label="Bitiş Tarihi" name="endsOn" min={startsOn || "1000-01-01"} value={endsOn} readOnly={automaticPeriod} onChange={setManualEnd} />
           <label className="agreement-field"><span className="field-label">Kredi Miktarı</span><input name="credits" type="number" min="0" max="1000000" step="1" required /></label>
-          <div className="money-currency-row"><label className="agreement-field"><span className="field-label">Tutar</span><MoneyInput value={fee} onChange={setFee} ariaLabel="Anlaşma tutarı" required /></label><DropdownSelect label="Para birimi" ariaLabel="Anlaşma para birimi" value={currency} onChange={v => setCurrency(v as Currency)} options={currencyOptions} /></div>
+          <div className="money-currency-row"><label className="agreement-field"><span className="field-label">Tutar</span><MoneyInput value={fee} onChange={setFee} ariaLabel="Anlaşma tutarı" required /></label><DropdownSelect label="Para Birimi" ariaLabel="Anlaşma para birimi" value={currency} onChange={v => setCurrency(v as Currency)} options={currencyOptions} /></div>
           {!modalControl && <div className="agreement-page-actions"><button className="button secondary" type="button" disabled={pending} onClick={() => setAdding(false)}>Vazgeç</button><button className="button primary" disabled={pending}>{save.isPending ? 'Kaydediliyor…' : 'Anlaşmayı Kaydet'}</button></div>}
         </form>}
         {!adding && !editing && !visibleAgreements.length && <p className="muted">Henüz anlaşma bulunmuyor.</p>}
@@ -205,7 +205,7 @@ export function ResolveWithCreditModal({ conversationId, status, onClose, onReso
     {options.isPending && <p role="status">Krediler yükleniyor…</p>}{(options.error || save.error) && <p className="error" role="alert">{errorText(options.error || save.error)}</p>}
     {options.data && <form id={formId} className="agreement-resolution" onSubmit={event => { event.preventDefault(); save.mutate(); }}>
       {options.data.charge ? <p>Daha önce {options.data.charge.credits} kredi kullanıldı. Yeniden düşülmez.</p> : <>
-        <SearchableDropdown label="Kullanılacak Anlaşma" name="agreementId" value={selected} onChange={setSelected} options={[{ value: '', label: 'Anlaşma seçin' }, ...options.data.agreements.filter(a => a.remainingCredits > 0).map(a => ({ value: a.id, label: `${a.name} — ${a.customer.name} (${a.remainingCredits} kredi)` }))]} />
+        <SearchableDropdown label="Kullanılacak Anlaşma" name="agreementId" value={selected} onChange={setSelected} options={[{ value: '', label: "Anlaşma Seçin" }, ...options.data.agreements.filter(a => a.remainingCredits > 0).map(a => ({ value: a.id, label: `${a.name} — ${a.customer.name} (${a.remainingCredits} kredi)` }))]} />
         {agreement && <p>{date(agreement.startsOn)} — {date(agreement.endsOn)} · Kullanılabilir: <strong>{agreement.remainingCredits} kredi</strong></p>}
         <label className="agreement-credit-input"><span>Kullanılacak Kredi</span><input aria-label="Kullanılacak Kredi" type="number" min="0" max={agreement?.remainingCredits ?? 1000000} step="1" required value={credits} onChange={e => setCredits(e.target.value)} /></label>
 
@@ -233,7 +233,7 @@ function EditAgreementForm({ agreement, formId, onClose, onSaved, onPendingChang
       <AgreementDateField label="Başlangıç Tarihi" name="startsOn" min="1000-01-01" max="9998-12-31" value={start} disabled={pending} onChange={value => { setStart(value); if (automatic) setEnd(agreementEndDate(value, type)); }} />
       <AgreementDateField label="Bitiş Tarihi" name="endsOn" min={start || "1000-01-01"} value={end} readOnly={automatic} disabled={pending} onChange={setEnd} />
       <label className="agreement-field"><span className="field-label">Kredi Miktarı</span><input name="credits" type="number" min={agreement.usedCredits} max="1000000" step="1" required disabled={pending} value={credits} onChange={e => setCredits(e.target.value)} /></label>
-      <div className="money-currency-row"><label className="agreement-field"><span className="field-label">Tutar</span><MoneyInput value={fee} onChange={setFee} ariaLabel="Anlaşma tutarı" required /></label><DropdownSelect label="Para birimi" ariaLabel="Anlaşma para birimi" value={currency} onChange={v => setCurrency(v as Currency)} options={currencyOptions} /></div>
+      <div className="money-currency-row"><label className="agreement-field"><span className="field-label">Tutar</span><MoneyInput value={fee} onChange={setFee} ariaLabel="Anlaşma tutarı" required /></label><DropdownSelect label="Para Birimi" ariaLabel="Anlaşma para birimi" value={currency} onChange={v => setCurrency(v as Currency)} options={currencyOptions} /></div>
       {agreement.usedCredits > 0 && <p className="muted">Kullanılan: {agreement.usedCredits} kredi</p>}
     </form>
     {inlineActions && <div className="agreement-page-actions"><button className="button secondary" type="button" disabled={pending} onClick={onClose}>Vazgeç</button><button className="button primary" type="submit" form={formId} disabled={pending}>Değişiklikleri Kaydet</button></div>}

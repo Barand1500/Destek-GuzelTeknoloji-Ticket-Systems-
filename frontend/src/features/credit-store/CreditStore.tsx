@@ -133,7 +133,7 @@ export function CustomerCreditStore() {
                       className="credit-fields credit-topup-fields"
                     >
                       <label>
-                        <span>Kredi sayısı</span>
+                        <span>Kredi Sayısı</span>
                         <input
                           inputMode="numeric"
                           value={
@@ -151,8 +151,8 @@ export function CustomerCreditStore() {
                         />
                       </label>
                       <label className="credit-topup-total">
-                        <span>Toplam tutar</span>
-                        <input aria-label="Toplam tutar" readOnly disabled
+                        <span>Toplam Tutar</span>
+                        <input aria-label="Toplam Tutar" readOnly disabled
                           value={Number.isSafeInteger(totalMinor) && totalMinor >= 0
                             ? money(totalMinor / 100, data.settings.currency)
                             : "—"}

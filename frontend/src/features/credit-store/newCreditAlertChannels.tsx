@@ -4,7 +4,7 @@ import type { SalesSettings } from "./types";
 
 type Channel = "IN_APP" | "EMAIL" | "SMS" | "WHATSAPP";
 const channels: { value: Channel; label: string }[] = [
-  { value: "IN_APP", label: "Uygulama içi bildirim" },
+  { value: "IN_APP", label: "Uygulama İçi Bildirim" },
   { value: "EMAIL", label: "E-posta" },
   { value: "SMS", label: "SMS" },
   { value: "WHATSAPP", label: "WhatsApp" },
@@ -23,12 +23,12 @@ export function CreditAlertChannels({ draft, availability, disabled, onChange, c
     <fieldset className="credit-fields credit-alert-fields" disabled={disabled}>
       {children}
       <MultiDropdownSelect
-        label="Bildirim kanalları"
+        label="Bildirim Kanalları"
         ariaLabel="Kredi bildirim kanalları"
         value={selected}
         options={channels.map(option => ({ ...option, label: option.label + (availability?.some(item => item.channel === option.value && !item.available) ? " (bağlantı gerekli)" : "") }))}
         onChange={value => onChange("alertChannels", value as Channel[])}
-        emptyLabel="Kanal seçin"
+        emptyLabel="Kanal Seçin"
         selectionLabel={channels.filter(option => selected.includes(option.value)).map(option => option.label).join(", ")}
         disabled={disabled}
         preserveOrderWhileOpen

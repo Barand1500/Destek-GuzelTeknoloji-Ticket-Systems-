@@ -115,7 +115,7 @@ export function PaymentSettingsPage() {
             <div className="payment-settings-actions" style={{ alignItems: 'flex-end', flexWrap: 'wrap' }}>
               <div style={{ minWidth: 260, flex: '1 1 260px', maxWidth: 380 }}>
                 <DropdownSelect
-                  label="Sağlayıcı seçin"
+                  label="Sağlayıcı Seçin"
                   ariaLabel="Eklenecek ödeme sağlayıcısı"
                   value={selectedId && hiddenProviders.some(p => p.id === selectedId) ? selectedId : hiddenProviders[0]?.id || ''}
                   onChange={setSelectedId}

@@ -164,8 +164,8 @@ export function CreditOrders({ admin = false }: { admin?: boolean }) {
           ariaLabel="Sipariş Durumu"
           value={status}
           options={[
-            { value: "", label: "Tüm durumlar" },
-            ...(admin ? [{ value: "refund-request", label: "İade talebi bekliyor" }] : []),
+            { value: "", label: "Tüm Durumlar" },
+            ...(admin ? [{ value: "refund-request", label: "İade Talebi Bekliyor" }] : []),
             ...Object.entries(statuses).map(([value, label]) => ({
               value,
               label,
@@ -177,7 +177,7 @@ export function CreditOrders({ admin = false }: { admin?: boolean }) {
           }}
         />
         <DropdownSelect
-          label="Sayfa başına"
+          label="Sayfa Başına"
           ariaLabel="Sipariş Sayısı"
           value={String(limit)}
           options={[20, 50, 100].map((value) => ({

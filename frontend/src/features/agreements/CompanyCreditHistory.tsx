@@ -47,9 +47,9 @@ export function CompanyCreditHistory({ customerId, onBack }: { customerId: strin
       </div>
       {user?.role === 'CUSTOMER' && <button type="button" className="customer-filter-toggle" aria-label="Kredi Hareketi Filtreleri" aria-expanded={mobileFiltersOpen} onClick={() => setMobileFiltersOpen(open => !open)}>Filtreler{personId || agreementId || startsOn || endsOn ? ' •' : ''}</button>}
       {user?.role !== 'CUSTOMER' && <button type="button" className="staff-credit-filter-toggle button secondary" aria-label="Kredi Hareketi Filtreleri" aria-expanded={mobileFiltersOpen} onClick={() => setMobileFiltersOpen(open => !open)}>Filtreler{personId || agreementId || startsOn || endsOn ? ' •' : ''}</button>}
-      <DropdownSelect ariaLabel="Kredi kişisi" label="Kişi" value={personId} onChange={value => update(setPerson, value)} options={[{ value: '', label: 'Tüm kişiler' }, ...(query.data?.people ?? []).map(person => ({ value: person.id, label: person.name }))]} />
-      <DateRangeField label="Tarih aralığı" from={startsOn} to={endsOn} onChange={range => { setStart(range.from); setEnd(range.to); setPage(1); }} />
-      <DropdownSelect ariaLabel="Kredi anlaşması" label="Anlaşma / Paket" value={agreementId} onChange={value => update(setAgreement, value)} options={[{ value: '', label: 'Tüm anlaşmalar' }, ...(query.data?.agreements ?? []).map(row => ({ value: row.id, label: row.name }))]} />
+      <DropdownSelect ariaLabel="Kredi kişisi" label="Kişi" value={personId} onChange={value => update(setPerson, value)} options={[{ value: '', label: "Tüm Kişiler" }, ...(query.data?.people ?? []).map(person => ({ value: person.id, label: person.name }))]} />
+      <DateRangeField label="Tarih Aralığı" from={startsOn} to={endsOn} onChange={range => { setStart(range.from); setEnd(range.to); setPage(1); }} />
+      <DropdownSelect ariaLabel="Kredi anlaşması" label="Anlaşma / Paket" value={agreementId} onChange={value => update(setAgreement, value)} options={[{ value: '', label: "Tüm Anlaşmalar" }, ...(query.data?.agreements ?? []).map(row => ({ value: row.id, label: row.name }))]} />
       <div className="company-credit-actions">
       {user?.role !== 'CUSTOMER' && <button className="button secondary" aria-label="Excel indir" title="Excel indir (filtreye uyan tüm kayıtlar)" disabled={exporting || invalid || query.isPending || query.isError} onClick={() => void downloadExcel()}>{exporting ? <Loader2 size={19} /> : <FileSpreadsheet size={19} />}</button>}
       <button className="button secondary" aria-label="Filtreleri temizle" title="Filtreleri temizle" onClick={() => { setPerson(''); setAgreement(''); setStart(''); setEnd(''); setPage(1); }}><FilterX size={19} /></button>
@@ -77,7 +77,7 @@ export function CompanyCreditHistory({ customerId, onBack }: { customerId: strin
       </tr>)}
         {!query.isPending && !query.error && !query.data?.data.length && <tr><td colSpan={view === 'people' ? 3 : user?.role === 'CUSTOMER' ? 6 : 5} className="credit-log-empty">Seçilen filtrelere uygun kredi hareketi yok.</td></tr>}
       </tbody></table></div>}
-    <div className="company-credit-pagination"><DropdownSelect ariaLabel="Kredi sayfa boyutu" label="Sayfa başına" value={String(limit)} onChange={value => { setLimit(Number(value)); setPage(1); }} options={[10, 20, 50, 100].map(value => ({ value: String(value), label: String(value) }))} />
+    <div className="company-credit-pagination"><DropdownSelect ariaLabel="Kredi sayfa boyutu" label="Sayfa Başına" value={String(limit)} onChange={value => { setLimit(Number(value)); setPage(1); }} options={[10, 20, 50, 100].map(value => ({ value: String(value), label: String(value) }))} />
       {query.data && <nav className="pagination" aria-label="Kredi Hareketleri Sayfaları"><span>{number(query.data.pagination.total)} kayıt · {query.data.pagination.page} / {query.data.pagination.totalPages}</span><button className="button secondary" disabled={query.data.pagination.page <= 1 || query.isFetching} onClick={() => setPage(query.data!.pagination.page - 1)}>Önceki</button><button className="button secondary" disabled={query.data.pagination.page >= query.data.pagination.totalPages || query.isFetching} onClick={() => setPage(query.data!.pagination.page + 1)}>Sonraki</button></nav>}
     </div>
   </section>;

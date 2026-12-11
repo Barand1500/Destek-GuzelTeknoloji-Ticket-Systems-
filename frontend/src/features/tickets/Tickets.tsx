@@ -321,7 +321,7 @@ export function TicketList() {
       return p;
     });
   }
-  const inboxViews: [string, string][] = user?.role === 'CUSTOMER' ? [['all', 'Tüm talepler']] : tabOrder.filter(key => {
+  const inboxViews: [string, string][] = user?.role === 'CUSTOMER' ? [['all', 'Tüm Talepler']] : tabOrder.filter(key => {
     const custom = customTabs.find(tab => tab.id === key);
     return Boolean(defaultTabLabels[key]) || (tabEnabled[key] !== false && Boolean(custom));
   }).map(key => [key, defaultTabLabels[key] ? tabLabels[key] : customTabs.find(tab => tab.id === key)?.label ?? key]);
@@ -379,7 +379,7 @@ export function TicketList() {
           </div>}
           <div className="notification-limit inbox-limit">
             <DropdownSelect
-              label="Kayıt sayısı"
+              label="Kayıt Sayısı"
               value={String(limit)}
               ariaLabel="Kayıt Sayısı"
               onChange={(value) => {
@@ -410,7 +410,7 @@ export function TicketList() {
               )}
             </div>
           )}
-          {user?.role !== 'CUSTOMER' && Boolean(formSources.data?.length) && <DropdownSelect label="Kaynak site" ariaLabel="Kaynak Siteye Göre Filtrele" value={params.get('formSourceId') ?? ''} onChange={value => filter('formSourceId', value)} options={[{ value: '', label: 'Tüm Kaynak Siteler' }, ...(formSources.data ?? []).map(source => ({ value: source.id, label: source.name + (source.enabled ? '' : ' (pasif)') }))]} />}
+          {user?.role !== 'CUSTOMER' && Boolean(formSources.data?.length) && <DropdownSelect label="Kaynak Site" ariaLabel="Kaynak Siteye Göre Filtrele" value={params.get('formSourceId') ?? ''} onChange={value => filter('formSourceId', value)} options={[{ value: '', label: 'Tüm Kaynak Siteler' }, ...(formSources.data ?? []).map(source => ({ value: source.id, label: source.name + (source.enabled ? '' : ' (pasif)') }))]} />}
           <DropdownSelect label="Durum" ariaLabel="Duruma Göre Filtrele" value={status} onChange={(value) => filter("status", value)} options={[{ value: "", label: "Tüm Durumlar" }, ...Object.entries(statuses).map(([value, label]) => ({ value, label }))]} />
           <DropdownSelect label="Öncelik" ariaLabel="Önceliğe Göre Filtrele" value={params.get("priority") ?? ""} onChange={(value) => filter("priority", value)} options={[{ value: "", label: "Tüm Öncelikler" }, ...Object.entries(priorities).map(([value, label]) => ({ value, label }))]} />
           {user?.role !== 'CUSTOMER' && <div className="staff-mobile-sort staff-inbox-sort" role="group" aria-label="Gelen Kutusu Sıralaması">{([['number', 'Numara'], ['subject', 'Konu'], ['department', 'Departman'], ['assignedAgent', 'Atanan'], ['responseTime', 'Yanıt süresi']] as const).map(([field, label]) => <button key={field} type="button" aria-pressed={sortBy === field} onClick={() => toggleSort(field)}>{label} {sortBy === field ? sortDirection === 'asc' ? '↑' : '↓' : '↕'}</button>)}</div>}
@@ -641,7 +641,7 @@ export function NewTicket() {
             placeholder="Talebinizi kısaca özetleyin"
           />
         </label>
-        <SearchableDropdown label="Proje" name="websiteId" value={websiteId} onChange={setWebsiteId} disabled={projects.isLoading || mutation.isPending} options={[{ value: "", label: "Proje seçin (isteğe bağlı)" }, ...(projects.data ?? []).map(project => ({ value: project.id, label: project.name }))]} />
+        <SearchableDropdown label="Proje" name="websiteId" value={websiteId} onChange={setWebsiteId} disabled={projects.isLoading || mutation.isPending} options={[{ value: "", label: "Proje Seçin (İsteğe Bağlı)" }, ...(projects.data ?? []).map(project => ({ value: project.id, label: project.name }))]} />
         {projects.isError && <QueryError error={projects.error} />}
         <div className="form-row">
           <DirectorySelect label="Departman" endpoint="/departments" value={departmentId} onChange={setDepartmentId}/>
@@ -1037,7 +1037,7 @@ export function TicketDetail() {
             {canAssignStaff ? (
               <MultiDropdownSelect preserveOrderWhileOpen className="assignee-multi-select" label="Atanan Personeller" ariaLabel="Atanan Personeller" value={assignedPeople.map(person => person.id)} selectionLabel={assignedPeople.map(person => person.name).join(', ')} emptyLabel="Atanmamış" disabled={update.isPending || !hasPermission(user, 'conversations.assign')} onChange={assignedAgentIds => update.mutate({ assignedAgentIds })} options={assigneeOptions.filter(option => option.value)} />
             ) : (
-              <div className="customer-ticket-property"><span>Destek personeli</span><strong>{assignedPeople.map(person => person.name).join(", ") || "Atanmamış"}</strong></div>
+              <div className="customer-ticket-property"><span>Destek Personeli</span><strong>{assignedPeople.map(person => person.name).join(", ") || "Atanmamış"}</strong></div>
             )}
           </div>
           {user?.role === "CUSTOMER" && <div className="customer-ticket-property"><span>Departman</span><strong>{t.department.name}</strong></div>}

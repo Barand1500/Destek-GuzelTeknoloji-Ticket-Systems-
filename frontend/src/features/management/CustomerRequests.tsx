@@ -49,7 +49,7 @@ export function CustomerRequests({ customerId, name, expanded = false, people }:
     <div className="customer-requests-filters">
       {peopleOptions && <div className="customer-requests-person-filter"><SearchableDropdown label="Kişi" name="personId" searchable searchPlaceholder="Kişi ara..." value={personId || customerId} options={[{ value: 'all', label: 'Tümü' }, ...peopleOptions.map(person => ({ value: person.id, label: person.name }))]} onChange={value => { setPersonId(value); setPage(1); }} /></div>}
       <div><DropdownSelect label="Durum" ariaLabel="Mevcut talepler durum filtresi" value={status} options={[{ value: '', label: 'Tüm Durumlar' }, ...Object.entries(statusNames).map(([value, label]) => ({ value, label }))]} onChange={value => { setStatus(value); setPage(1); }} /></div>
-      <div><DropdownSelect label="Kayıt sayısı" ariaLabel="Mevcut talepler kayıt sayısı" value={String(limit)} options={[10, 15, 20, 50].map(value => ({ value: String(value), label: String(value) }))} onChange={value => { setLimit(Number(value)); setPage(1); }} /></div>
+      <div><DropdownSelect label="Kayıt Sayısı" ariaLabel="Mevcut talepler kayıt sayısı" value={String(limit)} options={[10, 15, 20, 50].map(value => ({ value: String(value), label: String(value) }))} onChange={value => { setLimit(Number(value)); setPage(1); }} /></div>
     </div>
     {requests.isPending && <p role="status">Talepler yükleniyor…</p>}
     {requests.isError && <><ErrorMessage error={requests.error} /><button className="button secondary" type="button" onClick={() => void requests.refetch()}>Yeniden Dene</button></>}

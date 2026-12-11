@@ -187,7 +187,7 @@ export function PeriodSelect({
       <SearchableDropdown
         placement="auto"
         maxMenuHeight={240}
-        label="Abonelik dönemi"
+        label="Abonelik Dönemi"
         name="period"
         value={selected?.id ?? "snapshot"}
         disabled={pending}

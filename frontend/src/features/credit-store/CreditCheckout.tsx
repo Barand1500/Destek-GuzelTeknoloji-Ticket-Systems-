@@ -59,7 +59,7 @@ export function CreditCheckout({ orderId, onBack }: { orderId: string; onBack?: 
         ) : (
           <form onSubmit={e => { e.preventDefault(); bankTransfer.mutate(); }} style={{ display: 'grid', gap: 14 }}>
             <label>
-              <span className="field-label">Gönderen Adı / Açıklama (isteğe bağlı)</span>
+              <span className="field-label">Gönderen Adı / Açıklama (İsteğe Bağlı)</span>
               <input maxLength={300} value={transferNote} disabled={bankTransfer.isPending} onChange={e => setTransferNote(e.target.value)} />
             </label>
             <ErrorMessage error={bankTransfer.error} />

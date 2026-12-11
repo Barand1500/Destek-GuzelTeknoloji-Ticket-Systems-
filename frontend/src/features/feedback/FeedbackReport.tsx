@@ -66,7 +66,7 @@ export function FeedbackReport({ days, initialStaffId = '', staffOptions = [] }:
       <label className="feedback-search management-search"><span className="field-label">Ara</span><input type="search" value={search} maxLength={100} onChange={event => { setSearch(event.target.value); setPage(1); }} /></label>
       <DropdownSelect label="Personel" ariaLabel="Değerlendirme Personeli" value={staffId} onChange={value => { setStaffId(value); setPage(1); }} options={[{ value: '', label: 'Tüm Personel' }, ...staff.map(person => ({ value: person.id, label: person.name }))]} />
       <DropdownSelect label="Puan" ariaLabel="Değerlendirme Puanı" value={rating} onChange={value => { setRating(value); setPage(1); }} options={[{ value: '', label: 'Tüm Puanlar' }, ...[5,4,3,2,1].map(value => ({ value: String(value), label: `${value} yıldız` }))]} />
-      <DropdownSelect label="Kayıt sayısı" ariaLabel="Değerlendirme Kayıt Sayısı" value={String(limit)} onChange={value => { setLimit(Number(value)); setPage(1); }} options={[10,15,20,50].map(value => ({ value: String(value), label: String(value) }))} />
+      <DropdownSelect label="Kayıt Sayısı" ariaLabel="Değerlendirme Kayıt Sayısı" value={String(limit)} onChange={value => { setLimit(Number(value)); setPage(1); }} options={[10,15,20,50].map(value => ({ value: String(value), label: String(value) }))} />
     </div>
     {query.isPending && <p role="status">Değerlendirmeler yükleniyor…</p>}
     {query.isError && <div><p role="alert">Değerlendirmeler yüklenemedi.</p><button className="button secondary" onClick={() => void query.refetch()}>Tekrar Dene</button></div>}

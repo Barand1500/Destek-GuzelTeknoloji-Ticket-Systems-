@@ -170,8 +170,8 @@ export function NestpayCard({
               change({ mode: value as 'sandbox' | 'production', enabled: false, testedAt: null });
             }}
             options={[
-              { value: 'production', label: 'Canlı ortam' },
-              { value: 'sandbox', label: 'Test ortamı' },
+              { value: 'production', label: "Canlı Ortam" },
+              { value: 'sandbox', label: "Test Ortamı" },
             ]}
           />
           <label>
@@ -231,7 +231,7 @@ export function NestpayCard({
             />
           </label>
           <label className="payment-callback-url">
-            <span className="field-label">Dış erişim adresi *</span>
+            <span className="field-label">Dış Erişim Adresi *</span>
             <input
               type="url"
               required

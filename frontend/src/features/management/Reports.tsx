@@ -563,7 +563,7 @@ export function ReportsPage() {
         </div>
         <div className="report-period-control">
           <DropdownSelect
-            label="Trend ve Süre Dönemi"
+            label="Trend Ve Süre Dönemi"
             ariaLabel="Trend ve Süre Dönemi"
             value={String(days)}
             onChange={(value) => setDays(Number(value))}
@@ -847,7 +847,7 @@ export function ReportsPage() {
               )}
               {tab !== "general" && <Details data={data} />}
               {tab === "general" && (
-                <Panel title="Ekip Performansı" extra={<div className="report-team-page-size"><DropdownSelect label="Kayıt sayısı" ariaLabel="Ekip performansı kayıt sayısı" value={String(teamLimit)} options={[10, 15, 20, 50].map(value => ({ value: String(value), label: String(value) }))} onChange={value => { setTeamLimit(Number(value)); setTeamPage(1); setExpandedTeam({}); }} /></div>}>
+                <Panel title="Ekip Performansı" extra={<div className="report-team-page-size"><DropdownSelect label="Kayıt Sayısı" ariaLabel="Ekip performansı kayıt sayısı" value={String(teamLimit)} options={[10, 15, 20, 50].map(value => ({ value: String(value), label: String(value) }))} onChange={value => { setTeamLimit(Number(value)); setTeamPage(1); setExpandedTeam({}); }} /></div>}>
                   <div className="management-table-wrap report-team-table-wrap">
                     <table className="management-table report-team-table">
                       <thead>
